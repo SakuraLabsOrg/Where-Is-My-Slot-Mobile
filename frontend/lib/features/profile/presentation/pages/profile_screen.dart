@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../../../../core/presentation/widgets/empty_state_widget.dart';
-import '../../../../core/presentation/widgets/skeleton_loader.dart';
 import '../../../../core/constants/app_images.dart';
 import 'package:mobile/features/onboarding/data/repositories/business_repository.dart';
 import 'package:mobile/features/business/data/models/offer_model.dart';

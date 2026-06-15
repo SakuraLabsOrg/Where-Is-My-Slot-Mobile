@@ -55,7 +55,6 @@ class _BusinessDashboardScreenState extends State<BusinessDashboardScreen> with 
             valueListenable: OfferRepository.instance.offersNotifier,
             builder: (context, offers, _) {
               final activeOffersCount = offers.where((o) => o.status == 'Active').length;
-              final totalOffersCount = offers.length;
 
               return SingleChildScrollView(
                 padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h),

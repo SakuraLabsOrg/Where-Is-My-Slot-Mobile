@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-import '../../../../core/theme/app_colors.dart';
 import 'flash_sale_story_card.dart';
 
 class FlashDealsSection extends StatefulWidget {
