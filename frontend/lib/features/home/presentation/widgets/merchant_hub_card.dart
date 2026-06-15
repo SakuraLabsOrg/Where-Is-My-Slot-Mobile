@@ -1,119 +1,149 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/constants/app_strings.dart';
-import 'dart:io';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/constants/app_images.dart';
 
 class MerchantHubCard extends StatelessWidget {
   const MerchantHubCard({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppSizes.md, vertical: AppSizes.md),
-      padding: const EdgeInsets.all(AppSizes.md),
+      margin: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.5.h),
+      padding: EdgeInsets.all(5.w),
       decoration: BoxDecoration(
-        color: AppColors.darkCardBackground,
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        color: isDark ? const Color(0xFF242424) : Colors.white,
+        borderRadius: BorderRadius.circular(24.0),
+        border: Border.all(
+          color: theme.colorScheme.outline,
+          width: 1.0,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header row with Title and Status Tag
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 AppStrings.merchantHub,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: Colors.white,
-                    ),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15.5.sp,
+                  color: theme.colorScheme.onBackground,
+                ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: EdgeInsets.symmetric(horizontal: 2.5.w, vertical: 0.5.h),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
+                  color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12.sp),
                 ),
                 child: Text(
                   AppStrings.preview,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppColors.secondaryText,
-                        fontSize: 12,
-                      ),
+                  style: TextStyle(
+                    color: theme.colorScheme.primary,
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSizes.md),
+          SizedBox(height: 2.h),
+          
+          // Stats Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _buildStatBox(context, '1.2k', 'VIEWS', AppColors.accentGreen),
-              _buildStatBox(context, '84', 'SAVES', AppColors.primary),
-              _buildStatBox(context, '12', 'REDEEMED', Colors.white),
+              _buildStatBox(context, '84', 'SAVES', theme.colorScheme.primary),
+              _buildStatBox(context, '12', 'REDEEMED', theme.colorScheme.onBackground),
             ],
           ),
-          const SizedBox(height: AppSizes.lg),
+          SizedBox(height: 2.5.h),
+          
+          // Bottom Store row
           Row(
             children: [
               CircleAvatar(
-                radius: 6.w,
-                backgroundImage: FileImage(
-                  File('/Users/nadeerep/.gemini/antigravity/brain/98eb2c19-42e2-405c-999b-ffc4d69cebeb/business_logo_1778821653965.png'),
-                ),
+                radius: 5.5.w,
+                backgroundImage: const CachedNetworkImageProvider(AppImages.placeholderBusiness),
               ),
-              const SizedBox(width: AppSizes.sm),
+              SizedBox(width: 3.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        Text(
-                          'The Coffee Bean',
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                color: Colors.white,
-                              ),
-                        ),
-                        const SizedBox(width: AppSizes.sm),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppColors.badgeTeal,
-                            borderRadius: BorderRadius.circular(4),
+                        Flexible(
+                          child: Text(
+                            'The Coffee Bean',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.onBackground,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          child: const Text(
+                        ),
+                        SizedBox(width: 1.5.w),
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: 1.8.w, vertical: 0.3.h),
+                          decoration: BoxDecoration(
+                            color: AppColors.badgeTeal.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(6.sp),
+                          ),
+                          child: Text(
                             AppStrings.nearby,
                             style: TextStyle(
-                              color: AppColors.darkCardBackground,
-                              fontSize: 10,
+                              color: isDark ? AppColors.badgeTeal : const Color(0xFF0F766E),
+                              fontSize: 9.5.sp,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 0.2.h),
                     Text(
                       'Buy 1 Get 1 Free on Lattes',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Colors.white70,
-                          ),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 12.sp,
+                        color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
+              SizedBox(width: 2.w),
               Container(
-                padding: const EdgeInsets.all(8),
-                decoration: const BoxDecoration(
-                  color: AppColors.accentGreen,
+                padding: EdgeInsets.all(2.w),
+                decoration: BoxDecoration(
+                  color: AppColors.accentGreen.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.arrow_forward_ios,
-                  color: Colors.white,
-                  size: 14,
+                  color: AppColors.accentGreen,
+                  size: 13.sp,
                 ),
               ),
             ],
@@ -124,23 +154,26 @@ class MerchantHubCard extends StatelessWidget {
   }
 
   Widget _buildStatBox(BuildContext context, String value, String label, Color valueColor) {
+    final theme = Theme.of(context);
     return Column(
       children: [
         Text(
           value,
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: valueColor,
-                fontWeight: FontWeight.bold,
-              ),
+          style: theme.textTheme.headlineMedium?.copyWith(
+            color: valueColor,
+            fontWeight: FontWeight.bold,
+            fontSize: 18.sp,
+          ),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 0.5.h),
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.secondaryText,
-                fontSize: 10,
-                letterSpacing: 1,
-              ),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onBackground.withValues(alpha: 0.4),
+            fontSize: 10.sp,
+            letterSpacing: 0.8,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ],
     );

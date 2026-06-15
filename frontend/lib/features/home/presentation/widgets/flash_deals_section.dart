@@ -1,14 +1,72 @@
 import 'package:flutter/material.dart';
-import 'dart:io';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/constants/app_strings.dart';
+import 'flash_sale_story_card.dart';
 
-class FlashDealsSection extends StatelessWidget {
+class FlashDealsSection extends StatefulWidget {
   const FlashDealsSection({super.key});
 
   @override
+  State<FlashDealsSection> createState() => _FlashDealsSectionState();
+}
+
+class _FlashDealsSectionState extends State<FlashDealsSection> with SingleTickerProviderStateMixin {
+  late AnimationController _pulseController;
+  late Animation<double> _pulseAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1),
+    )..repeat(reverse: true);
+    _pulseAnimation = Tween<double>(begin: 0.5, end: 1.0).animate(_pulseController);
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    
+    final List<Map<String, String>> mockStories = [
+      {
+        'businessName': 'Nike Store',
+        'offerTitle': 'Flat 50% Off',
+        'imageUrl': 'https://placehold.co/150x150/7C3AED/FFFFFF/png?text=Nike',
+        'timeRemaining': '45m',
+      },
+      {
+        'businessName': 'Truffles',
+        'offerTitle': 'Free Fries',
+        'imageUrl': 'https://placehold.co/150x150/22C55E/FFFFFF/png?text=Truffles',
+        'timeRemaining': '15m',
+      },
+      {
+        'businessName': 'Zara Shop',
+        'offerTitle': 'Summer Sale',
+        'imageUrl': 'https://placehold.co/150x150/8B5CF6/FFFFFF/png?text=Zara',
+        'timeRemaining': '2h',
+      },
+      {
+        'businessName': 'Toit Brew',
+        'offerTitle': '1+1 Craft Beer',
+        'imageUrl': 'https://placehold.co/150x150/FACC15/000000/png?text=Toit',
+        'timeRemaining': '30m',
+      },
+      {
+        'businessName': 'Cult Fit',
+        'offerTitle': 'Free Workout',
+        'imageUrl': 'https://placehold.co/150x150/EF4444/FFFFFF/png?text=Cult',
+        'timeRemaining': '1h',
+      },
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -19,126 +77,69 @@ class FlashDealsSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
-                'Flash Deals',
-                style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                      fontSize: 22.sp,
-                      color: AppColors.primaryText,
-                    ),
+                'Flash Sales Live',
+                style: theme.textTheme.displayMedium?.copyWith(
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onBackground,
+                ),
               ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
-                decoration: BoxDecoration(
-                  color: AppColors.softPurple,
-                  borderRadius: BorderRadius.circular(20.sp),
-                ),
-                child: Text(
-                  AppStrings.liveNow,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppColors.primary,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w600,
+              
+              // Pulsing Live Indicator
+              Row(
+                children: [
+                  FadeTransition(
+                    opacity: _pulseAnimation,
+                    child: Container(
+                      width: 2.w,
+                      height: 2.w,
+                      decoration: const BoxDecoration(
+                        color: Colors.redAccent,
+                        shape: BoxShape.circle,
                       ),
-                ),
+                    ),
+                  ),
+                  SizedBox(width: 1.5.w),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 2.5.w, vertical: 0.6.h),
+                    decoration: BoxDecoration(
+                      color: Colors.redAccent.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12.sp),
+                    ),
+                    child: Text(
+                      'LIVE NOW',
+                      style: TextStyle(
+                        color: Colors.redAccent,
+                        fontSize: 11.5.sp,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-        SizedBox(height: 2.h),
+        SizedBox(height: 1.5.h),
         SizedBox(
-          height: 16.h,
+          height: 110,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(horizontal: 5.w),
-            itemCount: 5,
+            itemCount: mockStories.length,
             itemBuilder: (context, index) {
-              return _buildStoryItem(context, index);
+              final story = mockStories[index];
+              return FlashSaleStoryCard(
+                businessName: story['businessName']!,
+                offerTitle: story['offerTitle']!,
+                imageUrl: story['imageUrl']!,
+                timeRemaining: story['timeRemaining']!,
+              );
             },
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildStoryItem(BuildContext context, int index) {
-    final List<String> times = ['45m', '2h', '15m', '30m', '1h'];
-    final List<String> names = ['Third Wave', 'Zara', 'Toit', 'Truffles', 'Cult.'];
-    return Padding(
-      padding: EdgeInsets.only(right: 4.w),
-      child: Column(
-        children: [
-          Stack(
-            alignment: Alignment.bottomRight,
-            children: [
-              Container(
-                padding: EdgeInsets.all(1.w),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.green.shade400,
-                      Colors.orange.shade400,
-                      Colors.red.shade400,
-                      AppColors.primary,
-                    ],
-                    stops: [0.1, 0.4, 0.7, 1.0],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: Container(
-                  padding: EdgeInsets.all(0.8.w),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: CircleAvatar(
-                    radius: 8.w, // Scaled equivalent of radius 32-35
-                    backgroundImage: FileImage(
-                      File('/Users/nadeerep/.gemini/antigravity/brain/98eb2c19-42e2-405c-999b-ffc4d69cebeb/business_logo_1778821653965.png'),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 0,
-                right: 0,
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.5.h),
-                  decoration: BoxDecoration(
-                    color: AppColors.secondary,
-                    borderRadius: BorderRadius.circular(12.sp),
-                    border: Border.all(color: Colors.white, width: 2),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    times[index % times.length],
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 1.h),
-          Text(
-            names[index % names.length],
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.primaryText,
-                  fontSize: 14.sp,
-                ),
-          ),
-        ],
-      ),
     );
   }
 }
