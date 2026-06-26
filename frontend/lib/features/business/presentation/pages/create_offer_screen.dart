@@ -222,7 +222,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
                 _buildLabel('Offer Title *', theme),
                 TextFormField(
                   controller: _titleController,
-                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                   decoration: _buildInputDecoration('e.g. Free Dessert with Coffee', theme, isDark),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) return 'Offer title is required';
@@ -235,7 +235,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
                 TextFormField(
                   controller: _descController,
                   maxLines: 3,
-                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                   decoration: _buildInputDecoration('Write description & details of the promotion...', theme, isDark),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) return 'Description is required';
@@ -254,7 +254,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
                           TextFormField(
                             controller: _discountController,
                             keyboardType: TextInputType.number,
-                            style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                            style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                             decoration: _buildInputDecoration('e.g. 50', theme, isDark),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) return 'Required';
@@ -273,13 +273,13 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
                         children: [
                           _buildLabel('Category *', theme),
                           DropdownButtonFormField<String>(
-                            value: _selectedCategory,
-                            style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                            initialValue: _selectedCategory,
+                            style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                             decoration: _buildInputDecoration('Category', theme, isDark),
                             items: _categories.map((cat) {
                               return DropdownMenuItem(
                                 value: cat,
-                                child: Text(cat, style: TextStyle(color: theme.colorScheme.onBackground, fontSize: 13.5.sp)),
+                                child: Text(cat, style: TextStyle(color: theme.colorScheme.onSurface, fontSize: 13.5.sp)),
                               );
                             }).toList(),
                             onChanged: (val) {
@@ -322,7 +322,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
                                 children: [
                                   Text(
                                     '${_startDate.day}/${_startDate.month}/${_startDate.year}',
-                                    style: TextStyle(fontSize: 14.5.sp, color: theme.colorScheme.onBackground),
+                                    style: TextStyle(fontSize: 14.5.sp, color: theme.colorScheme.onSurface),
                                   ),
                                   Icon(Icons.calendar_month, size: 16.sp, color: theme.colorScheme.primary),
                                 ],
@@ -355,7 +355,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
                                 children: [
                                   Text(
                                     '${_endDate.day}/${_endDate.month}/${_endDate.year}',
-                                    style: TextStyle(fontSize: 14.5.sp, color: theme.colorScheme.onBackground),
+                                    style: TextStyle(fontSize: 14.5.sp, color: theme.colorScheme.onSurface),
                                   ),
                                   Icon(Icons.calendar_month, size: 16.sp, color: theme.colorScheme.primary),
                                 ],
@@ -524,7 +524,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
         style: TextStyle(
           fontSize: 13.5.sp,
           fontWeight: FontWeight.bold,
-          color: theme.colorScheme.onBackground,
+          color: theme.colorScheme.onSurface,
         ),
       ),
     );

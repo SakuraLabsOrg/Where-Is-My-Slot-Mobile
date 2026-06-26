@@ -101,7 +101,7 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
                         'Customers will use this information to locate and navigate to your business.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 14.sp,
-                          color: theme.colorScheme.onBackground.withValues(alpha: 0.6),
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                         ),
                       ),
                       SizedBox(height: 3.h),
@@ -111,7 +111,7 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
                       TextFormField(
                         controller: _addressController,
                         maxLines: 2,
-                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('e.g. 12, Brigade Road', theme, isDark),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -126,7 +126,7 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
                       _buildLabel('City *', theme),
                       TextFormField(
                         controller: _cityController,
-                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('e.g. Bengaluru', theme, isDark),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -149,7 +149,7 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
                                 _buildLabel('State *', theme),
                                 TextFormField(
                                   controller: _stateController,
-                                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                                   decoration: _buildInputDecoration('Karnataka', theme, isDark),
                                   validator: (value) {
                                     if (value == null || value.trim().isEmpty) {
@@ -171,7 +171,7 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
                                 TextFormField(
                                   controller: _pincodeController,
                                   keyboardType: TextInputType.number,
-                                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                                   decoration: _buildInputDecoration('560001', theme, isDark),
                                   validator: (value) {
                                     if (value == null || value.trim().isEmpty) {
@@ -284,7 +284,7 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
         style: theme.textTheme.labelLarge?.copyWith(
           fontSize: 14.sp,
           fontWeight: FontWeight.bold,
-          color: theme.colorScheme.onBackground,
+          color: theme.colorScheme.onSurface,
         ),
       ),
     );

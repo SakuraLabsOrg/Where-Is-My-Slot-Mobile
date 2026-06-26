@@ -79,7 +79,7 @@ class _OfferManagementScreenState extends State<OfferManagementScreen> with Sing
           dividerColor: Colors.transparent,
           indicatorColor: theme.colorScheme.primary,
           labelColor: theme.colorScheme.primary,
-          unselectedLabelColor: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+          unselectedLabelColor: theme.colorScheme.onSurface.withValues(alpha: 0.5),
           labelStyle: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.bold),
           unselectedLabelStyle: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.normal),
           tabs: const [
@@ -181,7 +181,7 @@ class _OfferManagementScreenState extends State<OfferManagementScreen> with Sing
                           ),
                         ),
                         PopupMenuButton<String>(
-                          icon: Icon(Icons.more_vert, size: 16.sp, color: theme.colorScheme.onBackground.withValues(alpha: 0.6)),
+                          icon: Icon(Icons.more_vert, size: 16.sp, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
                           onSelected: (action) {
                             if (action == 'edit') {
                               context.push('/business/create-offer?offerId=${offer.id}');
@@ -223,7 +223,7 @@ class _OfferManagementScreenState extends State<OfferManagementScreen> with Sing
                       offer.description,
                       style: TextStyle(
                         fontSize: 12.sp,
-                        color: theme.colorScheme.onBackground.withValues(alpha: 0.55),
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

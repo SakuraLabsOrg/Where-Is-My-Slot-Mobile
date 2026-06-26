@@ -64,7 +64,7 @@ class SkeletonLoader extends StatelessWidget {
 
   // Feed card skeleton loader
   static Widget buildFeedCardSkeleton(BuildContext context) {
-    final theme = Theme.of(context);
+    Theme.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
       child: SkeletonLoader(

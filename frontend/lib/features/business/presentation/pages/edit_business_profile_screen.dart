@@ -117,7 +117,7 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
                 _buildLabel('Business Name *', theme),
                 TextFormField(
                   controller: _nameController,
-                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                   decoration: _buildInputDecoration('e.g. The Grand Cafe', theme, isDark),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) return 'Business name is required';
@@ -130,7 +130,7 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
                 TextFormField(
                   controller: _descController,
                   maxLines: 3,
-                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                   decoration: _buildInputDecoration('What makes your business special?', theme, isDark),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) return 'Description is required';
@@ -143,7 +143,7 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
                 TextFormField(
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
-                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                   decoration: _buildInputDecoration('+91 98765 43210', theme, isDark),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) return 'Phone is required';
@@ -156,7 +156,7 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                   decoration: _buildInputDecoration('contact@business.com', theme, isDark),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) return 'Email is required';
@@ -168,7 +168,7 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
                 _buildLabel('Storefront Street Address *', theme),
                 TextFormField(
                   controller: _addressController,
-                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                   decoration: _buildInputDecoration('e.g. 12, MG Road', theme, isDark),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) return 'Address is required';
@@ -227,7 +227,7 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
         style: TextStyle(
           fontSize: 13.5.sp,
           fontWeight: FontWeight.bold,
-          color: theme.colorScheme.onBackground,
+          color: theme.colorScheme.onSurface,
         ),
       ),
     );

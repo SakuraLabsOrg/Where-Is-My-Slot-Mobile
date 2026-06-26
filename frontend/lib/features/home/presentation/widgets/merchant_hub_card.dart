@@ -43,7 +43,7 @@ class MerchantHubCard extends StatelessWidget {
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   fontSize: 15.5.sp,
-                  color: theme.colorScheme.onBackground,
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
               Container(
@@ -71,7 +71,7 @@ class MerchantHubCard extends StatelessWidget {
             children: [
               _buildStatBox(context, '1.2k', 'VIEWS', AppColors.accentGreen),
               _buildStatBox(context, '84', 'SAVES', theme.colorScheme.primary),
-              _buildStatBox(context, '12', 'REDEEMED', theme.colorScheme.onBackground),
+              _buildStatBox(context, '12', 'REDEEMED', theme.colorScheme.onSurface),
             ],
           ),
           SizedBox(height: 2.5.h),
@@ -96,7 +96,7 @@ class MerchantHubCard extends StatelessWidget {
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontSize: 14.sp,
                               fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.onBackground,
+                              color: theme.colorScheme.onSurface,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -125,7 +125,7 @@ class MerchantHubCard extends StatelessWidget {
                       'Buy 1 Get 1 Free on Lattes',
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontSize: 12.sp,
-                        color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -169,7 +169,7 @@ class MerchantHubCard extends StatelessWidget {
         Text(
           label,
           style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onBackground.withValues(alpha: 0.4),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
             fontSize: 10.sp,
             letterSpacing: 0.8,
             fontWeight: FontWeight.bold,

@@ -242,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontSize: 15.sp,
                           fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.onBackground,
+                          color: theme.colorScheme.onSurface,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -264,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   IconButton(
                     icon: Icon(
                       AppIcons.notification,
-                      color: theme.colorScheme.onBackground.withValues(alpha: 0.7),
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                       size: 21.sp,
                     ),
                     onPressed: () {},
@@ -343,17 +343,17 @@ class _HomeScreenState extends State<HomeScreen> {
           controller: _searchController,
           style: TextStyle(
             fontSize: 14.sp,
-            color: theme.colorScheme.onBackground,
+            color: theme.colorScheme.onSurface,
           ),
           decoration: InputDecoration(
             hintText: 'Search shops, offers, slots...',
             hintStyle: TextStyle(
-              color: theme.colorScheme.onBackground.withValues(alpha: 0.4),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
               fontSize: 13.5.sp,
             ),
             prefixIcon: Icon(
               Icons.search_rounded,
-              color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
               size: 18.sp,
             ),
             border: InputBorder.none,

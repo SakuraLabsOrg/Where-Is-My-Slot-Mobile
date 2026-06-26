@@ -158,7 +158,7 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 13.5.sp,
                           height: 1.4,
-                          color: theme.colorScheme.onBackground.withValues(alpha: 0.8),
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
                         ),
                       ),
                       const Divider(height: 30),
@@ -237,14 +237,14 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 15.sp, color: theme.colorScheme.onBackground.withValues(alpha: 0.5)),
+        Icon(icon, size: 15.sp, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
         SizedBox(width: 3.w),
         Expanded(
           child: Text(
             text,
             style: TextStyle(
               fontSize: 13.sp,
-              color: theme.colorScheme.onBackground.withValues(alpha: 0.7),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             ),
           ),
         ),

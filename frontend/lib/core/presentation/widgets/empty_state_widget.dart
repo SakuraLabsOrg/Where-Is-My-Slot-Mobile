@@ -51,7 +51,7 @@ class EmptyStateWidget extends StatelessWidget {
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onBackground,
+                color: theme.colorScheme.onSurface,
               ),
             ),
             SizedBox(height: 1.5.h),
@@ -62,7 +62,7 @@ class EmptyStateWidget extends StatelessWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontSize: 14.sp,
-                color: theme.textTheme.bodyMedium?.color ?? theme.colorScheme.onBackground.withValues(alpha: 0.6),
+                color: theme.textTheme.bodyMedium?.color ?? theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
             

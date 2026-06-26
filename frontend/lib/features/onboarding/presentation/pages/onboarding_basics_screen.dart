@@ -109,7 +109,7 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                         'Create your business profile in 4 simple steps.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 14.sp,
-                          color: theme.colorScheme.onBackground.withValues(alpha: 0.6),
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                         ),
                       ),
                       SizedBox(height: 3.h),
@@ -118,7 +118,7 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                       _buildLabel('Business Name *', theme),
                       TextFormField(
                         controller: _nameController,
-                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('e.g. The Grand Cafe', theme, isDark),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -134,7 +134,7 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
-                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('contact@business.com', theme, isDark),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -154,7 +154,7 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                       TextFormField(
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
-                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('+91 98765 43210', theme, isDark),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -168,13 +168,13 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                       // Category Field
                       _buildLabel('Primary Category *', theme),
                       DropdownButtonFormField<String>(
-                        value: _selectedCategory,
-                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                        initialValue: _selectedCategory,
+                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('Select category', theme, isDark),
                         items: _categories.map((category) {
                           return DropdownMenuItem(
                             value: category,
-                            child: Text(category, style: TextStyle(color: theme.colorScheme.onBackground)),
+                            child: Text(category, style: TextStyle(color: theme.colorScheme.onSurface)),
                           );
                         }).toList(),
                         onChanged: (val) {
@@ -192,7 +192,7 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                       TextFormField(
                         controller: _descController,
                         maxLines: 4,
-                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('What makes your business special?', theme, isDark),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -268,7 +268,7 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
         style: theme.textTheme.labelLarge?.copyWith(
           fontSize: 14.sp,
           fontWeight: FontWeight.bold,
-          color: theme.colorScheme.onBackground,
+          color: theme.colorScheme.onSurface,
         ),
       ),
     );

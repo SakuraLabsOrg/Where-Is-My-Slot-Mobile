@@ -43,7 +43,7 @@ class RecentBusinessesSection extends StatelessWidget {
             style: theme.textTheme.titleMedium?.copyWith(
               fontSize: 16.sp,
               fontWeight: FontWeight.bold,
-              color: theme.colorScheme.onBackground,
+              color: theme.colorScheme.onSurface,
             ),
           ),
         ),

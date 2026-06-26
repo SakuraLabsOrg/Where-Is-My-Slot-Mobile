@@ -109,14 +109,14 @@ class NotificationCenterScreen extends StatelessWidget {
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13.5.sp,
-                                      color: theme.colorScheme.onBackground,
+                                      color: theme.colorScheme.onSurface,
                                     ),
                                   ),
                                   Text(
                                     notif['time'] as String,
                                     style: TextStyle(
                                       fontSize: 11.sp,
-                                      color: theme.colorScheme.onBackground.withValues(alpha: 0.4),
+                                      color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
                                     ),
                                   ),
                                 ],
@@ -126,7 +126,7 @@ class NotificationCenterScreen extends StatelessWidget {
                                 notif['body'] as String,
                                 style: TextStyle(
                                   fontSize: 12.5.sp,
-                                  color: theme.colorScheme.onBackground.withValues(alpha: 0.7),
+                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                                   height: 1.3,
                                 ),
                               ),

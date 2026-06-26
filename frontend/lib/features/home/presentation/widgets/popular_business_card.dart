@@ -114,7 +114,7 @@ class PopularBusinessCard extends StatelessWidget {
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontSize: 13.sp,
                             fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.onBackground,
+                            color: theme.colorScheme.onSurface,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -125,7 +125,7 @@ class PopularBusinessCard extends StatelessWidget {
                             Icon(
                               Icons.location_on,
                               size: 12.sp,
-                              color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+                              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                             ),
                             const SizedBox(width: 4),
                             Expanded(
@@ -133,7 +133,7 @@ class PopularBusinessCard extends StatelessWidget {
                                 distance,
                                 style: TextStyle(
                                   fontSize: 11.sp,
-                                  color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,

@@ -93,7 +93,7 @@ class AnalyticsDashboardScreen extends StatelessWidget {
                       'You gained 24 new followers in the past week.',
                       style: TextStyle(
                         fontSize: 12.5.sp,
-                        color: theme.colorScheme.onBackground.withValues(alpha: 0.6),
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
                   ],
@@ -150,7 +150,7 @@ class AnalyticsDashboardScreen extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 11.5.sp,
-            color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
           ),
         ),
       ],

@@ -80,7 +80,7 @@ class _FlashDealsSectionState extends State<FlashDealsSection> with SingleTicker
                 style: theme.textTheme.displayMedium?.copyWith(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onBackground,
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
               

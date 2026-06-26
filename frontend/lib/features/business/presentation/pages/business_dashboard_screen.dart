@@ -243,7 +243,7 @@ class _BusinessDashboardScreenState extends State<BusinessDashboardScreen> with 
             'Create instant deals, track view metrics, and manage your restaurant slots directly in real-time.',
             style: theme.textTheme.bodyMedium?.copyWith(
               fontSize: 13.sp,
-              color: theme.colorScheme.onBackground.withValues(alpha: 0.7),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             ),
           ),
         ],
@@ -281,7 +281,7 @@ class _BusinessDashboardScreenState extends State<BusinessDashboardScreen> with 
                 title,
                 style: TextStyle(
                   fontSize: 13.sp,
-                  color: theme.colorScheme.onBackground.withValues(alpha: 0.6),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
               ),
               Icon(icon, color: color, size: 16.sp),
@@ -292,7 +292,7 @@ class _BusinessDashboardScreenState extends State<BusinessDashboardScreen> with 
             style: theme.textTheme.headlineMedium?.copyWith(
               fontWeight: FontWeight.bold,
               fontSize: 18.sp,
-              color: theme.colorScheme.onBackground,
+              color: theme.colorScheme.onSurface,
             ),
           ),
         ],
@@ -330,7 +330,7 @@ class _BusinessDashboardScreenState extends State<BusinessDashboardScreen> with 
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onBackground,
+                color: theme.colorScheme.onSurface,
               ),
             ),
           ],
@@ -373,15 +373,15 @@ class _BusinessDashboardScreenState extends State<BusinessDashboardScreen> with 
             ),
             title: Text(
               act['title'] as String,
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5.sp, color: theme.colorScheme.onBackground),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5.sp, color: theme.colorScheme.onSurface),
             ),
             subtitle: Text(
               act['desc'] as String,
-              style: TextStyle(fontSize: 12.sp, color: theme.colorScheme.onBackground.withValues(alpha: 0.6)),
+              style: TextStyle(fontSize: 12.sp, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
             ),
             trailing: Text(
               act['time'] as String,
-              style: TextStyle(fontSize: 11.sp, color: theme.colorScheme.onBackground.withValues(alpha: 0.4)),
+              style: TextStyle(fontSize: 11.sp, color: theme.colorScheme.onSurface.withValues(alpha: 0.4)),
             ),
           );
         },

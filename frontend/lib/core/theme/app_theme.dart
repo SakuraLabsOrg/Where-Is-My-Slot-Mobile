@@ -13,7 +13,6 @@ class AppTheme {
         primary: AppColors.primary,
         secondary: AppColors.secondary,
         surface: AppColors.cardBackground,
-        background: AppColors.scaffoldBackground,
         outline: AppColors.border,
       ),
       textTheme: AppTypography.buildTextTheme(
@@ -46,7 +45,6 @@ class AppTheme {
         primary: AppColors.accentYellow,
         secondary: AppColors.secondary,
         surface: AppColors.darkCardBackground,
-        background: AppColors.darkBg,
         outline: AppColors.darkBorder,
       ),
       textTheme: AppTypography.buildTextTheme(

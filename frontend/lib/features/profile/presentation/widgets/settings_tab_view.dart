@@ -147,7 +147,7 @@ class SettingsTabView extends StatelessWidget {
               children: [
                 Icon(
                   icon,
-                  color: isActive ? theme.colorScheme.primary : theme.colorScheme.onBackground.withValues(alpha: 0.5),
+                  color: isActive ? theme.colorScheme.primary : theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   size: 20.sp,
                 ),
                 SizedBox(width: 4.w),
@@ -166,7 +166,7 @@ class SettingsTabView extends StatelessWidget {
                         subtitle,
                         style: TextStyle(
                           fontSize: 12.sp,
-                          color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                         ),
                       ),
                     ],
@@ -210,7 +210,7 @@ class SettingsTabView extends StatelessWidget {
               children: [
                 Icon(
                   icon,
-                  color: theme.colorScheme.onBackground.withValues(alpha: 0.7),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                   size: 20.sp,
                 ),
                 SizedBox(width: 4.w),
@@ -224,7 +224,7 @@ class SettingsTabView extends StatelessWidget {
                 ),
                 Icon(
                   Icons.arrow_forward_ios_rounded,
-                  color: theme.colorScheme.onBackground.withValues(alpha: 0.3),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
                   size: 14.sp,
                 ),
               ],

@@ -34,7 +34,7 @@ class ErrorStateWidget extends StatelessWidget {
               style: theme.textTheme.titleLarge?.copyWith(
                 fontSize: 17.sp,
                 fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onBackground,
+                color: theme.colorScheme.onSurface,
               ),
             ),
             SizedBox(height: 1.h),
@@ -43,7 +43,7 @@ class ErrorStateWidget extends StatelessWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontSize: 14.sp,
-                color: theme.colorScheme.onBackground.withValues(alpha: 0.6),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
             SizedBox(height: 3.h),

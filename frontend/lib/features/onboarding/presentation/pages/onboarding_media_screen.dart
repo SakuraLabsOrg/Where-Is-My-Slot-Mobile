@@ -201,7 +201,7 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                       'Upload photos of your storefront, menu, products, or interior to attract more customers.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontSize: 14.sp,
-                        color: theme.colorScheme.onBackground.withValues(alpha: 0.6),
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
                     SizedBox(height: 3.h),
@@ -246,7 +246,7 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                             Text(
                               'Max 4 images • SVG, PNG, JPG, GIF (max. 5MB)',
                               style: TextStyle(
-                                color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+                                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                                 fontSize: 12.sp,
                               ),
                             ),

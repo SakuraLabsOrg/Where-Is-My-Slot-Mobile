@@ -33,6 +33,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     super.dispose();
   }
 
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -147,7 +148,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   fontSize: 16.sp,
-                  color: theme.colorScheme.onBackground,
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
             ],
@@ -157,7 +158,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             'Create offers, reach nearby customers, and grow your visibility.',
             style: TextStyle(
               fontSize: 13.5.sp,
-              color: theme.colorScheme.onBackground.withValues(alpha: 0.7),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               height: 1.4,
             ),
           ),
@@ -270,7 +271,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                               fontSize: 16.sp,
-                              color: theme.colorScheme.onBackground,
+                              color: theme.colorScheme.onSurface,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -411,14 +412,14 @@ class _ProfileScreenState extends State<ProfileScreen>
             Icon(
               icon,
               size: 14.sp,
-              color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
             ),
             const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
                 fontSize: 12.sp,
-                color: theme.colorScheme.onBackground.withValues(alpha: 0.6),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
           ],
@@ -429,7 +430,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           style: TextStyle(
             fontSize: 18.sp,
             fontWeight: FontWeight.bold,
-            color: theme.colorScheme.onBackground,
+            color: theme.colorScheme.onSurface,
           ),
         ),
       ],
@@ -521,7 +522,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                         ?.copyWith(
                                           fontSize: 21.sp,
                                           fontWeight: FontWeight.bold,
-                                          color: theme.colorScheme.onBackground,
+                                          color: theme.colorScheme.onSurface,
                                         ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -621,7 +622,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontSize: 13.5.sp,
                   height: 1.35,
-                  color: theme.colorScheme.onBackground.withValues(alpha: 0.8),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
                 ),
               ),
               SizedBox(height: 1.5.h),
@@ -632,7 +633,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   Icon(
                     Icons.calendar_month_outlined,
                     size: 15.sp,
-                    color: theme.colorScheme.onBackground.withValues(
+                    color: theme.colorScheme.onSurface.withValues(
                       alpha: 0.4,
                     ),
                   ),
@@ -641,7 +642,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                     'Joined June 2026',
                     style: TextStyle(
                       fontSize: 12.sp,
-                      color: theme.colorScheme.onBackground.withValues(
+                      color: theme.colorScheme.onSurface.withValues(
                         alpha: 0.5,
                       ),
                     ),
@@ -679,7 +680,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           ],
         ),
         labelColor: theme.colorScheme.primary,
-        unselectedLabelColor: theme.colorScheme.onBackground.withValues(
+        unselectedLabelColor: theme.colorScheme.onSurface.withValues(
           alpha: 0.5,
         ),
         labelStyle: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold),

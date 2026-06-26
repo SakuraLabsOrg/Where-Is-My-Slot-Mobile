@@ -75,7 +75,7 @@ class OfferFeedCard extends StatelessWidget {
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontSize: 14.5.sp,
                                 fontWeight: FontWeight.bold,
-                                color: theme.colorScheme.onBackground,
+                                color: theme.colorScheme.onSurface,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -98,7 +98,7 @@ class OfferFeedCard extends StatelessWidget {
                         locationText,
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontSize: 12.sp,
-                          color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                         ),
                       ),
                     ],
@@ -108,7 +108,7 @@ class OfferFeedCard extends StatelessWidget {
                   timeAgo,
                   style: TextStyle(
                     fontSize: 12.sp,
-                    color: theme.colorScheme.onBackground.withValues(alpha: 0.4),
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
                   ),
                 ),
               ],
@@ -181,7 +181,7 @@ class OfferFeedCard extends StatelessWidget {
                     const HeartButton(),
                     SizedBox(width: 4.w),
                     IconButton(
-                      icon: Icon(Icons.share_outlined, color: theme.colorScheme.onBackground, size: 21.sp),
+                      icon: Icon(Icons.share_outlined, color: theme.colorScheme.onSurface, size: 21.sp),
                       onPressed: () {},
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -198,7 +198,7 @@ class OfferFeedCard extends StatelessWidget {
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontSize: 16.5.sp,
                     fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onBackground,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 SizedBox(height: 0.8.h),
@@ -208,7 +208,7 @@ class OfferFeedCard extends StatelessWidget {
                   description,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontSize: 13.5.sp,
-                    color: theme.colorScheme.onBackground.withValues(alpha: 0.65),
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
                     height: 1.35,
                   ),
                   maxLines: 2,
@@ -225,11 +225,11 @@ class OfferFeedCard extends StatelessWidget {
                         height: 5.5.h,
                         child: ElevatedButton.icon(
                           onPressed: () {},
-                          icon: Icon(Icons.access_time, color: theme.colorScheme.onBackground, size: 16.sp),
+                          icon: Icon(Icons.access_time, color: theme.colorScheme.onSurface, size: 16.sp),
                           label: Text(
                             'Reserve',
                             style: TextStyle(
-                              color: theme.colorScheme.onBackground,
+                              color: theme.colorScheme.onSurface,
                               fontWeight: FontWeight.bold,
                               fontSize: 14.sp,
                             ),
@@ -345,7 +345,7 @@ class _HeartButtonState extends State<HeartButton> with SingleTickerProviderStat
       child: IconButton(
         icon: Icon(
           _isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-          color: _isLiked ? Colors.redAccent : theme.colorScheme.onBackground,
+          color: _isLiked ? Colors.redAccent : theme.colorScheme.onSurface,
           size: 22.sp,
         ),
         onPressed: _onTap,
@@ -403,7 +403,7 @@ class _BookmarkButtonState extends State<BookmarkButton> with SingleTickerProvid
       child: IconButton(
         icon: Icon(
           _isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-          color: _isSaved ? theme.colorScheme.primary : theme.colorScheme.onBackground,
+          color: _isSaved ? theme.colorScheme.primary : theme.colorScheme.onSurface,
           size: 22.sp,
         ),
         onPressed: _onTap,

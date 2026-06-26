@@ -56,7 +56,7 @@ class OfferPreviewScreen extends StatelessWidget {
                   'Here is how your offer will look to customers in the local social feed:',
                   style: TextStyle(
                     fontSize: 13.5.sp,
-                    color: theme.colorScheme.onBackground.withValues(alpha: 0.6),
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
                 ),
               ),

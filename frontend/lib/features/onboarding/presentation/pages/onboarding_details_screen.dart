@@ -85,7 +85,7 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
         style: theme.textTheme.labelLarge?.copyWith(
           fontSize: 14.sp,
           fontWeight: FontWeight.bold,
-          color: theme.colorScheme.onBackground,
+          color: theme.colorScheme.onSurface,
         ),
       ),
     );
@@ -167,7 +167,7 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                       'Configure extra amenities and parking discoverability options for your customers.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontSize: 14.sp,
-                        color: theme.colorScheme.onBackground.withValues(alpha: 0.6),
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
                     SizedBox(height: 4.h),
@@ -231,11 +231,11 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                               'Increases discoverability for drivers nearby.',
                               style: TextStyle(
                                 fontSize: 12.sp,
-                                color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+                                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                               ),
                             ),
                             value: _parkingAvailable,
-                            activeColor: theme.colorScheme.primary,
+                            activeThumbColor: theme.colorScheme.primary,
                             onChanged: (val) {
                               setState(() {
                                 _parkingAvailable = val;
@@ -254,7 +254,7 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                                       TextFormField(
                                         controller: _parkingSlotsController,
                                         keyboardType: TextInputType.number,
-                                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                                         decoration: _buildInputDecoration('e.g. 50', theme, isDark),
                                       ),
                                       SizedBox(height: 2.h),
@@ -271,11 +271,11 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                                           'Let customers know if valet service is provided.',
                                           style: TextStyle(
                                             fontSize: 12.sp,
-                                            color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+                                            color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                                           ),
                                         ),
                                         value: _valetParkingAvailable,
-                                        activeColor: theme.colorScheme.primary,
+                                        activeThumbColor: theme.colorScheme.primary,
                                         onChanged: (val) {
                                           setState(() {
                                             _valetParkingAvailable = val;
@@ -294,7 +294,7 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                                                   TextFormField(
                                                     controller: _valetCapacityController,
                                                     keyboardType: TextInputType.number,
-                                                    style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onBackground),
+                                                    style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                                                     decoration: _buildInputDecoration('e.g. 20 Vehicles', theme, isDark),
                                                   ),
                                                 ],
@@ -316,7 +316,7 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                         Icon(
                           Icons.access_time_rounded,
                           size: 16.sp,
-                          color: theme.colorScheme.onBackground.withValues(alpha: 0.5),
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                         ),
                         SizedBox(width: 2.w),
                         Text(
@@ -344,7 +344,7 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                             color: isSelected
                                 ? (isDark ? Colors.black : Colors.black87)
-                                : theme.colorScheme.onBackground.withValues(alpha: 0.7),
+                                : theme.colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           selected: isSelected,
                           onSelected: (selected) {
