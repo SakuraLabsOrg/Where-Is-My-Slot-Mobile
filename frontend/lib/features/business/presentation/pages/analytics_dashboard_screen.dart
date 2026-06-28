@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import '../../../../core/presentation/widgets/app_back_button.dart';
 
 class AnalyticsDashboardScreen extends StatelessWidget {
   const AnalyticsDashboardScreen({super.key});
@@ -17,6 +18,7 @@ class AnalyticsDashboardScreen extends StatelessWidget {
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
+        leading: const AppBackButton(),
       ),
       body: SafeArea(
         child: SingleChildScrollView(

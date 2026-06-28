@@ -108,7 +108,9 @@ class OfferFeedCard extends StatelessWidget {
                   timeAgo,
                   style: TextStyle(
                     fontSize: 12.sp,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.5)
+                        : const Color(0xFF6B7280),
                   ),
                 ),
               ],

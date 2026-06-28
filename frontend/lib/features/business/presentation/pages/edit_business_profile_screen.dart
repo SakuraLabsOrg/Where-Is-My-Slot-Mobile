@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:go_router/go_router.dart';
-import '../../../onboarding/data/repositories/business_repository.dart';
+import '../../../onboarding/data/repositories/business_repository.dart' show ListedBusiness;
+import '../../../../core/di/dependency_injection.dart';
+import '../../domain/repositories/business_repository.dart';
+import '../bloc/business_bloc.dart';
+import '../bloc/business_event.dart';
+import '../../../../core/presentation/widgets/app_back_button.dart';
 
 class EditBusinessProfileScreen extends StatefulWidget {
   const EditBusinessProfileScreen({super.key});
@@ -12,6 +17,7 @@ class EditBusinessProfileScreen extends StatefulWidget {
 
 class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
   final _formKey = GlobalKey<FormState>();
+  bool _isSaving = false;
   
   late TextEditingController _nameController;
   late TextEditingController _descController;
@@ -24,7 +30,7 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
   @override
   void initState() {
     super.initState();
-    final biz = BusinessRepository.instance.businessProfileNotifier.value;
+    final biz = getIt<BusinessBloc>().state.activeBusiness;
     if (biz != null) {
       _originalBiz = biz;
     } else {
@@ -61,8 +67,12 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
     super.dispose();
   }
 
-  void _saveProfile() {
+  void _saveProfile() async {
     if (_formKey.currentState!.validate()) {
+      setState(() {
+        _isSaving = true;
+      });
+
       final updatedBiz = ListedBusiness(
         name: _nameController.text.trim(),
         description: _descController.text.trim(),
@@ -82,13 +92,30 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
         status: _originalBiz.status,
       );
 
-      // Re-save to notifier
-      BusinessRepository.instance.setBusinessProfile(updatedBiz);
+      final result = await getIt<BusinessRepository>().updateMyBusiness(updatedBiz);
+      if (result.isSuccess) {
+        getIt<BusinessBloc>().add(BusinessLoadRequested());
+      }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Business profile updated successfully!')),
-      );
-      context.pop();
+      if (!mounted) return;
+
+      setState(() {
+        _isSaving = false;
+      });
+
+      if (result.isSuccess) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Business profile updated successfully!')),
+        );
+        context.pop();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update business: ${result.error!.message}'),
+            backgroundColor: Colors.red[600],
+          ),
+        );
+      }
     }
   }
 
@@ -105,6 +132,7 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
+        leading: const AppBackButton(),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -196,7 +224,7 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
                       borderRadius: BorderRadius.circular(14.sp),
                     ),
                     child: ElevatedButton(
-                      onPressed: _saveProfile,
+                      onPressed: _isSaving ? null : _saveProfile,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,
                         shadowColor: Colors.transparent,
@@ -204,10 +232,19 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
                         elevation: 0,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.sp)),
                       ),
-                      child: Text(
-                        'Save Changes',
-                        style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
-                      ),
+                      child: _isSaving
+                          ? SizedBox(
+                              height: 3.h,
+                              width: 3.h,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                              ),
+                            )
+                          : Text(
+                              'Save Changes',
+                              style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
+                            ),
                     ),
                   ),
                 ),

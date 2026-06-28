@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import '../widgets/business_stepper.dart';
 import '../bloc/onboarding_state_controller.dart';
+import '../../../../core/di/dependency_injection.dart';
+import '../../../auth/domain/repositories/auth_repository.dart';
 
 class OnboardingBasicsScreen extends StatefulWidget {
   const OnboardingBasicsScreen({super.key});
@@ -34,11 +36,28 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
     super.initState();
     final state = OnboardingStateController.instance;
     _nameController.text = state.name;
-    _emailController.text = state.email;
     _phoneController.text = state.phone;
     _descController.text = state.description;
     if (_categories.contains(state.category)) {
       _selectedCategory = state.category;
+    }
+    // Pre-fill contact email from the user's account email if not already set
+    if (state.email.isNotEmpty) {
+      _emailController.text = state.email;
+    } else {
+      _prefillEmailFromAccount();
+    }
+  }
+
+  Future<void> _prefillEmailFromAccount() async {
+    final result = await getIt<AuthRepository>().getMe();
+    if (mounted && result.isSuccess) {
+      final userEmail = result.dataOrThrow.account.email;
+      if (_emailController.text.isEmpty) {
+        setState(() {
+          _emailController.text = userEmail;
+        });
+      }
     }
   }
 
@@ -129,8 +148,8 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                       ),
                       SizedBox(height: 2.5.h),
                       
-                      // Business Email Field
-                      _buildLabel('Business Email *', theme),
+                      // Business Contact Email Field
+                      _buildLabel('Contact Email *', theme),
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
@@ -146,6 +165,27 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                           }
                           return null;
                         },
+                      ),
+                      SizedBox(height: 0.8.h),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            size: 12.sp,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                          ),
+                          SizedBox(width: 1.5.w),
+                          Expanded(
+                            child: Text(
+                              'This is the public contact email for your business. Your account email is used for login.',
+                              style: TextStyle(
+                                fontSize: 11.5.sp,
+                                color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       SizedBox(height: 2.5.h),
                       

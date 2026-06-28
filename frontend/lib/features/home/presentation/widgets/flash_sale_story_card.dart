@@ -20,7 +20,6 @@ class FlashSaleStoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return GestureDetector(
       onTap: () => context.push('/offer-detail'),
@@ -45,7 +44,8 @@ class FlashSaleStoryCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1A1A1A) : Colors.white,
+                      // Always match the actual scaffold background — never hardcode
+                      color: theme.scaffoldBackgroundColor,
                       shape: BoxShape.circle,
                     ),
                     child: CircleAvatar(
@@ -66,7 +66,7 @@ class FlashSaleStoryCard extends StatelessWidget {
                       color: AppColors.secondary,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isDark ? const Color(0xFF1A1A1A) : Colors.white,
+                        color: theme.scaffoldBackgroundColor,
                         width: 1.5,
                       ),
                       boxShadow: [
@@ -112,7 +112,7 @@ class FlashSaleStoryCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

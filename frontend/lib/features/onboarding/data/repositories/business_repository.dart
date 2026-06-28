@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+
 
 class ListedBusiness {
   final String name;
@@ -16,7 +16,7 @@ class ListedBusiness {
   final int? valetCapacity;
   final List<String> amenities;
   final List<String> images;
-  final String status; // 'Active', 'Pending Approval'
+  final String status; // 'PENDING', 'APPROVED', 'REJECTED'
 
   ListedBusiness({
     required this.name,
@@ -34,41 +34,90 @@ class ListedBusiness {
     this.valetCapacity,
     required this.amenities,
     required this.images,
-    this.status = 'Pending Approval',
+    this.status = 'APPROVED', // Default to APPROVED to let user explore merchant features
   });
-}
 
-class BusinessRepository {
-  BusinessRepository._internal();
-  static final BusinessRepository instance = BusinessRepository._internal();
-
-  final ValueNotifier<ListedBusiness?> businessProfileNotifier = ValueNotifier<ListedBusiness?>(null);
-  final ValueNotifier<bool> isBusinessAccountNotifier = ValueNotifier<bool>(false);
-
-  void setBusinessProfile(ListedBusiness business) {
-    businessProfileNotifier.value = business;
+  ListedBusiness copyWith({
+    String? name,
+    String? email,
+    String? phone,
+    String? category,
+    String? description,
+    String? address,
+    String? city,
+    String? state,
+    String? pincode,
+    bool? parkingAvailable,
+    int? parkingSlots,
+    bool? valetParkingAvailable,
+    int? valetCapacity,
+    List<String>? amenities,
+    List<String>? images,
+    String? status,
+  }) {
+    return ListedBusiness(
+      name: name ?? this.name,
+      email: email ?? this.email,
+      phone: phone ?? this.phone,
+      category: category ?? this.category,
+      description: description ?? this.description,
+      address: address ?? this.address,
+      city: city ?? this.city,
+      state: state ?? this.state,
+      pincode: pincode ?? this.pincode,
+      parkingAvailable: parkingAvailable ?? this.parkingAvailable,
+      parkingSlots: parkingSlots ?? this.parkingSlots,
+      valetParkingAvailable: valetParkingAvailable ?? this.valetParkingAvailable,
+      valetCapacity: valetCapacity ?? this.valetCapacity,
+      amenities: amenities ?? this.amenities,
+      images: images ?? this.images,
+      status: status ?? this.status,
+    );
   }
 
-  void loadInitialBusinesses() {
-    if (businessProfileNotifier.value == null) {
-      businessProfileNotifier.value = ListedBusiness(
-        name: 'The Grand Cafe',
-        email: 'grandcafe@gmail.com',
-        phone: '+91 98765 43210',
-        category: 'Food & Beverage',
-        description: 'Authentic brewed coffees & pastries.',
-        address: '12, MG Road',
-        city: 'Bengaluru',
-        state: 'Karnataka',
-        pincode: '560001',
-        parkingAvailable: true,
-        parkingSlots: 15,
-        valetParkingAvailable: true,
-        valetCapacity: 10,
-        amenities: const ['WiFi', 'Air Conditioning', 'Card Payment'],
-        images: const ['https://placehold.co/600x400/7C3AED/FFFFFF/png?text=The+Grand+Cafe'],
-        status: 'Active',
-      );
-    }
+  factory ListedBusiness.fromJson(Map<String, dynamic> json) {
+    final parkingJson = json['parking'] as Map<String, dynamic>?;
+    return ListedBusiness(
+      name: json['name'] as String? ?? '',
+      email: json['email'] as String? ?? '',
+      phone: json['phone'] as String? ?? '',
+      category: json['primaryCategory'] as String? ?? 'Food & Beverage',
+      description: json['description'] as String? ?? '',
+      address: json['address'] as String? ?? '',
+      city: json['city'] as String? ?? '',
+      state: json['state'] as String? ?? '',
+      pincode: json['pincode'] as String? ?? '',
+      parkingAvailable: parkingJson?['parkingAvailable'] as bool? ?? false,
+      parkingSlots: parkingJson?['parkingSlots'] as int?,
+      valetParkingAvailable: parkingJson?['valetParkingAvailable'] as bool? ?? false,
+      valetCapacity: parkingJson?['valetCapacity'] as int?,
+      amenities: (json['amenities'] as List?)?.map((e) => e.toString()).toList() ?? [],
+      images: (json['images'] as List?)?.map((e) => e.toString()).toList() ?? [],
+      status: json['status'] as String? ?? 'APPROVED',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'email': email,
+      'phone': phone,
+      'primaryCategory': category,
+      'description': description,
+      'address': address,
+      'city': city,
+      'state': state,
+      'pincode': pincode,
+      'parking': {
+        'parkingAvailable': parkingAvailable,
+        'parkingSlots': parkingSlots,
+        'valetParkingAvailable': valetParkingAvailable,
+        'valetCapacity': valetCapacity,
+      },
+      'amenities': amenities,
+      'images': images,
+    };
   }
 }
+
+

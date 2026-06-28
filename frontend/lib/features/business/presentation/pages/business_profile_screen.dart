@@ -4,9 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../data/models/offer_model.dart';
 import '../../data/repositories/offer_repository.dart';
-import '../../../onboarding/data/repositories/business_repository.dart';
 import '../../../home/presentation/widgets/offer_feed_card.dart';
 import '../../../../core/constants/app_images.dart';
+import '../../../../core/di/dependency_injection.dart';
+import '../bloc/business_bloc.dart';
+import '../bloc/business_event.dart';
+import '../bloc/business_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/presentation/widgets/app_back_button.dart';
 
 class BusinessProfileScreen extends StatefulWidget {
   const BusinessProfileScreen({super.key});
@@ -19,7 +24,7 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
   @override
   void initState() {
     super.initState();
-    BusinessRepository.instance.loadInitialBusinesses();
+    getIt<BusinessBloc>().add(BusinessLoadRequested());
     OfferRepository.instance.loadInitialOffers();
   }
 
@@ -36,6 +41,7 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
+        leading: const AppBackButton(),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined),
@@ -43,9 +49,10 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
           ),
         ],
       ),
-      body: ValueListenableBuilder<ListedBusiness?>(
-        valueListenable: BusinessRepository.instance.businessProfileNotifier,
-        builder: (context, biz, _) {
+      body: BlocBuilder<BusinessBloc, BusinessState>(
+        bloc: getIt<BusinessBloc>(),
+        builder: (context, state) {
+          final biz = state.activeBusiness;
           if (biz == null) {
             return const Center(child: CircularProgressIndicator());
           }

@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
+import '../../../../core/di/dependency_injection.dart';
 import '../models/offer_model.dart';
 
-class OfferRepository {
-  OfferRepository._internal();
-  static final OfferRepository instance = OfferRepository._internal();
+abstract class OfferRepository {
+  static OfferRepository get instance => getIt<OfferRepository>();
 
+  ValueNotifier<List<Offer>> get offersNotifier;
+
+  void loadInitialOffers();
+  void addOffer(Offer offer);
+  void updateOffer(Offer offer);
+  void deleteOffer(String id);
+}
+
+class MockOfferRepositoryImpl implements OfferRepository {
+  @override
   final ValueNotifier<List<Offer>> offersNotifier = ValueNotifier<List<Offer>>([]);
 
+  @override
   void loadInitialOffers() {
     if (offersNotifier.value.isEmpty) {
       offersNotifier.value = [
@@ -36,14 +47,17 @@ class OfferRepository {
     }
   }
 
+  @override
   void addOffer(Offer offer) {
     offersNotifier.value = [...offersNotifier.value, offer];
   }
 
+  @override
   void updateOffer(Offer offer) {
     offersNotifier.value = offersNotifier.value.map((o) => o.id == offer.id ? offer : o).toList();
   }
 
+  @override
   void deleteOffer(String id) {
     offersNotifier.value = offersNotifier.value.where((o) => o.id != id).toList();
   }

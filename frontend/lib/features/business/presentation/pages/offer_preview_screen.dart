@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/models/offer_model.dart';
 import '../../data/repositories/offer_repository.dart';
 import '../../../home/presentation/widgets/offer_feed_card.dart';
+import '../../../../core/presentation/widgets/app_back_button.dart';
 
 class OfferPreviewScreen extends StatelessWidget {
   final Offer offer;
@@ -31,6 +32,7 @@ class OfferPreviewScreen extends StatelessWidget {
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
+        leading: const AppBackButton(),
         actions: [
           TextButton(
             onPressed: () => _publish(context),

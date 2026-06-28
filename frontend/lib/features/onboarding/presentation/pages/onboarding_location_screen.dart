@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import '../widgets/business_stepper.dart';
 import '../bloc/onboarding_state_controller.dart';
+import '../../../../core/presentation/widgets/app_back_button.dart';
 
 class OnboardingLocationScreen extends StatefulWidget {
   const OnboardingLocationScreen({super.key});
@@ -72,10 +73,7 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: _onBack,
-        ),
+        leading: AppBackButton(onPressed: _onBack),
       ),
       body: SafeArea(
         child: Column(

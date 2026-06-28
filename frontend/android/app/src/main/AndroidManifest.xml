@@ -1,4 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Internet access (required for API calls) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Storage permissions (for image picker / file access) -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <!-- Android 13+ media permissions -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <!-- Camera permission (for profile photo capture) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
     <application
         android:label="mobile"
         android:name="${applicationName}"

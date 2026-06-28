@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile/main.dart';
 
 class SettingsTabView extends StatelessWidget {
-  const SettingsTabView({super.key});
+  final bool isLoggedIn;
+  final VoidCallback onLogout;
+  final VoidCallback onLogin;
+
+  const SettingsTabView({
+    super.key,
+    required this.isLoggedIn,
+    required this.onLogout,
+    required this.onLogin,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +106,13 @@ class SettingsTabView extends StatelessWidget {
               children: [
                 _buildSettingItem(
                   context: context,
+                  title: 'Notification Center (Alerts)',
+                  icon: Icons.notifications_active_outlined,
+                  showDivider: true,
+                  onTap: () => context.push('/notifications'),
+                ),
+                _buildSettingItem(
+                  context: context,
                   title: 'Notification Preferences',
                   icon: Icons.notifications_none_rounded,
                   showDivider: true,
@@ -116,8 +133,26 @@ class SettingsTabView extends StatelessWidget {
                   context: context,
                   title: 'Help & Merchant Support',
                   icon: Icons.help_outline_rounded,
-                  showDivider: false,
+                  showDivider: true,
                 ),
+                if (isLoggedIn)
+                  _buildSettingItem(
+                    context: context,
+                    title: 'Logout',
+                    icon: Icons.logout_rounded,
+                    textColor: Colors.redAccent,
+                    showDivider: false,
+                    onTap: onLogout,
+                  )
+                else
+                  _buildSettingItem(
+                    context: context,
+                    title: 'Sign In / Sign Up',
+                    icon: Icons.login_rounded,
+                    textColor: theme.colorScheme.primary,
+                    showDivider: false,
+                    onTap: onLogin,
+                  ),
               ],
             ),
           ),
@@ -197,10 +232,12 @@ class SettingsTabView extends StatelessWidget {
     required String title,
     required IconData icon,
     required bool showDivider,
+    Color? textColor,
+    VoidCallback? onTap,
   }) {
     final theme = Theme.of(context);
     return InkWell(
-      onTap: () {},
+      onTap: onTap ?? () {},
       borderRadius: BorderRadius.circular(20.sp),
       child: Column(
         children: [
@@ -210,7 +247,7 @@ class SettingsTabView extends StatelessWidget {
               children: [
                 Icon(
                   icon,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                  color: textColor ?? theme.colorScheme.onSurface.withValues(alpha: 0.7),
                   size: 20.sp,
                 ),
                 SizedBox(width: 4.w),
@@ -219,6 +256,8 @@ class SettingsTabView extends StatelessWidget {
                     title,
                     style: theme.textTheme.bodyLarge?.copyWith(
                       fontSize: 14.5.sp,
+                      color: textColor,
+                      fontWeight: textColor != null ? FontWeight.bold : FontWeight.normal,
                     ),
                   ),
                 ),

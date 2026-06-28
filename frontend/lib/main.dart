@@ -1,10 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
 import 'core/constants/app_strings.dart';
+import 'core/config/env_config.dart';
+import 'core/di/dependency_injection.dart';
+import 'core/storage/secure_storage_service.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize App Environment
+  EnvConfig.initialize(AppEnvironment.development);
+  
+  // Setup Dependency Injection
+  await setupDependencyInjection();
+
+  // Clear keychain cached items on fresh installation
+  await getIt<SecureStorageService>().checkFirstRun();
+
+  // Load Saved Theme Preference from SharedPreferences
+  final prefs = await SharedPreferences.getInstance();
+  final themeStr = prefs.getString('theme_mode');
+  if (themeStr == 'dark') {
+    OfferSocialApp.themeNotifier.value = ThemeMode.dark;
+  } else if (themeStr == 'light') {
+    OfferSocialApp.themeNotifier.value = ThemeMode.light;
+  } else {
+    OfferSocialApp.themeNotifier.value = ThemeMode.system;
+  }
+
+  // Register listener to persist theme mode changes automatically
+  OfferSocialApp.themeNotifier.addListener(() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString('theme_mode', OfferSocialApp.themeNotifier.value.name);
+  });
+
   runApp(const OfferSocialApp());
 }
 
@@ -17,7 +49,7 @@ class OfferSocialApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: themeNotifier,
-      builder: (_, ThemeMode currentMode, __) {
+      builder: (_, ThemeMode currentMode, _) {
         return ResponsiveSizer(
           builder: (context, orientation, screenType) {
             return MaterialApp.router(

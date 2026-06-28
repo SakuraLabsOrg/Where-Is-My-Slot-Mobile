@@ -27,7 +27,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final TextEditingController _searchController = TextEditingController();
+
 
   @override
   void initState() {
@@ -38,7 +38,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    _searchController.dispose();
     super.dispose();
   }
 
@@ -66,7 +65,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildCustomHeader(context, isDark),
-                    _buildSearchBar(theme, isDark),
                     SizedBox(height: 2.h),
                     SkeletonLoader.buildStoriesSkeleton(context),
                     SizedBox(height: 2.h),
@@ -98,7 +96,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildCustomHeader(context, isDark),
-                        _buildSearchBar(theme, isDark),
                         SizedBox(height: 2.h),
                       ],
                     ),
@@ -319,48 +316,4 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildSearchBar(ThemeData theme, bool isDark) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 5.w),
-      child: Container(
-        height: 5.2.h,
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF242424) : Colors.white,
-          borderRadius: BorderRadius.circular(14.sp),
-          border: Border.all(
-            color: theme.colorScheme.outline,
-            width: 1.0,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: TextField(
-          controller: _searchController,
-          style: TextStyle(
-            fontSize: 14.sp,
-            color: theme.colorScheme.onSurface,
-          ),
-          decoration: InputDecoration(
-            hintText: 'Search shops, offers, slots...',
-            hintStyle: TextStyle(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
-              fontSize: 13.5.sp,
-            ),
-            prefixIcon: Icon(
-              Icons.search_rounded,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-              size: 18.sp,
-            ),
-            border: InputBorder.none,
-            contentPadding: EdgeInsets.symmetric(vertical: 0.8.h),
-          ),
-        ),
-      ),
-    );
-  }
 }

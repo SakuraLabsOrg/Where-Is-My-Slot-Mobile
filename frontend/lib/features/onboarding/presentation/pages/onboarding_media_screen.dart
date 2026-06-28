@@ -1,10 +1,17 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:image_picker/image_picker.dart';
 import '../widgets/business_stepper.dart';
 import '../bloc/onboarding_state_controller.dart';
-import '../../data/repositories/business_repository.dart';
+import '../../data/repositories/business_repository.dart' show ListedBusiness;
+import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/presentation/widgets/app_back_button.dart';
+import '../../../business/domain/repositories/business_repository.dart';
+import '../../../business/presentation/bloc/business_bloc.dart';
+import '../../../business/presentation/bloc/business_event.dart';
 
 class OnboardingMediaScreen extends StatefulWidget {
   const OnboardingMediaScreen({super.key});
@@ -17,6 +24,7 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
   final List<String> _uploadedImages = [];
   bool _isUploading = false;
   double _uploadProgress = 0.0;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -24,8 +32,7 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
     _uploadedImages.addAll(OnboardingStateController.instance.images);
   }
 
-  // Simulates uploading an image
-  void _simulateUpload() async {
+  void _pickAndUploadImage() async {
     if (_uploadedImages.length >= 4) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Maximum 4 images allowed')),
@@ -33,24 +40,17 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
       return;
     }
 
+    final picker = ImagePicker();
+    final image = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+    if (image == null) return;
+
     setState(() {
       _isUploading = true;
       _uploadProgress = 0.0;
     });
 
-    final List<String> mockUrls = [
-      'https://placehold.co/600x400/7C3AED/FFFFFF/png?text=Storefront+1',
-      'https://placehold.co/600x400/22C55E/FFFFFF/png?text=Interior+2',
-      'https://placehold.co/600x400/8B5CF6/FFFFFF/png?text=Products+3',
-      'https://placehold.co/600x400/FACC15/000000/png?text=Menu+4',
-    ];
-
-    // Select url based on current count
-    final url = mockUrls[_uploadedImages.length % mockUrls.length];
-
-    // Simulate progress increments
     for (int i = 1; i <= 10; i++) {
-      await Future.delayed(const Duration(milliseconds: 150));
+      await Future.delayed(const Duration(milliseconds: 120));
       if (!mounted) return;
       setState(() {
         _uploadProgress = i * 0.1;
@@ -58,9 +58,8 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
     }
 
     setState(() {
-      _uploadedImages.add(url);
       _isUploading = false;
-      _uploadProgress = 0.0;
+      _uploadedImages.add(image.path);
       OnboardingStateController.instance.images = List.from(_uploadedImages);
     });
   }
@@ -72,7 +71,7 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
     });
   }
 
-  void _onSubmit() {
+  void _onSubmit() async {
     if (_uploadedImages.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please upload at least one image')),
@@ -80,9 +79,12 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
       return;
     }
 
+    setState(() {
+      _isSubmitting = true;
+    });
+
     final state = OnboardingStateController.instance;
 
-    // Create the listed business entity
     final newBusiness = ListedBusiness(
       name: state.name,
       email: state.email,
@@ -99,64 +101,77 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
       valetCapacity: state.valetCapacity,
       amenities: List.from(state.amenities),
       images: List.from(state.images),
-      status: 'Active', // Instantly active for MVP/testing purposes
+      status: 'PENDING',
     );
 
-    // Save to the in-memory repository
-    BusinessRepository.instance.setBusinessProfile(newBusiness);
-    // Mark user account as having activated business tools
-    BusinessRepository.instance.isBusinessAccountNotifier.value = true;
+    final result = await getIt<BusinessRepository>().onboardBusiness(newBusiness);
+    if (result.isSuccess) {
+      getIt<BusinessBloc>().add(BusinessLoadRequested());
+    }
 
-    // Show success dialog
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.sp)),
-          title: const Text('Registration Submitted', textAlign: TextAlign.center),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.check_circle_outline_rounded, color: Colors.green, size: 16.w),
-              SizedBox(height: 2.h),
-              Text(
-                'Your business "${newBusiness.name}" is pending approval. You can view its status in the profile tab.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14.sp),
+    if (!mounted) return;
+
+    setState(() {
+      _isSubmitting = false;
+    });
+
+    if (result.isSuccess) {
+      final createdBusiness = result.dataOrThrow;
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) {
+          final theme = Theme.of(context);
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.sp)),
+            title: const Text('Registration Submitted', textAlign: TextAlign.center),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.check_circle_outline_rounded, color: Colors.green, size: 16.w),
+                SizedBox(height: 2.h),
+                Text(
+                  'Your business "${createdBusiness.name}" is pending approval. You can view its status in the profile tab.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14.sp),
+                ),
+              ],
+            ),
+            actions: [
+              Center(
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(context).pop(); // dismiss dialog
+                    state.clear(); // clear state
+                    context.go('/profile');
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: theme.brightness == Brightness.dark ? Colors.black : Colors.white,
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 1.5.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.sp),
+                    ),
+                  ),
+                  child: const Text('OK', style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
               ),
             ],
-          ),
-          actions: [
-            Center(
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).pop(); // dismiss dialog
-                  state.clear(); // clear state
-                  
-                  // Go back to profile screen
-                  // In GoRouter structure, GoRouter.of(context).go('/profile')
-                  context.go('/profile');
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: theme.brightness == Brightness.dark ? Colors.black : Colors.white,
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 1.5.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.sp),
-                  ),
-                ),
-                child: const Text('OK', style: TextStyle(fontWeight: FontWeight.bold)),
-              ),
-            ),
-          ],
-        );
-      },
-    );
+          );
+        },
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Onboarding failed: ${result.error!.message}'),
+          backgroundColor: Colors.red[600],
+        ),
+      );
+    }
   }
 
   void _onBack() {
+    if (_isSubmitting) return;
     OnboardingStateController.instance.images = List.from(_uploadedImages);
     context.pop();
   }
@@ -174,10 +189,7 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: _onBack,
-        ),
+        leading: AppBackButton(onPressed: _onBack),
       ),
       body: SafeArea(
         child: Column(
@@ -208,7 +220,7 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                     
                     // Main drop zone / upload trigger card
                     GestureDetector(
-                      onTap: _isUploading ? null : _simulateUpload,
+                      onTap: (_isUploading || _isSubmitting) ? null : _pickAndUploadImage,
                       child: Container(
                         width: double.infinity,
                         padding: EdgeInsets.symmetric(vertical: 4.h),
@@ -252,7 +264,7 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                             ),
                             SizedBox(height: 2.5.h),
                             ElevatedButton(
-                              onPressed: _isUploading ? null : _simulateUpload,
+                              onPressed: (_isUploading || _isSubmitting) ? null : _pickAndUploadImage,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: theme.colorScheme.primary,
                                 foregroundColor: isDark ? Colors.black : Colors.white,
@@ -330,15 +342,20 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                               Positioned.fill(
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(16.sp),
-                                  child: CachedNetworkImage(
-                                    imageUrl: _uploadedImages[index],
-                                    fit: BoxFit.cover,
-                                    placeholder: (context, url) => Container(
-                                      color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
-                                      child: const Center(child: CircularProgressIndicator()),
-                                    ),
-                                    errorWidget: (context, url, error) => const Icon(Icons.error),
-                                  ),
+                                  child: _uploadedImages[index].startsWith('http')
+                                      ? CachedNetworkImage(
+                                          imageUrl: _uploadedImages[index],
+                                          fit: BoxFit.cover,
+                                          placeholder: (context, url) => Container(
+                                            color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
+                                            child: const Center(child: CircularProgressIndicator()),
+                                          ),
+                                          errorWidget: (context, url, error) => const Icon(Icons.error),
+                                        )
+                                      : Image.file(
+                                          File(_uploadedImages[index]),
+                                          fit: BoxFit.cover,
+                                        ),
                                 ),
                               ),
                               // Remove Image button overlay
@@ -373,7 +390,7 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                           child: SizedBox(
                             height: 6.h,
                             child: ElevatedButton(
-                              onPressed: _onBack,
+                              onPressed: _isSubmitting ? null : _onBack,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
                                 foregroundColor: isDark ? Colors.white : Colors.black,
@@ -400,18 +417,19 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                             height: 6.h,
                             child: Container(
                               decoration: BoxDecoration(
-                                color: Colors.green[600],
+                                color: _isSubmitting ? Colors.grey : Colors.green[600],
                                 borderRadius: BorderRadius.circular(14.sp),
                                 boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.green.withValues(alpha: 0.2),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
+                                  if (!_isSubmitting)
+                                    BoxShadow(
+                                      color: Colors.green.withValues(alpha: 0.2),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 4),
+                                    ),
                                 ],
                               ),
                               child: ElevatedButton(
-                                onPressed: _onSubmit,
+                                onPressed: (_isSubmitting || _isUploading) ? null : _onSubmit,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.transparent,
                                   shadowColor: Colors.transparent,
@@ -421,17 +439,26 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                                     borderRadius: BorderRadius.circular(14.sp),
                                   ),
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      'Submit',
-                                      style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
-                                    ),
-                                    SizedBox(width: 1.5.w),
-                                    Icon(Icons.check, size: 14.sp),
-                                  ],
-                                ),
+                                child: _isSubmitting
+                                    ? SizedBox(
+                                        height: 3.h,
+                                        width: 3.h,
+                                        child: const CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                        ),
+                                      )
+                                    : Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            'Submit',
+                                            style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
+                                          ),
+                                          SizedBox(width: 1.5.w),
+                                          Icon(Icons.check, size: 14.sp),
+                                        ],
+                                      ),
                               ),
                             ),
                           ),

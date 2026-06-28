@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../data/models/offer_model.dart';
 import '../../data/repositories/offer_repository.dart';
+import '../../../../core/presentation/widgets/app_back_button.dart';
 
 class CreateOfferScreen extends StatefulWidget {
   final String? offerId;
@@ -210,6 +211,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
+        leading: const AppBackButton(),
       ),
       body: SafeArea(
         child: SingleChildScrollView(

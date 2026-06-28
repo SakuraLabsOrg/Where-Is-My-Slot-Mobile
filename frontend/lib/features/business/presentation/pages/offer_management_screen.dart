@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../data/models/offer_model.dart';
 import '../../data/repositories/offer_repository.dart';
 import '../../../../core/presentation/widgets/empty_state_widget.dart';
+import '../../../../core/presentation/widgets/app_back_button.dart';
 
 class OfferManagementScreen extends StatefulWidget {
   const OfferManagementScreen({super.key});
@@ -73,6 +74,7 @@ class _OfferManagementScreenState extends State<OfferManagementScreen> with Sing
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
+        leading: const AppBackButton(),
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,

@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/main.dart';
-import '../../../onboarding/data/repositories/business_repository.dart';
+import '../../../../core/di/dependency_injection.dart';
+import '../bloc/business_bloc.dart';
+import '../bloc/business_event.dart';
+import '../../../../core/presentation/widgets/app_back_button.dart';
 
 class BusinessSettingsScreen extends StatelessWidget {
   const BusinessSettingsScreen({super.key});
@@ -20,6 +23,7 @@ class BusinessSettingsScreen extends StatelessWidget {
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
+        leading: const AppBackButton(),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -36,7 +40,6 @@ class BusinessSettingsScreen extends StatelessWidget {
               ),
               SizedBox(height: 1.5.h),
 
-              // Theme Selector
               ValueListenableBuilder<ThemeMode>(
                 valueListenable: OfferSocialApp.themeNotifier,
                 builder: (context, currentMode, _) {
@@ -131,15 +134,12 @@ class BusinessSettingsScreen extends StatelessWidget {
               ),
               SizedBox(height: 4.h),
 
-              // Switch Back to Personal Account / Logout option
               SizedBox(
                 width: double.infinity,
                 height: 6.h,
                 child: ElevatedButton.icon(
                   onPressed: () {
-                    // Turn off business mode and clear business profile for easy testing!
-                    BusinessRepository.instance.isBusinessAccountNotifier.value = false;
-                    BusinessRepository.instance.businessProfileNotifier.value = null;
+                    getIt<BusinessBloc>().add(BusinessClearRequested());
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Switched back to Personal Account Mode')),
                     );
