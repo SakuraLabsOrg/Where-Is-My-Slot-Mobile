@@ -8,6 +8,8 @@ import 'core/constants/app_strings.dart';
 import 'core/config/env_config.dart';
 import 'core/di/dependency_injection.dart';
 import 'core/storage/secure_storage_service.dart';
+import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/business/presentation/bloc/business_bloc.dart';
 import 'features/location/presentation/bloc/location_bloc.dart';
 import 'features/location/presentation/bloc/location_event.dart';
 
@@ -55,8 +57,21 @@ class OfferSocialApp extends StatelessWidget {
       builder: (_, ThemeMode currentMode, _) {
         return ResponsiveSizer(
           builder: (context, orientation, screenType) {
-            return BlocProvider<LocationBloc>(
-              create: (context) => getIt<LocationBloc>()..add(CheckLocationPermissionStarted()),
+            return MultiBlocProvider(
+              providers: [
+                // Global AuthBloc — singleton; all screens react to login/logout
+                BlocProvider<AuthBloc>.value(
+                  value: getIt<AuthBloc>(),
+                ),
+                // Global BusinessBloc — singleton; loaded when auth succeeds
+                BlocProvider<BusinessBloc>.value(
+                  value: getIt<BusinessBloc>(),
+                ),
+                // Global LocationBloc
+                BlocProvider<LocationBloc>(
+                  create: (context) => getIt<LocationBloc>()..add(CheckLocationPermissionStarted()),
+                ),
+              ],
               child: MaterialApp.router(
                 title: AppStrings.appName,
                 debugShowCheckedModeBanner: false,

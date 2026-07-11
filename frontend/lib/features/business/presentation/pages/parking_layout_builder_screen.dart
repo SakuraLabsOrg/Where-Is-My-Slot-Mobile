@@ -157,7 +157,7 @@ class _ParkingLayoutBuilderScreenState extends State<ParkingLayoutBuilderScreen>
           },
           builder: (context, state) {
             if (_editingArea == null) {
-              return SkeletonLoader.buildProfileSkeleton(context);
+              return SkeletonLoader.buildParkingDetailsSkeleton(context);
             }
 
             // Fallback floor creation if empty

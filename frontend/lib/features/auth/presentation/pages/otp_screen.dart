@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
 import '../bloc/auth_bloc.dart';
@@ -52,11 +53,10 @@ class _OtpScreenState extends State<OtpScreen> {
 
   void _onResend() {
     _authBloc.add(AuthSendOtpRequested(widget.email));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('OTP code resent successfully!'),
-        backgroundColor: AppColors.accentGreen,
-      ),
+    AppSnackBar.show(
+      context,
+      message: 'OTP code resent to ${widget.email}',
+      type: SnackBarType.success,
     );
   }
 
@@ -89,11 +89,10 @@ class _OtpScreenState extends State<OtpScreen> {
                 }
               }
             } else if (state is AuthFailure) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: Colors.red[600],
-                ),
+              AppSnackBar.show(
+                context,
+                message: state.message,
+                type: SnackBarType.error,
               );
             }
           },

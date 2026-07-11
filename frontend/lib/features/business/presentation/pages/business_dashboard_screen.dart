@@ -65,6 +65,10 @@ class _BusinessDashboardScreenState extends State<BusinessDashboardScreen> with 
                     _buildWelcomeBanner(theme, isDark),
                     SizedBox(height: 3.h),
 
+                    // ── Live Content Creator Tools ────────────────────────
+                    _buildLiveContentSection(context, theme, isDark),
+                    SizedBox(height: 3.h),
+
                     // Metrics grid
                     Text(
                       'Overview Performance',
@@ -132,41 +136,45 @@ class _BusinessDashboardScreenState extends State<BusinessDashboardScreen> with 
                       childAspectRatio: 1.1,
                       children: [
                         _buildActionButton(
-                          context,
-                          theme,
-                          isDark,
+                          context, theme, isDark,
                           label: 'Create Offer',
                           icon: Icons.add_box_outlined,
                           onTap: () => context.push('/business/create-offer'),
                         ),
                         _buildActionButton(
-                          context,
-                          theme,
-                          isDark,
+                          context, theme, isDark,
                           label: 'Manage Offers',
                           icon: Icons.settings_suggest_outlined,
                           onTap: () => context.push('/business/manage-offers'),
                         ),
                         _buildActionButton(
-                          context,
-                          theme,
-                          isDark,
+                          context, theme, isDark,
                           label: 'View Analytics',
                           icon: Icons.bar_chart_outlined,
                           onTap: () => context.push('/business/analytics'),
                         ),
                         _buildActionButton(
-                          context,
-                          theme,
-                          isDark,
+                          context, theme, isDark,
+                          label: 'Flash Story',
+                          icon: Icons.auto_stories_outlined,
+                          onTap: () => context.push('/business/create-story'),
+                          highlight: true,
+                        ),
+                        _buildActionButton(
+                          context, theme, isDark,
+                          label: 'Flash Sale',
+                          icon: Icons.flash_on_outlined,
+                          onTap: () => context.push('/business/create-flash-sale'),
+                          highlight: true,
+                        ),
+                        _buildActionButton(
+                          context, theme, isDark,
                           label: 'Notifications',
                           icon: Icons.notifications_active_outlined,
                           onTap: () => context.push('/notifications'),
                         ),
                         _buildActionButton(
-                          context,
-                          theme,
-                          isDark,
+                          context, theme, isDark,
                           label: 'Settings',
                           icon: Icons.settings_outlined,
                           onTap: () => context.push('/business/settings'),
@@ -251,6 +259,123 @@ class _BusinessDashboardScreenState extends State<BusinessDashboardScreen> with 
     );
   }
 
+  Widget _buildLiveContentSection(BuildContext context, ThemeData theme, bool isDark) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
+            ),
+            SizedBox(width: 2.w),
+            Text(
+              'Live Content',
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, fontSize: 15.sp),
+            ),
+            SizedBox(width: 2.w),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.4.h),
+              decoration: BoxDecoration(
+                color: Colors.redAccent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: const Text(
+                'LIVE',
+                style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 10, letterSpacing: 1),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 1.5.h),
+        Row(
+          children: [
+            Expanded(
+              child: _buildLiveCard(
+                context,
+                icon: Icons.auto_stories_rounded,
+                label: 'Flash Story',
+                subtitle: 'Go live with a 24hr story',
+                gradientColors: isDark
+                    ? [const Color(0xFF7C3AED), const Color(0xFF5B21B6)]
+                    : [const Color(0xFF8B5CF6), const Color(0xFF6D28D9)],
+                onTap: () => context.push('/business/create-story'),
+              ),
+            ),
+            SizedBox(width: 3.w),
+            Expanded(
+              child: _buildLiveCard(
+                context,
+                icon: Icons.flash_on_rounded,
+                label: 'Flash Sale',
+                subtitle: 'Launch a timed discount deal',
+                gradientColors: isDark
+                    ? [const Color(0xFFB45309), const Color(0xFF92400E)]
+                    : [const Color(0xFFF59E0B), const Color(0xFFD97706)],
+                onTap: () => context.push('/business/create-flash-sale'),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLiveCard(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String subtitle,
+    required List<Color> gradientColors,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(4.w),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: gradientColors, begin: Alignment.topLeft, end: Alignment.bottomRight),
+          borderRadius: BorderRadius.circular(18.sp),
+          boxShadow: [
+            BoxShadow(
+              color: gradientColors.last.withValues(alpha: 0.35),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: Colors.white, size: 22.sp),
+            SizedBox(height: 1.5.h),
+            Text(label, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.sp)),
+            SizedBox(height: 0.5.h),
+            Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 11.sp)),
+            SizedBox(height: 1.5.h),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.6.h),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Create Now', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11.sp)),
+                  SizedBox(width: 1.w),
+                  const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 10),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildMetricCard(
     ThemeData theme, {
     required String title,
@@ -307,22 +432,28 @@ class _BusinessDashboardScreenState extends State<BusinessDashboardScreen> with 
     required String label,
     required IconData icon,
     required VoidCallback onTap,
+    bool highlight = false,
   }) {
+    final bg = highlight
+        ? theme.colorScheme.primary.withValues(alpha: isDark ? 0.18 : 0.10)
+        : (isDark ? const Color(0xFF242424) : Colors.white);
+    final borderColor = highlight
+        ? theme.colorScheme.primary.withValues(alpha: 0.4)
+        : (isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE5E7EB));
+    final iconColor = highlight ? theme.colorScheme.primary : theme.colorScheme.primary;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(vertical: 1.2.h),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF242424) : Colors.white,
+          color: bg,
           borderRadius: BorderRadius.circular(16.sp),
-          border: Border.all(
-            color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE5E7EB),
-            width: 1.5,
-          ),
+          border: Border.all(color: borderColor, width: highlight ? 2.0 : 1.5),
         ),
         child: Column(
           children: [
-            Icon(icon, color: theme.colorScheme.primary, size: 18.sp),
+            Icon(icon, color: iconColor, size: 18.sp),
             SizedBox(height: 1.h),
             Text(
               label,
@@ -330,7 +461,7 @@ class _BusinessDashboardScreenState extends State<BusinessDashboardScreen> with 
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
+                color: highlight ? theme.colorScheme.primary : theme.colorScheme.onSurface,
               ),
             ),
           ],

@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/presentation/widgets/skeleton_loader.dart';
-import '../../../auth/domain/repositories/auth_repository.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../auth/domain/entities/user_entity.dart';
+import '../../../business/presentation/bloc/business_bloc.dart';
+import '../../../business/presentation/bloc/business_event.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/contributions_view.dart';
 import '../widgets/business_hub.dart';
@@ -17,27 +21,16 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  UserEntity? _currentUser;
-  bool _loadingUser = true;
-
   @override
   void initState() {
     super.initState();
-    _fetchUser();
+    // Trigger an auth check on every mount so the screen is always fresh.
+    // The global AuthBloc singleton will emit the current auth state.
+    context.read<AuthBloc>().add(AuthCheckStatusRequested());
   }
 
-  Future<void> _fetchUser() async {
-    final result = await getIt<AuthRepository>().getMe();
-    if (mounted) {
-      setState(() {
-        if (result.isSuccess) {
-          _currentUser = result.dataOrThrow;
-        } else {
-          _currentUser = null;
-        }
-        _loadingUser = false;
-      });
-    }
+  void _loadBusinesses() {
+    context.read<BusinessBloc>().add(BusinessLoadRequested());
   }
 
   @override
@@ -45,92 +38,111 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    if (_loadingUser) {
-      return Scaffold(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        body: SafeArea(
-          child: SkeletonLoader.buildProfileSkeleton(context),
-        ),
-      );
-    }
+    return BlocConsumer<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthAuthenticated) {
+          // User just logged in (or session confirmed) — load their businesses
+          _loadBusinesses();
+        }
+        if (state is AuthUnauthenticated) {
+          // Clear business state on logout
+          context.read<BusinessBloc>().add(BusinessClearRequested());
+        }
+      },
+      builder: (context, state) {
+        // ── Loading ──────────────────────────────────────────────────────────
+        if (state is AuthLoading || state is AuthInitial) {
+          return Scaffold(
+            backgroundColor: theme.scaffoldBackgroundColor,
+            body: SafeArea(
+              child: SkeletonLoader.buildGuestProfileSkeleton(context),
+            ),
+          );
+        }
 
-    if (_currentUser == null) {
-      return Scaffold(
-        backgroundColor: theme.scaffoldBackgroundColor,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          actions: [
-            Padding(
-              padding: EdgeInsets.only(right: 4.w),
-              child: GestureDetector(
-                onTap: () => context.push('/account-settings'),
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF242424) : const Color(0xFFF1F5F9),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE5E7EB),
-                      width: 1.5,
+        // ── Guest / Not signed-in ─────────────────────────────────────────
+        if (state is! AuthAuthenticated) {
+          return Scaffold(
+            backgroundColor: theme.scaffoldBackgroundColor,
+            appBar: AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              actions: [
+                Padding(
+                  padding: EdgeInsets.only(right: 4.w),
+                  child: GestureDetector(
+                    onTap: () => context.push('/account-settings'),
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF242424) : const Color(0xFFF1F5F9),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE5E7EB),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.settings_outlined,
+                        size: 18,
+                        color: isDark ? Colors.white70 : Colors.black54,
+                      ),
                     ),
                   ),
-                  child: Icon(
-                    Icons.settings_outlined,
-                    size: 18,
-                    color: isDark ? Colors.white70 : Colors.black54,
+                ),
+              ],
+            ),
+            body: SingleChildScrollView(child: _buildGuestView(theme, isDark)),
+          );
+        }
+
+        // ── Authenticated ────────────────────────────────────────────────────
+        final UserEntity user = state.user;
+
+        return Scaffold(
+          backgroundColor: theme.scaffoldBackgroundColor,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            actions: [
+              Padding(
+                padding: EdgeInsets.only(right: 4.w),
+                child: GestureDetector(
+                  onTap: () => context.push('/account-settings'),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.0),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.settings_outlined,
+                      size: 20,
+                      color: isDark ? Colors.white70 : Colors.black54,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
-        body: SingleChildScrollView(child: _buildGuestView(theme, isDark)),
-      );
-    }
-
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          Padding(
-            padding: EdgeInsets.only(right: 4.w),
-            child: GestureDetector(
-              onTap: () => context.push('/account-settings'),
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.0),
-                  shape: BoxShape.circle,
+            ],
+          ),
+          body: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ProfileHeader(
+                  profile: user.profile,
+                  isDark: isDark,
                 ),
-                child: Icon(
-                  Icons.settings_outlined,
-                  size: 20,
-                  color: isDark ? Colors.white70 : Colors.black54,
-                ),
-              ),
+                BusinessHub(isDark: isDark),
+                ContributionsView(profile: user.profile, isDark: isDark),
+                SizedBox(height: 4.h),
+              ],
             ),
           ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ProfileHeader(
-              profile: _currentUser!.profile,
-              isDark: isDark,
-            ),
-            BusinessHub(isDark: isDark),
-            ContributionsView(profile: _currentUser!.profile, isDark: isDark),
-            SizedBox(height: 4.h),
-          ],
-        ),
-      ),
+        );
+      },
     );
   }
 

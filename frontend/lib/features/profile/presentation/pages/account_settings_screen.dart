@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/main.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../core/presentation/widgets/skeleton_loader.dart';
-import '../../../../core/di/dependency_injection.dart';
-import '../../../auth/domain/repositories/auth_repository.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../auth/domain/entities/user_entity.dart';
 
 class AccountSettingsScreen extends StatefulWidget {
@@ -18,7 +21,6 @@ class AccountSettingsScreen extends StatefulWidget {
 
 class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   UserEntity? _currentUser;
-  bool _loadingUser = true;
   bool _savingProfile = false;
 
   late final TextEditingController _nameController;
@@ -31,23 +33,13 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     _nameController = TextEditingController();
     _usernameController = TextEditingController();
     _bioController = TextEditingController();
-    _fetchUser();
-  }
-
-  Future<void> _fetchUser() async {
-    final result = await getIt<AuthRepository>().getMe();
-    if (mounted) {
-      setState(() {
-        if (result.isSuccess) {
-          _currentUser = result.dataOrThrow;
-          _nameController.text = _currentUser!.profile.displayName;
-          _usernameController.text = _currentUser!.profile.username;
-          _bioController.text = _currentUser!.profile.biography ?? '';
-        } else {
-          _currentUser = null;
-        }
-        _loadingUser = false;
-      });
+    // Populate text fields from current global AuthBloc state
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      _currentUser = authState.user;
+      _nameController.text = _currentUser!.profile.displayName;
+      _usernameController.text = _currentUser!.profile.username;
+      _bioController.text = _currentUser!.profile.biography ?? '';
     }
   }
 
@@ -64,11 +56,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     await Future.delayed(const Duration(milliseconds: 900));
     if (mounted) {
       setState(() => _savingProfile = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Profile updated successfully!'),
-          backgroundColor: AppColors.accentGreen,
-        ),
+      AppSnackBar.show(
+        context,
+        message: 'Profile updated successfully!',
+        type: SnackBarType.success,
       );
     }
   }
@@ -114,7 +105,9 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
       ),
     );
     if (confirmed == true && mounted) {
-      await getIt<AuthRepository>().logout();
+      // Dispatch through AuthBloc so ProfileScreen's BlocConsumer fires
+      // AuthUnauthenticated and clears business state reactively.
+      context.read<AuthBloc>().add(AuthLogoutRequested());
       if (mounted) context.go('/home');
     }
   }
@@ -124,7 +117,12 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    if (_loadingUser) {
+    // Read live user from global AuthBloc state
+    final authState = context.read<AuthBloc>().state;
+    final isLoggedIn = authState is AuthAuthenticated;
+    final isLoading = authState is AuthLoading || authState is AuthInitial;
+
+    if (isLoading) {
       return Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
@@ -138,13 +136,13 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
           centerTitle: true,
         ),
         body: SafeArea(
-          child: SkeletonLoader.buildProfileSkeleton(context),
+          child: SkeletonLoader.buildGuestProfileSkeleton(context),
         ),
       );
     }
 
-    final isLoggedIn = _currentUser != null;
-    final hasBusiness = isLoggedIn && _currentUser!.memberships.isNotEmpty;
+    final user = isLoggedIn ? (authState as AuthAuthenticated).user : null;
+    final hasBusiness = isLoggedIn && (user?.memberships.isNotEmpty ?? false);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -65,11 +66,10 @@ class _EmailScreenState extends State<EmailScreen> {
           _authBloc.add(AuthSendOtpRequested(email));
         }
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(existsResult.error?.message ?? 'Failed to check account exists'),
-            backgroundColor: Colors.red[600],
-          ),
+        AppSnackBar.show(
+          context,
+          message: existsResult.error?.message ?? 'Failed to check account. Please try again.',
+          type: SnackBarType.error,
         );
       }
     }
@@ -96,11 +96,10 @@ class _EmailScreenState extends State<EmailScreen> {
             if (state is AuthOtpSent) {
               context.push('/auth/otp$redirectParam', extra: state.email);
             } else if (state is AuthFailure) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(state.message),
-                  backgroundColor: Colors.red[600],
-                ),
+              AppSnackBar.show(
+                context,
+                message: state.message,
+                type: SnackBarType.error,
               );
             }
           },
@@ -201,7 +200,18 @@ class _EmailScreenState extends State<EmailScreen> {
                       Center(
                         child: TextButton(
                           onPressed: () {
-                            context.push('/auth/login$redirectParam', extra: _emailController.text.trim());
+                            // Validate email first — login screen needs a valid email
+                            final email = _emailController.text.trim();
+                            final emailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                            if (email.isEmpty || !emailRegExp.hasMatch(email)) {
+                              AppSnackBar.show(
+                                context,
+                                message: 'Please enter a valid email address first.',
+                                type: SnackBarType.warning,
+                              );
+                              return;
+                            }
+                            context.push('/auth/login$redirectParam', extra: email);
                           },
                           child: Text(
                             'Log in with Password instead',

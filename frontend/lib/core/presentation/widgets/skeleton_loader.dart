@@ -273,6 +273,78 @@ class SkeletonLoader extends StatelessWidget {
       ],
     );
   }
+  // Guest / Not-signed-in Profile Skeleton
+  // Matches the sign-in card layout shown when no user session is found.
+  static Widget buildGuestProfileSkeleton(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(5.w, 4.h, 5.w, 2.h),
+      child: SkeletonLoader(
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(6.w),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24.0),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Icon circle placeholder
+              Container(
+                width: 18.w,
+                height: 18.w,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              SizedBox(height: 2.5.h),
+              // Title placeholder
+              Container(
+                width: 55.w,
+                height: 2.8.h,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(6.0),
+                ),
+              ),
+              SizedBox(height: 1.5.h),
+              // Subtitle line 1
+              Container(
+                width: 80.w,
+                height: 1.8.h,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(4.0),
+                ),
+              ),
+              SizedBox(height: 0.8.h),
+              // Subtitle line 2
+              Container(
+                width: 65.w,
+                height: 1.8.h,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(4.0),
+                ),
+              ),
+              SizedBox(height: 3.5.h),
+              // Sign-in button placeholder
+              Container(
+                width: double.infinity,
+                height: 5.5.h,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14.0),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // Parking Details / Reserve Slot Skeleton
   static Widget buildParkingDetailsSkeleton(BuildContext context) {
     return SingleChildScrollView(

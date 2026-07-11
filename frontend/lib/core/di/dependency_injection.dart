@@ -52,11 +52,11 @@ Future<void> setupDependencyInjection() async {
   getIt.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(getIt<SecureStorageService>()),
   );
-  getIt.registerFactory(() => AuthBloc(getIt<AuthRepository>()));
+  getIt.registerLazySingleton(() => AuthBloc(getIt<AuthRepository>()));
 
   // Business Feature
   getIt.registerLazySingleton<BusinessRepository>(() => BusinessRepositoryImpl());
-  getIt.registerFactory(() => BusinessBloc(getIt<BusinessRepository>()));
+  getIt.registerLazySingleton(() => BusinessBloc(getIt<BusinessRepository>()));
   getIt.registerFactory(() => AppInitBloc(getIt<AuthRepository>()));
 
   // Offers Feature (Backend-Ready Repository Contract)
