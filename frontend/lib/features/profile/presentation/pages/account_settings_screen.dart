@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile/main.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
+import '../../../../core/presentation/widgets/skeleton_loader.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../auth/domain/entities/user_entity.dart';
@@ -136,10 +137,8 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
           ),
           centerTitle: true,
         ),
-        body: const Center(
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFACC15)),
-          ),
+        body: SafeArea(
+          child: SkeletonLoader.buildProfileSkeleton(context),
         ),
       );
     }
@@ -349,20 +348,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                                 borderRadius: BorderRadius.circular(14.sp),
                               ),
                             ),
-                            child: _savingProfile
-                                ? const SizedBox(
-                                    height: 18,
-                                    width: 18,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor:
-                                          AlwaysStoppedAnimation<Color>(Colors.black),
-                                    ),
-                                  )
-                                : Text(
-                                    'Save Profile',
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
+                            child: Text(
+                              _savingProfile ? 'Saving...' : 'Save Profile',
+                              style: TextStyle(
+                                fontSize: 14.sp,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),

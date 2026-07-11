@@ -9,6 +9,8 @@ import '../../../../core/constants/app_icons.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../../core/presentation/widgets/error_state_widget.dart';
 import '../../../../core/presentation/widgets/skeleton_loader.dart';
+import '../../../location/presentation/bloc/location_bloc.dart';
+import '../../../location/presentation/bloc/location_state.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
 import '../bloc/home_state.dart';
@@ -186,6 +188,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildCustomHeader(BuildContext context, bool isDark) {
     final theme = Theme.of(context);
+    final locationState = context.watch<LocationBloc>().state;
+    String activeCity = 'Bengaluru';
+    if (locationState is LocationLoadSuccess) {
+      activeCity = locationState.location.cityName;
+    }
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.5.h),
       child: Row(
@@ -193,61 +201,65 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           // Left: Location Picker Row
           Expanded(
-            child: Row(
-              children: [
-                Container(
-                  width: 9.5.w,
-                  height: 9.5.w,
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF242424) : AppColors.softPurple,
-                    borderRadius: BorderRadius.circular(10.sp),
-                    border: isDark ? Border.all(color: const Color(0xFF2A2A2A), width: 1) : null,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => context.push('/location-select'),
+              child: Row(
+                children: [
+                  Container(
+                    width: 9.5.w,
+                    height: 9.5.w,
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF242424) : AppColors.softPurple,
+                      borderRadius: BorderRadius.circular(10.sp),
+                      border: isDark ? Border.all(color: const Color(0xFF2A2A2A), width: 1) : null,
+                    ),
+                    child: Icon(
+                      AppIcons.locationPin,
+                      color: isDark ? AppColors.accentYellow : AppColors.primary,
+                      size: 17.sp,
+                    ),
                   ),
-                  child: Icon(
-                    AppIcons.locationPin,
-                    color: isDark ? AppColors.accentYellow : AppColors.primary,
-                    size: 17.sp,
-                  ),
-                ),
-                SizedBox(width: 3.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            AppStrings.currentLocation,
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: isDark ? AppColors.accentYellow : AppColors.primary,
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
+                  SizedBox(width: 3.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              AppStrings.currentLocation,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: isDark ? AppColors.accentYellow : AppColors.primary,
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.5,
+                              ),
                             ),
-                          ),
-                          SizedBox(width: 0.5.w),
-                          Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            color: isDark ? AppColors.accentYellow : AppColors.primary,
-                            size: 13.sp,
-                          ),
-                        ],
-                      ),
-                      Text(
-                        'MG Road, Bengaluru',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.onSurface,
+                            SizedBox(width: 0.5.w),
+                            Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: isDark ? AppColors.accentYellow : AppColors.primary,
+                              size: 13.sp,
+                            ),
+                          ],
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                        Text(
+                          activeCity,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           

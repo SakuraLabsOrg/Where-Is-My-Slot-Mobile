@@ -35,30 +35,35 @@ class _FlashDealsSectionState extends State<FlashDealsSection> with SingleTicker
     
     final List<Map<String, String>> mockStories = [
       {
+        'id': 's1',
         'businessName': 'Nike Store',
         'offerTitle': 'Flat 50% Off',
         'imageUrl': 'https://placehold.co/150x150/7C3AED/FFFFFF/png?text=Nike',
         'timeRemaining': '45m',
       },
       {
+        'id': 's2',
         'businessName': 'Truffles',
         'offerTitle': 'Free Fries',
         'imageUrl': 'https://placehold.co/150x150/22C55E/FFFFFF/png?text=Truffles',
         'timeRemaining': '15m',
       },
       {
+        'id': 's3',
         'businessName': 'Zara Shop',
         'offerTitle': 'Summer Sale',
         'imageUrl': 'https://placehold.co/150x150/8B5CF6/FFFFFF/png?text=Zara',
         'timeRemaining': '2h',
       },
       {
+        'id': 's4',
         'businessName': 'Toit Brew',
         'offerTitle': '1+1 Craft Beer',
         'imageUrl': 'https://placehold.co/150x150/FACC15/000000/png?text=Toit',
         'timeRemaining': '30m',
       },
       {
+        'id': 's5',
         'businessName': 'Cult Fit',
         'offerTitle': 'Free Workout',
         'imageUrl': 'https://placehold.co/150x150/EF4444/FFFFFF/png?text=Cult',
@@ -130,6 +135,7 @@ class _FlashDealsSectionState extends State<FlashDealsSection> with SingleTicker
             itemBuilder: (context, index) {
               final story = mockStories[index];
               return FlashSaleStoryCard(
+                storyId: story['id']!,
                 businessName: story['businessName']!,
                 offerTitle: story['offerTitle']!,
                 imageUrl: story['imageUrl']!,

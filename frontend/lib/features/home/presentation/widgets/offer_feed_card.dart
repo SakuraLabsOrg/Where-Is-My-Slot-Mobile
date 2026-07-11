@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/presentation/widgets/skeleton_loader.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/app_images.dart';
@@ -131,10 +132,11 @@ class OfferFeedCard extends StatelessWidget {
                       height: 28.h,
                       width: double.infinity,
                       fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
-                        height: 28.h,
-                        color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
-                        child: const Center(child: CircularProgressIndicator()),
+                      placeholder: (context, url) => SkeletonLoader(
+                        child: Container(
+                          height: 28.h,
+                          color: Colors.white,
+                        ),
                       ),
                       errorWidget: (context, url, error) => const Icon(Icons.error),
                     ),

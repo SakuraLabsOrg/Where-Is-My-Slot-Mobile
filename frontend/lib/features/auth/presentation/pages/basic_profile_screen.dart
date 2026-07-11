@@ -191,22 +191,13 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
                           borderRadius: BorderRadius.circular(14.sp),
                         ),
                       ),
-                      child: _isLoading
-                          ? SizedBox(
-                              height: 3.h,
-                              width: 3.h,
-                              child: const CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
-                              ),
-                            )
-                          : Text(
-                              'Complete Setup',
-                              style: TextStyle(
-                                fontSize: 15.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                      child: Text(
+                        _isLoading ? 'Completing...' : 'Complete Setup',
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
                 ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/presentation/widgets/skeleton_loader.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../auth/domain/entities/user_entity.dart';
 import '../widgets/profile_header.dart';
@@ -47,10 +48,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_loadingUser) {
       return Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
-        body: const Center(
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFACC15)),
-          ),
+        body: SafeArea(
+          child: SkeletonLoader.buildProfileSkeleton(context),
         ),
       );
     }

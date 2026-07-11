@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class FlashSaleStoryCard extends StatelessWidget {
+  final String storyId;
   final String businessName;
   final String offerTitle;
   final String imageUrl;
@@ -11,6 +12,7 @@ class FlashSaleStoryCard extends StatelessWidget {
 
   const FlashSaleStoryCard({
     super.key,
+    required this.storyId,
     required this.businessName,
     required this.offerTitle,
     required this.imageUrl,
@@ -22,7 +24,7 @@ class FlashSaleStoryCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     return GestureDetector(
-      onTap: () => context.push('/offer-detail'),
+      onTap: () => context.push('/story-viewer?storyId=$storyId'),
       child: Padding(
         padding: const EdgeInsets.only(right: 12),
         child: Column(

@@ -34,7 +34,8 @@ class MainLayoutScreen extends StatelessWidget {
             children: [
               _buildNavItem(context, Icons.home_rounded, Icons.home_outlined, 'Home', 0),
               _buildNavItem(context, Icons.explore_rounded, Icons.explore_outlined, 'Explore', 1),
-              _buildNavItem(context, Icons.person_rounded, Icons.person_outline, 'Profile', 2),
+              _buildNavItem(context, Icons.local_parking_rounded, Icons.local_parking_outlined, 'Parking', 2),
+              _buildNavItem(context, Icons.person_rounded, Icons.person_outline, 'Profile', 3),
             ],
           ),
         ),

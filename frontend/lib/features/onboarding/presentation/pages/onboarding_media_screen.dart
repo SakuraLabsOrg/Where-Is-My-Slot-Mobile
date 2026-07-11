@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../widgets/business_stepper.dart';
 import '../bloc/onboarding_state_controller.dart';
 import '../../data/repositories/business_repository.dart' show ListedBusiness;
@@ -34,9 +35,7 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
 
   void _pickAndUploadImage() async {
     if (_uploadedImages.length >= 4) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Maximum 4 images allowed')),
-      );
+      AppSnackBar.show(context, message: 'Maximum 4 images allowed', type: SnackBarType.warning);
       return;
     }
 
@@ -73,9 +72,7 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
 
   void _onSubmit() async {
     if (_uploadedImages.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please upload at least one image')),
-      );
+      AppSnackBar.show(context, message: 'Please upload at least one image', type: SnackBarType.warning);
       return;
     }
 
@@ -161,11 +158,10 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
         },
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Onboarding failed: ${result.error!.message}'),
-          backgroundColor: Colors.red[600],
-        ),
+      AppSnackBar.show(
+        context,
+        message: 'Onboarding failed: ${result.error!.message}',
+        type: SnackBarType.error,
       );
     }
   }

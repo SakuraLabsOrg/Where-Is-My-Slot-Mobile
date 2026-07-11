@@ -273,4 +273,108 @@ class SkeletonLoader extends StatelessWidget {
       ],
     );
   }
+  // Parking Details / Reserve Slot Skeleton
+  static Widget buildParkingDetailsSkeleton(BuildContext context) {
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(5.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Parking name
+          SkeletonLoader(
+            child: Container(
+              width: 60.w,
+              height: 3.h,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(6.sp),
+              ),
+            ),
+          ),
+          SizedBox(height: 1.h),
+          // Address
+          SkeletonLoader(
+            child: Container(
+              width: 80.w,
+              height: 2.h,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(4.sp),
+              ),
+            ),
+          ),
+          SizedBox(height: 2.h),
+          // Distance + fee row
+          SkeletonLoader(
+            child: Row(
+              children: [
+                Container(
+                  width: 35.w,
+                  height: 2.h,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4.sp),
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  width: 20.w,
+                  height: 2.h,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4.sp),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 3.h),
+          // Floor tab chips
+          SkeletonLoader(
+            child: Row(
+              children: List.generate(2, (i) => Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: Container(
+                  width: 22.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20.sp),
+                  ),
+                ),
+              )),
+            ),
+          ),
+          SizedBox(height: 3.h),
+          // "Select your Slot" label
+          SkeletonLoader(
+            child: Container(
+              width: 35.w,
+              height: 2.2.h,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(4.sp),
+              ),
+            ),
+          ),
+          SizedBox(height: 2.h),
+          // Slot grid shimmer
+          SkeletonLoader(
+            child: Wrap(
+              spacing: 3.w,
+              runSpacing: 1.5.h,
+              children: List.generate(12, (_) => Container(
+                width: 18.w,
+                height: 8.h,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10.sp),
+                ),
+              )),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
