@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
@@ -6,47 +8,92 @@ import '../../../../core/presentation/widgets/skeleton_loader.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/app_images.dart';
+import '../../../../core/storage/secure_storage_service.dart';
+import '../../../../core/di/dependency_injection.dart';
+import '../../../posts/data/datasources/posts_remote_datasource.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../posts/domain/entities/post_entity.dart';
+import '../../../onboarding/data/repositories/business_repository.dart' show ListedBusiness;
+import '../bloc/home_bloc.dart';
+import '../bloc/home_state.dart';
 
 class OfferFeedCard extends StatelessWidget {
-  final String businessName;
-  final String locationText;
-  final String title;
-  final String description;
-  final String imageUrl;
-  final String timeAgo;
-  final bool isVerified;
-  final String badgeText;
+  final PostEntity post;
 
   const OfferFeedCard({
     super.key,
-    required this.businessName,
-    required this.locationText,
-    required this.title,
-    required this.description,
-    required this.imageUrl,
-    this.timeAgo = '3h ago',
-    this.isVerified = true,
-    this.badgeText = 'NEW DROP',
+    required this.post,
   });
+
+  String _formatTimeAgo(DateTime dateTime) {
+    final difference = DateTime.now().difference(dateTime);
+    if (difference.inDays >= 30) {
+      return '${(difference.inDays / 30).floor()}mo ago';
+    } else if (difference.inDays >= 7) {
+      return '${(difference.inDays / 7).floor()}w ago';
+    } else if (difference.inDays >= 1) {
+      return '${difference.inDays}d ago';
+    } else if (difference.inHours >= 1) {
+      return '${difference.inHours}h ago';
+    } else if (difference.inMinutes >= 1) {
+      return '${difference.inMinutes}m ago';
+    } else {
+      return 'Just now';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    final badgeText = post.tags.isNotEmpty ? post.tags.first.toUpperCase() : 'POST';
+    final timeAgo = _formatTimeAgo(post.createdAt);
+
+    void onProfileTap(BuildContext ctx) {
+      final homeState = ctx.read<HomeBloc>().state;
+      ListedBusiness? realBusiness;
+      if (homeState is HomeLoaded) {
+        try {
+          realBusiness = homeState.nearbyBusinesses.firstWhere(
+            (b) => b.id == post.businessId || b.name == post.businessName,
+          );
+        } catch (_) {}
+      }
+
+      final business = realBusiness ?? ListedBusiness(
+        id: post.businessId,
+        name: post.businessName,
+        email: '',
+        phone: '',
+        category: 'Local Shop',
+        description: 'Discover slot capacity and live offers.',
+        address: '',
+        city: post.location ?? 'Local Area',
+        state: '',
+        pincode: '',
+        parkingAvailable: false,
+        amenities: const [],
+        images: post.businessLogo != null && post.businessLogo!.isNotEmpty ? [post.businessLogo!] : const [],
+        status: 'APPROVED',
+      );
+      ctx.push('/business/profile-detail', extra: business);
+    }
+
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.5.h),
+      margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(24.0),
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: BorderRadius.circular(20.0),
         border: Border.all(
-          color: theme.colorScheme.outline,
+          color: isDark ? const Color(0xFF2C2C2C) : const Color(0xFFE5E7EB),
           width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
-            blurRadius: 12,
+            color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.02),
+            blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
@@ -56,12 +103,18 @@ class OfferFeedCard extends StatelessWidget {
         children: [
           // 1. Header Row
           Padding(
-            padding: EdgeInsets.all(4.w),
+            padding: EdgeInsets.symmetric(horizontal: 3.5.w, vertical: 3.w),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 5.5.w,
-                  backgroundImage: const CachedNetworkImageProvider(AppImages.placeholderBusiness),
+                GestureDetector(
+                  onTap: () => onProfileTap(context),
+                  child: CircleAvatar(
+                    radius: 4.5.w,
+                    backgroundColor: theme.colorScheme.surfaceVariant,
+                    backgroundImage: post.businessLogo != null && post.businessLogo!.isNotEmpty
+                        ? CachedNetworkImageProvider(post.businessLogo!)
+                        : const CachedNetworkImageProvider(AppImages.placeholderBusiness),
+                  ),
                 ),
                 SizedBox(width: 3.w),
                 Expanded(
@@ -71,121 +124,131 @@ class OfferFeedCard extends StatelessWidget {
                       Row(
                         children: [
                           Flexible(
-                            child: Text(
-                              businessName,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontSize: 14.5.sp,
-                                fontWeight: FontWeight.bold,
-                                color: theme.colorScheme.onSurface,
+                            child: GestureDetector(
+                              onTap: () => onProfileTap(context),
+                              child: Text(
+                                post.businessName,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontSize: 13.5.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          if (isVerified) ...[
+                          if (post.businessVerified) ...[
                             SizedBox(width: 1.w),
                             Icon(
                               Icons.verified_rounded,
                               color: theme.brightness == Brightness.dark
                                   ? AppColors.accentYellow
                                   : AppColors.primary,
-                              size: 14.sp,
+                              size: 13.sp,
                             ),
                           ],
                         ],
                       ),
                       SizedBox(height: 0.2.h),
                       Text(
-                        locationText,
+                        '${post.location ?? "Indiranagar"} • $timeAgo',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 12.sp,
+                          fontSize: 11.sp,
                           color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                         ),
                       ),
                     ],
                   ),
                 ),
-                Text(
-                  timeAgo,
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.5)
-                        : const Color(0xFF6B7280),
-                  ),
+                Icon(
+                  Icons.more_horiz_rounded,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                  size: 18.sp,
                 ),
               ],
             ),
           ),
           
-          // 2. Offer Image with Badge
-          GestureDetector(
-            onTap: () => context.push('/offer-detail'),
-            child: Stack(
-              children: [
-                Hero(
-                  tag: 'offer-image-${title.hashCode}',
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(0.0), // clean flush fit or custom rounded edges
-                    child: CachedNetworkImage(
-                      imageUrl: imageUrl,
-                      height: 28.h,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => SkeletonLoader(
-                        child: Container(
-                          height: 28.h,
-                          color: Colors.white,
+          // 2. Offer Image (Inset with Rounded Corners - 16:9 Aspect Ratio)
+          if (post.image != null && post.image!.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 3.5.w),
+              child: GestureDetector(
+                onTap: () => onProfileTap(context),
+                child: Stack(
+                  children: [
+                    AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: Hero(
+                        tag: 'offer-image-${post.id}',
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(14.sp),
+                          child: CachedNetworkImage(
+                            imageUrl: post.image!,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            placeholder: (context, url) => SkeletonLoader(
+                              child: Container(
+                                color: Colors.white,
+                              ),
+                            ),
+                            errorWidget: (context, url, error) => Container(
+                              color: theme.colorScheme.surfaceVariant,
+                              alignment: Alignment.center,
+                              child: const Icon(Icons.broken_image_outlined, size: 30),
+                            ),
+                          ),
                         ),
                       ),
-                      errorWidget: (context, url, error) => const Icon(Icons.error),
                     ),
-                  ),
-                ),
-                // Badge overlay
-                Positioned(
-                  top: 12,
-                  left: 12,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 2.5.w, vertical: 0.6.h),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary,
-                      borderRadius: BorderRadius.circular(8.sp),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.15),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
+                    // Badge overlay (Glassmorphism Pill)
+                    Positioned(
+                      top: 10,
+                      left: 10,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 2.5.w, vertical: 0.5.h),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.white10, width: 0.5),
                         ),
-                      ],
-                    ),
-                    child: Text(
-                      badgeText,
-                      style: TextStyle(
-                        color: isDark ? Colors.black : Colors.white,
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.bold,
+                        child: Text(
+                          badgeText,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 9.sp,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
           
           // 3. Info & Actions
           Padding(
-            padding: EdgeInsets.all(4.w),
+            padding: EdgeInsets.symmetric(horizontal: 3.5.w, vertical: 3.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Heart, Share, Bookmark row
+                // Heart, Comment, Share, Bookmark row
                 Row(
                   children: [
-                    const HeartButton(),
-                    SizedBox(width: 4.w),
+                    HeartButton(post: post),
+                    SizedBox(width: 4.5.w),
                     IconButton(
-                      icon: Icon(Icons.share_outlined, color: theme.colorScheme.onSurface, size: 21.sp),
+                      icon: Icon(CupertinoIcons.chat_bubble, color: theme.colorScheme.onSurface, size: 17.5.sp),
+                      onPressed: () => context.push('/posts/${post.id}/comments', extra: post),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                    SizedBox(width: 4.5.w),
+                    IconButton(
+                      icon: Icon(CupertinoIcons.paperplane, color: theme.colorScheme.onSurface, size: 17.sp),
                       onPressed: () {},
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -194,55 +257,58 @@ class OfferFeedCard extends StatelessWidget {
                     const BookmarkButton(),
                   ],
                 ),
-                SizedBox(height: 1.5.h),
-                
-                // Title
+                SizedBox(height: 1.2.h),
+
+                // Views row only (likes moved to HeartButton)
                 Text(
-                  title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontSize: 16.5.sp,
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onSurface,
+                  '${post.views} views',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 11.5.sp,
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
                 SizedBox(height: 0.8.h),
                 
-                // Caption Description
+                // Title / Main Text Content
                 Text(
-                  description,
-                  style: theme.textTheme.bodyMedium?.copyWith(
+                  post.text,
+                  style: theme.textTheme.titleMedium?.copyWith(
                     fontSize: 13.5.sp,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                    fontWeight: FontWeight.w500,
+                    color: theme.colorScheme.onSurface,
                     height: 1.35,
                   ),
-                  maxLines: 2,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 2.5.h),
+                SizedBox(height: 2.h),
                 
-                // Actions Buttons (Reserve & Navigate)
+                // Actions Buttons (View Offer & Navigate)
                 Row(
                   children: [
-                    // Reserve Button
+                    // View Offer Button
                     Expanded(
                       child: SizedBox(
-                        height: 5.5.h,
-                        child: ElevatedButton.icon(
-                          onPressed: () {},
-                          icon: Icon(Icons.access_time, color: theme.colorScheme.onSurface, size: 16.sp),
-                          label: Text(
-                            'Reserve',
+                        height: 4.2.h,
+                        child: OutlinedButton(
+                          onPressed: () => onProfileTap(context),
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(
+                              color: isDark ? const Color(0xFF2E2E2E) : theme.colorScheme.outline,
+                              width: 1.0,
+                            ),
+                            backgroundColor: isDark ? const Color(0xFF262626) : Colors.grey[50],
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.sp),
+                            ),
+                          ),
+                          child: Text(
+                            'View Store',
                             style: TextStyle(
                               color: theme.colorScheme.onSurface,
                               fontWeight: FontWeight.bold,
-                              fontSize: 14.sp,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.sp),
+                              fontSize: 12.5.sp,
                             ),
                           ),
                         ),
@@ -252,31 +318,32 @@ class OfferFeedCard extends StatelessWidget {
                     // Navigate Button
                     Expanded(
                       child: SizedBox(
-                        height: 5.5.h,
+                        height: 4.2.h,
                         child: Container(
                           decoration: BoxDecoration(
-                            color: AppColors.secondary,
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFF7C3AED), Color(0xFF9F67FF)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
                             borderRadius: BorderRadius.circular(12.sp),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.secondary.withValues(alpha: 0.2),
-                                blurRadius: 6,
+                                color: const Color(0xFF7C3AED).withValues(alpha: 0.25),
+                                blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
                             ],
                           ),
                           child: ElevatedButton.icon(
                             onPressed: () {},
-                            icon: Transform.rotate(
-                              angle: -0.5,
-                              child: const Icon(Icons.send_outlined, color: Colors.white, size: 16),
-                            ),
+                            icon: const Icon(Icons.navigation_rounded, color: Colors.white, size: 14),
                             label: Text(
                               AppStrings.navigate,
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 14.sp,
+                                fontSize: 12.5.sp,
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
@@ -304,7 +371,12 @@ class OfferFeedCard extends StatelessWidget {
 
 // Micro-interaction: Animated Heart Button
 class HeartButton extends StatefulWidget {
-  const HeartButton({super.key});
+  final PostEntity post;
+
+  const HeartButton({
+    super.key,
+    required this.post,
+  });
 
   @override
   State<HeartButton> createState() => _HeartButtonState();
@@ -312,12 +384,17 @@ class HeartButton extends StatefulWidget {
 
 class _HeartButtonState extends State<HeartButton> with SingleTickerProviderStateMixin {
   bool _isLiked = false;
+  late int _likesCount;
   late AnimationController _animController;
   late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
+    _isLiked = widget.post.isLiked;
+    _likesCount = widget.post.likesCount;
+    _checkLocalLikedState();
+
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 150),
@@ -328,17 +405,63 @@ class _HeartButtonState extends State<HeartButton> with SingleTickerProviderStat
     ]).animate(_animController);
   }
 
+  Future<void> _checkLocalLikedState() async {
+    final storage = getIt<SecureStorageService>();
+    final likedIds = await storage.getLikedPostIds();
+    if (likedIds.contains(widget.post.id)) {
+      if (mounted) {
+        setState(() {
+          _isLiked = true;
+        });
+      }
+    }
+  }
+
   @override
   void dispose() {
     _animController.dispose();
     super.dispose();
   }
 
-  void _onTap() {
+  void _onTap() async {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is! AuthAuthenticated) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Log in to like posts'),
+          action: SnackBarAction(
+            label: 'Log In',
+            onPressed: () => context.push('/auth'),
+          ),
+        ),
+      );
+      return;
+    }
+
+    final wasLiked = _isLiked;
     _animController.forward(from: 0.0);
     setState(() {
       _isLiked = !_isLiked;
+      _likesCount = (_likesCount + (_isLiked ? 1 : -1)).clamp(0, 999999);
     });
+
+    final storage = getIt<SecureStorageService>();
+    await storage.toggleLikedPostId(widget.post.id);
+
+    final result = await getIt<PostsRemoteDataSource>().toggleLike(widget.post.id);
+    if (!result.isSuccess) {
+      // Roll back
+      setState(() {
+        _isLiked = wasLiked;
+        _likesCount += wasLiked ? 1 : -1;
+      });
+      await storage.toggleLikedPostId(widget.post.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result.error?.message ?? 'Failed to update like status')),
+        );
+      }
+    }
   }
 
   @override
@@ -346,15 +469,42 @@ class _HeartButtonState extends State<HeartButton> with SingleTickerProviderStat
     final theme = Theme.of(context);
     return ScaleTransition(
       scale: _scaleAnimation,
-      child: IconButton(
-        icon: Icon(
-          _isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-          color: _isLiked ? Colors.redAccent : theme.colorScheme.onSurface,
-          size: 22.sp,
-        ),
-        onPressed: _onTap,
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: Icon(
+              _isLiked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
+              color: _isLiked ? Colors.redAccent : theme.colorScheme.onSurface,
+              size: 17.5.sp,
+            ),
+            onPressed: _onTap,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+          ),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            transitionBuilder: (child, anim) => FadeTransition(
+              opacity: anim,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.4),
+                  end: Offset.zero,
+                ).animate(anim),
+                child: child,
+              ),
+            ),
+            child: Text(
+              '$_likesCount',
+              key: ValueKey(_likesCount),
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: _isLiked ? Colors.redAccent : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -406,9 +556,9 @@ class _BookmarkButtonState extends State<BookmarkButton> with SingleTickerProvid
       scale: _scaleAnimation,
       child: IconButton(
         icon: Icon(
-          _isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+          _isSaved ? CupertinoIcons.bookmark_fill : CupertinoIcons.bookmark,
           color: _isSaved ? theme.colorScheme.primary : theme.colorScheme.onSurface,
-          size: 22.sp,
+          size: 17.5.sp,
         ),
         onPressed: _onTap,
         padding: EdgeInsets.zero,

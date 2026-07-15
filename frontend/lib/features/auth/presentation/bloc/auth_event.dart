@@ -44,3 +44,27 @@ class AuthLoginRequested extends AuthEvent {
 }
 
 class AuthLogoutRequested extends AuthEvent {}
+
+/// Fired when the user submits the registration form.
+/// Requires a valid [otp] from a prior [AuthVerifyOtpRequested] call.
+class AuthRegisterRequested extends AuthEvent {
+  final String firstName;
+  final String lastName;
+  final String username;
+  final String email;
+  final String password;
+  final String otp;
+
+  const AuthRegisterRequested({
+    required this.firstName,
+    required this.lastName,
+    required this.username,
+    required this.email,
+    required this.password,
+    required this.otp,
+  });
+
+  @override
+  List<Object?> get props =>
+      [firstName, lastName, username, email, password, otp];
+}

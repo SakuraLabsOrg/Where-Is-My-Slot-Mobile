@@ -1,14 +1,25 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../bloc/auth_bloc.dart';
+import '../bloc/auth_state.dart';
 
 class BasicProfileScreen extends StatefulWidget {
   final String? redirect;
+  final String? email;
+  final String? password;
 
   const BasicProfileScreen({
     super.key,
     this.redirect,
+    this.email,
+    this.password,
   });
 
   @override
@@ -17,35 +28,68 @@ class BasicProfileScreen extends StatefulWidget {
 
 class _BasicProfileScreenState extends State<BasicProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
+  final _firstNameController = TextEditingController();
+  final _lastNameController = TextEditingController();
   final _usernameController = TextEditingController();
-  bool _isLoading = false;
+  final _picker = ImagePicker();
+  
+  XFile? _profileImage;
+  late final AuthBloc _authBloc;
+
+  @override
+  void initState() {
+    super.initState();
+    _authBloc = getIt<AuthBloc>();
+  }
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _firstNameController.dispose();
+    _lastNameController.dispose();
     _usernameController.dispose();
     super.dispose();
   }
 
-  void _onComplete() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isLoading = true;
-      });
-
-      await Future.delayed(const Duration(milliseconds: 1500));
-
-      if (mounted) {
+  Future<void> _pickImage() async {
+    try {
+      final selected = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
+      if (selected != null) {
         setState(() {
-          _isLoading = false;
+          _profileImage = selected;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Profile setup complete! Welcome to Slot.'),
-            backgroundColor: AppColors.accentGreen,
-          ),
+      }
+    } catch (e) {
+      if (mounted) {
+        AppSnackBar.show(
+          context,
+          message: 'Error selecting image: $e',
+          type: SnackBarType.error,
         );
+      }
+    }
+  }
+
+  void _onComplete() {
+    if (_formKey.currentState!.validate()) {
+      if (widget.email != null && widget.password != null) {
+        // Registration flow: route to OTP screen to enter code and complete signup
+        final redirect = widget.redirect != null
+            ? '&redirect=${Uri.encodeComponent(widget.redirect!)}'
+            : '';
+        final emailEnc = Uri.encodeComponent(widget.email!);
+        final passEnc = Uri.encodeComponent(widget.password!);
+        final firstEnc = Uri.encodeComponent(_firstNameController.text.trim());
+        final lastEnc = Uri.encodeComponent(_lastNameController.text.trim());
+        final userEnc = Uri.encodeComponent(_usernameController.text.trim());
+        context.go(
+            '/auth/otp?email=$emailEnc&password=$passEnc&firstName=$firstEnc&lastName=$lastEnc&username=$userEnc$redirect');
+      } else {
+        // Fallback for mock flow / updates if no params present
         final redirectParam = widget.redirect != null ? '?redirect=${Uri.encodeComponent(widget.redirect!)}' : '';
         context.go('/auth/account-type$redirectParam');
       }
@@ -57,152 +101,230 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 3.h),
-                Text(
-                  'Complete Your Profile',
-                  style: theme.textTheme.displayMedium?.copyWith(
-                    fontSize: 24.sp,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : AppColors.primaryText,
-                  ),
-                ),
-                SizedBox(height: 1.h),
-                Text(
-                  'Set up your public profile to interact with the parking community and check merchant slots.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontSize: 14.sp,
-                    color: isDark ? Colors.grey[400] : Colors.grey[600],
-                  ),
-                ),
-                SizedBox(height: 4.h),
+    return BlocProvider.value(
+      value: _authBloc,
+      child: Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        body: SafeArea(
+          child: BlocConsumer<AuthBloc, AuthState>(
+            listener: (context, state) {
+              // Not used in registration routing anymore, as the OtpScreen is final.
+              // Kept for updates fallback.
+              if (state is AuthAuthenticated) {
+                AppSnackBar.show(
+                  context,
+                  message: 'Profile setup complete! Welcome to Slot.',
+                  type: SnackBarType.success,
+                );
+                final redirectParam = widget.redirect != null ? '?redirect=${Uri.encodeComponent(widget.redirect!)}' : '';
+                context.go('/auth/account-type$redirectParam');
+              } else if (state is AuthFailure) {
+                AppSnackBar.show(
+                  context,
+                  message: state.message,
+                  type: SnackBarType.error,
+                );
+              }
+            },
+            builder: (context, state) {
+              final isLoading = state is AuthLoading;
 
-                Center(
-                  child: Stack(
+              return SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CircleAvatar(
-                        radius: 12.w,
-                        backgroundColor: isDark ? const Color(0xFF242424) : Colors.grey[200],
-                        child: Icon(
-                          Icons.person,
-                          size: 32.sp,
-                          color: isDark ? Colors.grey[700] : Colors.grey[400],
+                      SizedBox(height: 3.h),
+                      Text(
+                        'Complete Your Profile',
+                        style: theme.textTheme.displayMedium?.copyWith(
+                          fontSize: 24.sp,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : AppColors.primaryText,
                         ),
                       ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFFACC15),
-                            shape: BoxShape.circle,
+                      SizedBox(height: 1.h),
+                      Text(
+                        'Set up your public profile to interact with the parking community and check merchant slots.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 14.sp,
+                          color: isDark ? Colors.grey[400] : Colors.grey[600],
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+
+                      Center(
+                        child: GestureDetector(
+                          onTap: isLoading ? null : _pickImage,
+                          behavior: HitTestBehavior.opaque,
+                          child: Stack(
+                            children: [
+                              CircleAvatar(
+                                radius: 12.w,
+                                backgroundColor: isDark ? const Color(0xFF242424) : Colors.grey[200],
+                                backgroundImage: _profileImage != null
+                                    ? FileImage(File(_profileImage!.path))
+                                    : null,
+                                child: _profileImage == null
+                                    ? Icon(
+                                        Icons.person,
+                                        size: 32.sp,
+                                        color: isDark ? Colors.grey[700] : Colors.grey[400],
+                                      )
+                                    : null,
+                              ),
+                              Positioned(
+                                bottom: 0,
+                                right: 0,
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFFFACC15),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.camera_alt,
+                                    size: 14,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          child: const Icon(
-                            Icons.camera_alt,
-                            size: 14,
-                            color: Colors.black,
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+
+                      // Side-by-side First Name & Last Name
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'First Name *',
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: isDark ? Colors.white : AppColors.primaryText,
+                                  ),
+                                ),
+                                SizedBox(height: 1.h),
+                                TextFormField(
+                                  controller: _firstNameController,
+                                  enabled: !isLoading,
+                                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
+                                  decoration: _buildInputDecoration('Jane', theme, isDark),
+                                  validator: (value) {
+                                    if (value == null || value.trim().isEmpty) {
+                                      return 'Required';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: 4.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Last Name *',
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: isDark ? Colors.white : AppColors.primaryText,
+                                  ),
+                                ),
+                                SizedBox(height: 1.h),
+                                TextFormField(
+                                  controller: _lastNameController,
+                                  enabled: !isLoading,
+                                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
+                                  decoration: _buildInputDecoration('Doe', theme, isDark),
+                                  validator: (value) {
+                                    if (value == null || value.trim().isEmpty) {
+                                      return 'Required';
+                                    }
+                                    return null;
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 3.h),
+
+                      Text(
+                        'Username *',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : AppColors.primaryText,
+                        ),
+                      ),
+                      SizedBox(height: 1.h),
+                      TextFormField(
+                        controller: _usernameController,
+                        enabled: !isLoading,
+                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
+                        decoration: _buildInputDecoration('e.g. janedoe123', theme, isDark),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Username is required';
+                          }
+                          if (value.trim().length < 3) {
+                            return 'Username must be at least 3 characters';
+                          }
+                          return null;
+                        },
+                      ),
+                      SizedBox(height: 5.h),
+
+                      SizedBox(
+                        width: double.infinity,
+                        height: 6.h,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFFACC15), Color(0xFFEAB308)],
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                            ),
+                            borderRadius: BorderRadius.circular(14.sp),
+                          ),
+                          child: ElevatedButton(
+                            onPressed: isLoading ? null : _onComplete,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              foregroundColor: Colors.black,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14.sp),
+                              ),
+                            ),
+                            child: Text(
+                              isLoading ? 'Completing...' : 'Complete Setup',
+                              style: TextStyle(
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(height: 4.h),
-
-                Text(
-                  'Display Name *',
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : AppColors.primaryText,
-                  ),
-                ),
-                SizedBox(height: 1.h),
-                TextFormField(
-                  controller: _nameController,
-                  enabled: !_isLoading,
-                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
-                  decoration: _buildInputDecoration('e.g. Jane Doe', theme, isDark),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Display name is required';
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: 3.h),
-
-                Text(
-                  'Username *',
-                  style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : AppColors.primaryText,
-                  ),
-                ),
-                SizedBox(height: 1.h),
-                TextFormField(
-                  controller: _usernameController,
-                  enabled: !_isLoading,
-                  style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
-                  decoration: _buildInputDecoration('e.g. janedoe123', theme, isDark),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Username is required';
-                    }
-                    if (value.trim().length < 3) {
-                      return 'Username must be at least 3 characters';
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: 5.h),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 6.h,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFFACC15), Color(0xFFEAB308)],
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                      ),
-                      borderRadius: BorderRadius.circular(14.sp),
-                    ),
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _onComplete,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        foregroundColor: Colors.black,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14.sp),
-                        ),
-                      ),
-                      child: Text(
-                        _isLoading ? 'Completing...' : 'Complete Setup',
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),

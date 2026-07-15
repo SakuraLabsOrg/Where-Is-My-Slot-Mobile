@@ -22,6 +22,8 @@ class OnboardingMediaScreen extends StatefulWidget {
 }
 
 class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _passwordController = TextEditingController();
   final List<String> _uploadedImages = [];
   bool _isUploading = false;
   double _uploadProgress = 0.0;
@@ -31,6 +33,12 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
   void initState() {
     super.initState();
     _uploadedImages.addAll(OnboardingStateController.instance.images);
+  }
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
   }
 
   void _pickAndUploadImage() async {
@@ -76,10 +84,15 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
       return;
     }
 
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
     setState(() {
       _isSubmitting = true;
     });
 
+    final password = _passwordController.text.trim();
     final state = OnboardingStateController.instance;
 
     final newBusiness = ListedBusiness(
@@ -101,7 +114,7 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
       status: 'PENDING',
     );
 
-    final result = await getIt<BusinessRepository>().onboardBusiness(newBusiness);
+    final result = await getIt<BusinessRepository>().onboardBusiness(newBusiness, password);
     if (result.isSuccess) {
       getIt<BusinessBloc>().add(BusinessLoadRequested());
     }
@@ -176,12 +189,13 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isReadOnly = OnboardingStateController.instance.isViewOnly;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          'Upload Media',
+          isReadOnly ? 'Submitted Media (Pending)' : 'Upload Media',
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -192,13 +206,15 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
           children: [
             const BusinessStepper(currentStep: 4),
             Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                child: Column(
+              child: Form(
+                key: _formKey,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Upload Media',
+                      isReadOnly ? 'Submitted photos' : 'Upload Media',
                       style: theme.textTheme.displaySmall?.copyWith(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.bold,
@@ -206,7 +222,9 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                     ),
                     SizedBox(height: 1.h),
                     Text(
-                      'Upload photos of your storefront, menu, products, or interior to attract more customers.',
+                      isReadOnly
+                          ? 'Photos of your storefront, products, or interior submitted for review.'
+                          : 'Upload photos of your storefront, menu, products, or interior to attract more customers.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontSize: 14.sp,
                         color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -215,107 +233,108 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                     SizedBox(height: 3.h),
                     
                     // Main drop zone / upload trigger card
-                    GestureDetector(
-                      onTap: (_isUploading || _isSubmitting) ? null : _pickAndUploadImage,
-                      child: Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.symmetric(vertical: 4.h),
-                        decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF1F1F1F) : const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(20.sp),
-                          border: Border.all(
-                            color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE2E8F0),
-                            width: 1.5,
+                    if (!isReadOnly) ...[
+                      GestureDetector(
+                        onTap: (_isUploading || _isSubmitting) ? null : _pickAndUploadImage,
+                        child: Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.symmetric(vertical: 4.h),
+                          decoration: BoxDecoration(
+                            color: isDark ? const Color(0xFF1F1F1F) : const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(20.sp),
+                            border: Border.all(
+                              color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE2E8F0),
+                              width: 1.5,
+                            ),
                           ),
-                        ),
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.all(3.w),
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.cloud_upload_outlined,
-                                color: theme.colorScheme.primary,
-                                size: 22.sp,
-                              ),
-                            ),
-                            SizedBox(height: 2.h),
-                            Text(
-                              'Click to upload images',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15.sp,
-                              ),
-                            ),
-                            SizedBox(height: 0.5.h),
-                            Text(
-                              'Max 4 images • SVG, PNG, JPG, GIF (max. 5MB)',
-                              style: TextStyle(
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                                fontSize: 12.sp,
-                              ),
-                            ),
-                            SizedBox(height: 2.5.h),
-                            ElevatedButton(
-                              onPressed: (_isUploading || _isSubmitting) ? null : _pickAndUploadImage,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: theme.colorScheme.primary,
-                                foregroundColor: isDark ? Colors.black : Colors.white,
-                                elevation: 0,
-                                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.5.h),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12.sp),
+                          child: Column(
+                            children: [
+                              Container(
+                                padding: EdgeInsets.all(3.w),
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.cloud_upload_outlined,
+                                  color: theme.colorScheme.primary,
+                                  size: 22.sp,
                                 ),
                               ),
-                              child: const Text('Browse Files', style: TextStyle(fontWeight: FontWeight.bold)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    
-                    // Simulated upload progress bar
-                    if (_isUploading) ...[
-                      SizedBox(height: 2.h),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
+                              SizedBox(height: 2.h),
                               Text(
-                                'Uploading file...',
-                                style: TextStyle(fontSize: 13.sp, color: theme.colorScheme.primary),
+                                'Click to upload images',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15.sp,
+                                ),
                               ),
+                              SizedBox(height: 0.5.h),
                               Text(
-                                '${(_uploadProgress * 100).toInt()}%',
-                                style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold),
+                                'Max 4 images • SVG, PNG, JPG, GIF (max. 5MB)',
+                                style: TextStyle(
+                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                                  fontSize: 12.sp,
+                                ),
+                              ),
+                              SizedBox(height: 2.5.h),
+                              ElevatedButton(
+                                onPressed: (_isUploading || _isSubmitting) ? null : _pickAndUploadImage,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: theme.colorScheme.primary,
+                                  foregroundColor: isDark ? Colors.black : Colors.white,
+                                  elevation: 0,
+                                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.5.h),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12.sp),
+                                  ),
+                                ),
+                                child: const Text('Browse Files', style: TextStyle(fontWeight: FontWeight.bold)),
                               ),
                             ],
                           ),
-                          SizedBox(height: 1.h),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4.sp),
-                            child: LinearProgressIndicator(
-                              value: _uploadProgress,
-                              backgroundColor: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE2E8F0),
-                              valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
-                              minHeight: 6,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
+                      
+                      // Simulated upload progress bar
+                      if (_isUploading) ...[
+                        SizedBox(height: 2.h),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Uploading file...',
+                                  style: TextStyle(fontSize: 13.sp, color: theme.colorScheme.primary),
+                                ),
+                                Text(
+                                  '${(_uploadProgress * 100).toInt()}%',
+                                  style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 1.h),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(4.sp),
+                              child: LinearProgressIndicator(
+                                value: _uploadProgress,
+                                backgroundColor: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE2E8F0),
+                                valueColor: AlwaysStoppedAnimation<Color>(theme.colorScheme.primary),
+                                minHeight: 6,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      SizedBox(height: 3.h),
                     ],
-                    
-                    SizedBox(height: 3.h),
                     
                     // Uploaded photos header
                     if (_uploadedImages.isNotEmpty) ...[
                       Text(
-                        'Uploaded Photos (${_uploadedImages.length}/4)',
+                        isReadOnly ? 'Submitted Photos' : 'Uploaded Photos (${_uploadedImages.length}/4)',
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, fontSize: 15.sp),
                       ),
                       SizedBox(height: 1.5.h),
@@ -355,21 +374,22 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                                 ),
                               ),
                               // Remove Image button overlay
-                              Positioned(
-                                top: 8,
-                                right: 8,
-                                child: GestureDetector(
-                                  onTap: () => _removeImage(index),
-                                  child: Container(
-                                    padding: EdgeInsets.all(1.w),
-                                    decoration: const BoxDecoration(
-                                      color: Colors.black54,
-                                      shape: BoxShape.circle,
+                              if (!isReadOnly)
+                                Positioned(
+                                  top: 8,
+                                  right: 8,
+                                  child: GestureDetector(
+                                    onTap: () => _removeImage(index),
+                                    child: Container(
+                                      padding: EdgeInsets.all(1.w),
+                                      decoration: const BoxDecoration(
+                                        color: Colors.black54,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(Icons.close, color: Colors.white, size: 16),
                                     ),
-                                    child: const Icon(Icons.close, color: Colors.white, size: 16),
                                   ),
                                 ),
-                              ),
                             ],
                           );
                         },
@@ -378,6 +398,58 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                     
                     SizedBox(height: 5.h),
                     
+                    // Password field for verification before submit
+                    if (!isReadOnly) ...[
+                      Text(
+                        'Account Password *',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15.sp,
+                        ),
+                      ),
+                      SizedBox(height: 1.h),
+                      TextFormField(
+                        controller: _passwordController,
+                        obscureText: true,
+                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
+                        decoration: InputDecoration(
+                          hintText: 'Enter your password to verify submission',
+                          hintStyle: TextStyle(fontSize: 13.5.sp, color: isDark ? Colors.grey[600] : Colors.grey[400]),
+                          filled: true,
+                          fillColor: isDark ? const Color(0xFF1F1F1F) : const Color(0xFFF8FAFC),
+                          contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14.sp),
+                            borderSide: BorderSide(
+                              color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE2E8F0),
+                              width: 1.5,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14.sp),
+                            borderSide: BorderSide(
+                              color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE2E8F0),
+                              width: 1.5,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14.sp),
+                            borderSide: BorderSide(color: theme.colorScheme.primary, width: 2.0),
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Password is required to list your business';
+                          }
+                          if (value.trim().length < 6) {
+                            return 'Password must be at least 6 characters';
+                          }
+                          return null;
+                        },
+                      ),
+                      SizedBox(height: 4.h),
+                    ],
+
                     // Bottom buttons
                     Row(
                       children: [
@@ -407,64 +479,86 @@ class _OnboardingMediaScreenState extends State<OnboardingMediaScreen> {
                           ),
                         ),
                         SizedBox(width: 4.w),
-                        // Submit Button
+                        // Submit / Finish Button
                         Expanded(
                           child: SizedBox(
                             height: 6.h,
                             child: Container(
                               decoration: BoxDecoration(
-                                color: _isSubmitting ? Colors.grey : Colors.green[600],
+                                color: isReadOnly 
+                                    ? theme.colorScheme.primary
+                                    : (_isSubmitting ? Colors.grey : Colors.green[600]),
                                 borderRadius: BorderRadius.circular(14.sp),
                                 boxShadow: [
-                                  if (!_isSubmitting)
+                                  if (!_isSubmitting && !isReadOnly)
                                     BoxShadow(
                                       color: Colors.green.withValues(alpha: 0.2),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  if (isReadOnly)
+                                    BoxShadow(
+                                      color: theme.colorScheme.primary.withValues(alpha: 0.2),
                                       blurRadius: 8,
                                       offset: const Offset(0, 4),
                                     ),
                                 ],
                               ),
                               child: ElevatedButton(
-                                onPressed: (_isSubmitting || _isUploading) ? null : _onSubmit,
+                                onPressed: isReadOnly
+                                    ? () {
+                                        OnboardingStateController.instance.clear();
+                                        context.go('/profile');
+                                      }
+                                    : ((_isSubmitting || _isUploading) ? null : _onSubmit),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.transparent,
                                   shadowColor: Colors.transparent,
-                                  foregroundColor: Colors.white,
+                                  foregroundColor: isReadOnly 
+                                      ? (theme.brightness == Brightness.dark ? Colors.black : Colors.white)
+                                      : Colors.white,
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(14.sp),
                                   ),
                                 ),
-                                child: _isSubmitting
-                                    ? SizedBox(
-                                        height: 3.h,
-                                        width: 3.h,
-                                        child: const CircularProgressIndicator(
-                                          strokeWidth: 2.5,
-                                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                        ),
+                                child: isReadOnly
+                                    ? Text(
+                                        'Finish',
+                                        style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
                                       )
-                                    : Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            'Submit',
-                                            style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
-                                          ),
-                                          SizedBox(width: 1.5.w),
-                                          Icon(Icons.check, size: 14.sp),
-                                        ],
-                                      ),
+                                    : (_isSubmitting
+                                        ? SizedBox(
+                                            height: 3.h,
+                                            width: 3.h,
+                                            child: const CircularProgressIndicator(
+                                              strokeWidth: 2.5,
+                                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                            ),
+                                          )
+                                        : Row(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                'Submit',
+                                                style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
+                                              ),
+                                              SizedBox(width: 1.5.w),
+                                              Icon(Icons.check, size: 14.sp),
+                                            ],
+                                          )),
                               ),
                             ),
                           ),
                         ),
                       ],
                     ),
+                    SizedBox(height: 3.h),
                   ],
                 ),
               ),
             ),
+          ),
           ],
         ),
       ),

@@ -13,11 +13,21 @@ import '../bloc/auth_state.dart';
 class OtpScreen extends StatefulWidget {
   final String email;
   final String? redirect;
+  
+  // Registration parameters
+  final String? password;
+  final String? firstName;
+  final String? lastName;
+  final String? username;
 
   const OtpScreen({
     super.key,
     required this.email,
     this.redirect,
+    this.password,
+    this.firstName,
+    this.lastName,
+    this.username,
   });
 
   @override
@@ -38,16 +48,29 @@ class _OtpScreenState extends State<OtpScreen> {
   @override
   void dispose() {
     _otpController.dispose();
-    _authBloc.close();
     super.dispose();
   }
 
   void _onVerify() {
     if (_formKey.currentState!.validate()) {
-      _authBloc.add(AuthVerifyOtpRequested(
-        email: widget.email,
-        otp: _otpController.text.trim(),
-      ));
+      final otp = _otpController.text.trim();
+      if (widget.password != null &&
+          widget.firstName != null &&
+          widget.lastName != null &&
+          widget.username != null) {
+        // Register new user directly using all collected registration params
+        _authBloc.add(AuthRegisterRequested(
+          firstName: widget.firstName!,
+          lastName: widget.lastName!,
+          username: widget.username!,
+          email: widget.email,
+          password: widget.password!,
+          otp: otp,
+        ));
+      } else {
+        // Fallback or password reset verify OTP
+        _authBloc.add(AuthVerifyOtpRequested(email: widget.email, otp: otp));
+      }
     }
   }
 
@@ -76,18 +99,19 @@ class _OtpScreenState extends State<OtpScreen> {
         ),
         body: BlocConsumer<AuthBloc, AuthState>(
           listener: (context, state) {
-            if (state is AuthOtpVerified) {
-              final user = state.user;
-              final redirectParam = widget.redirect != null ? '?redirect=${Uri.encodeComponent(widget.redirect!)}' : '';
-              if (!user.account.isPasswordSet) {
-                context.go('/auth/password$redirectParam');
+            if (state is AuthAuthenticated) {
+              // Sign up / login complete!
+              if (widget.redirect != null && widget.redirect!.isNotEmpty) {
+                context.go(widget.redirect!);
               } else {
-                if (widget.redirect != null && widget.redirect!.isNotEmpty) {
-                  context.go(widget.redirect!);
-                } else {
-                  context.go('/home');
-                }
+                context.go('/home');
               }
+            } else if (state is AuthOtpVerified) {
+              // Old reset-password verify otp success
+              final redirectParam = widget.redirect != null
+                  ? '?redirect=${Uri.encodeComponent(widget.redirect!)}'
+                  : '';
+              context.go('/auth/password$redirectParam');
             } else if (state is AuthFailure) {
               AppSnackBar.show(
                 context,

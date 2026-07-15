@@ -2,207 +2,188 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/network_result.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../domain/entities/user_entity.dart';
-import '../../domain/entities/account_entity.dart';
-import '../../domain/entities/user_profile_entity.dart';
-import '../../domain/entities/business_membership.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../datasources/auth_remote_datasource.dart';
+import '../models/user_model.dart';
 
+/// Production [AuthRepository] implementation.
+/// All data comes from the real backend via [AuthRemoteDataSource].
 class AuthRepositoryImpl implements AuthRepository {
+  final AuthRemoteDataSource _remote;
   final SecureStorageService _secureStorage;
-  String? _tempEmail;
 
-  AuthRepositoryImpl(this._secureStorage);
+  AuthRepositoryImpl(this._remote, this._secureStorage);
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+
+  /// Extracts the `data` map from a standard backend response:
+  /// `{ "success": true, "data": { ... } }`
+  Map<String, dynamic> _extractData(Map<String, dynamic> response) {
+    final data = response['data'];
+    if (data is Map<String, dynamic>) return data;
+    return response; // fallback: data IS the response
+  }
+
+  // ---------------------------------------------------------------------------
+  // Check email availability (used on login entry to determine new vs returning)
+  // ---------------------------------------------------------------------------
 
   @override
   Future<NetworkResult<bool>> checkEmailExists(String email) async {
-    await Future.delayed(const Duration(milliseconds: 800));
-    final emailLower = email.toLowerCase();
-    final isNew = emailLower.contains('new') || 
-                  emailLower.contains('setup') || 
-                  emailLower.contains('register') || 
-                  emailLower.contains('guest');
-    return Success(!isNew);
+    final result = await _remote.checkAvailability(email: email);
+    return result.when(
+      success: (data) {
+        final extracted = _extractData(data);
+        // `available: true` means the email is NOT taken → user does NOT exist
+        final available = extracted['available'] as bool? ?? true;
+        return Success(!available); // emailExists = !available
+      },
+      failure: (e) => Failure(e),
+    );
   }
+
+  // ---------------------------------------------------------------------------
+  // OTP
+  // ---------------------------------------------------------------------------
 
   @override
   Future<NetworkResult<void>> sendOtp(String email) async {
-    await Future.delayed(const Duration(milliseconds: 1000));
-    _tempEmail = email;
-    return const Success(null);
+    final result = await _remote.sendOtp(email);
+    return result.when(
+      success: (_) => const Success(null),
+      failure: (e) => Failure(e),
+    );
   }
 
   @override
-  Future<NetworkResult<UserEntity>> verifyOtp({
+  Future<NetworkResult<void>> verifyOtp({
     required String email,
     required String otp,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 1200));
-
-    final isNew = email.toLowerCase().contains('new') || email.toLowerCase().contains('setup');
-
-    final account = AccountEntity(
-      id: 'mock-user-id-123',
-      email: email,
-      phone: '1234567890',
-      roles: const ['USER'],
-      authProvider: 'email',
-      status: 'ACTIVE',
-      isVerified: true,
-      isPasswordSet: !isNew,
-      createdAt: DateTime.now(),
+    final result = await _remote.verifyOtp(email: email, otp: otp);
+    return result.when(
+      success: (_) => const Success(null),
+      failure: (e) => Failure(e),
     );
-
-    final profile = UserProfileEntity(
-      displayName: isNew ? 'Guest Explorer' : 'Jane Doe',
-      username: isNew ? 'new_guest' : 'janedoe',
-      avatarUrl: 'https://placehold.co/150x150/7C3AED/FFFFFF/png?text=User',
-      biography: 'Love discovering street flash sales and updating parking capacities!',
-      contributionScore: isNew ? 0 : 120,
-      parkingReportsCount: isNew ? 0 : 4,
-      achievements: isNew ? const [] : const ['First Report', 'Slot Finder'],
-    );
-
-    final memberships = isNew
-        ? const <BusinessMembership>[]
-        : const [
-            BusinessMembership(
-              businessId: 'mock-biz-coffee-id',
-              businessName: 'Slot Coffee House',
-              role: 'OWNER',
-              permissions: ['manage_offers', 'view_analytics', 'report_parking'],
-            ),
-          ];
-
-    final user = UserEntity(
-      account: account,
-      profile: profile,
-      memberships: memberships,
-    );
-
-    await _secureStorage.setAccessToken('mock-jwt-token-xyz');
-    await _secureStorage.setUserId(account.id);
-    await _secureStorage.setLoggedIn(true);
-
-    return Success(user);
   }
+
+  // ---------------------------------------------------------------------------
+  // Register
+  // ---------------------------------------------------------------------------
 
   @override
-  Future<NetworkResult<void>> setPassword({
-    required String newPassword,
-    String? oldPassword,
+  Future<NetworkResult<UserEntity>> register({
+    required String firstName,
+    required String lastName,
+    required String username,
+    required String email,
+    required String password,
+    required String otp,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 1000));
-    return const Success(null);
+    final result = await _remote.register(
+      firstName: firstName,
+      lastName: lastName,
+      username: username,
+      email: email,
+      password: password,
+      otp: otp,
+    );
+    return result.when(
+      success: (data) => _parseAuthResponse(data),
+      failure: (e) => Failure(e),
+    );
   }
+
+  // ---------------------------------------------------------------------------
+  // Check availability
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<NetworkResult<bool>> checkAvailability({
+    String? username,
+    String? email,
+  }) async {
+    final result = await _remote.checkAvailability(
+      username: username,
+      email: email,
+    );
+    return result.when(
+      success: (data) {
+        final extracted = _extractData(data);
+        return Success(extracted['available'] as bool? ?? false);
+      },
+      failure: (e) => Failure(e),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Login
+  // ---------------------------------------------------------------------------
 
   @override
   Future<NetworkResult<UserEntity>> login({
     required String email,
     required String password,
   }) async {
-    await Future.delayed(const Duration(milliseconds: 1200));
-
-    if (password.length < 4) {
-      return Failure(ApiException(
-        message: 'Invalid credentials. Password must be at least 4 characters.',
-        statusCode: 401,
-      ));
-    }
-
-    final account = AccountEntity(
-      id: 'mock-user-id-123',
-      email: email,
-      phone: '1234567890',
-      roles: const ['USER'],
-      authProvider: 'email',
-      status: 'ACTIVE',
-      isVerified: true,
-      isPasswordSet: true,
-      createdAt: DateTime.now(),
+    final result = await _remote.login(email: email, password: password);
+    return result.when(
+      success: (data) => _parseAuthResponse(data),
+      failure: (e) => Failure(e),
     );
-
-    final profile = const UserProfileEntity(
-      displayName: 'Jane Doe',
-      username: 'janedoe',
-      avatarUrl: 'https://placehold.co/150x150/7C3AED/FFFFFF/png?text=User',
-      biography: 'Love discovering street flash sales and updating parking capacities!',
-      contributionScore: 120,
-      parkingReportsCount: 4,
-      achievements: ['First Report', 'Slot Finder'],
-    );
-
-    final memberships = const [
-      BusinessMembership(
-        businessId: 'mock-biz-coffee-id',
-        businessName: 'Slot Coffee House',
-        role: 'OWNER',
-        permissions: ['manage_offers', 'view_analytics', 'report_parking'],
-      ),
-    ];
-
-    final user = UserEntity(
-      account: account,
-      profile: profile,
-      memberships: memberships,
-    );
-
-    await _secureStorage.setAccessToken('mock-jwt-token-xyz');
-    await _secureStorage.setUserId(account.id);
-    await _secureStorage.setLoggedIn(true);
-
-    return Success(user);
   }
+
+  // ---------------------------------------------------------------------------
+  // Set Password
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<NetworkResult<void>> setPassword({
+    required String newPassword,
+    String? oldPassword,
+  }) async {
+    final result = await _remote.setPassword(
+      newPassword: newPassword,
+      oldPassword: oldPassword,
+    );
+    return result.when(
+      success: (_) => const Success(null),
+      failure: (e) => Failure(e),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Get current user
+  // ---------------------------------------------------------------------------
 
   @override
   Future<NetworkResult<UserEntity>> getMe() async {
-    await Future.delayed(const Duration(milliseconds: 500));
     final loggedIn = await isLoggedIn();
     if (!loggedIn) {
       return Failure(UnauthorizedException(message: 'Not authenticated'));
     }
 
-    final email = _tempEmail ?? 'janedoe@business.com';
-    final isNew = email.toLowerCase().contains('new') || email.toLowerCase().contains('setup');
-
-    final account = AccountEntity(
-      id: 'mock-user-id-123',
-      email: email,
-      phone: '1234567890',
-      roles: const ['USER'],
-      authProvider: 'email',
-      status: 'ACTIVE',
-      isVerified: true,
-      isPasswordSet: true,
-      createdAt: DateTime.now(),
+    final result = await _remote.getMe();
+    return result.when(
+      success: (data) {
+        try {
+          final extracted = _extractData(data);
+          final userJson =
+              extracted['user'] as Map<String, dynamic>? ?? extracted;
+          final user = UserModel.fromJson(userJson);
+          return Success(user.toEntity());
+        } catch (e) {
+          return Failure(UnknownException(message: 'Failed to parse user: $e'));
+        }
+      },
+      failure: (e) => Failure(e),
     );
-
-    final profile = UserProfileEntity(
-      displayName: isNew ? 'Guest Explorer' : 'Jane Doe',
-      username: isNew ? 'new_guest' : 'janedoe',
-      avatarUrl: 'https://placehold.co/150x150/7C3AED/FFFFFF/png?text=User',
-      biography: 'Love discovering street flash sales and updating parking capacities!',
-      contributionScore: isNew ? 0 : 120,
-      parkingReportsCount: isNew ? 0 : 4,
-      achievements: isNew ? const [] : const ['First Report', 'Slot Finder'],
-    );
-
-    final memberships = isNew
-        ? const <BusinessMembership>[]
-        : const [
-            BusinessMembership(
-              businessId: 'mock-biz-coffee-id',
-              businessName: 'Slot Coffee House',
-              role: 'OWNER',
-              permissions: ['manage_offers', 'view_analytics', 'report_parking'],
-            ),
-          ];
-
-    return Success(UserEntity(
-      account: account,
-      profile: profile,
-      memberships: memberships,
-    ));
   }
+
+  // ---------------------------------------------------------------------------
+  // Session management
+  // ---------------------------------------------------------------------------
 
   @override
   Future<void> logout() async {
@@ -211,8 +192,53 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<bool> isLoggedIn() async {
-    final hasToken = await _secureStorage.getAccessToken() != null;
-    final loggedInFlag = await _secureStorage.isLoggedIn();
-    return hasToken && loggedInFlag;
+    final hasToken = (await _secureStorage.getAccessToken()) != null;
+    final flagged = await _secureStorage.isLoggedIn();
+    return hasToken && flagged;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Private helpers
+  // ---------------------------------------------------------------------------
+
+  /// Parses a login or register response, stores the token, and returns a [UserEntity].
+  /// Expected shape: `{ "success": true, "data": { "accessToken": "...", "user": {...} } }`
+  NetworkResult<UserEntity> _parseAuthResponse(Map<String, dynamic> data) {
+    try {
+      final extracted = _extractData(data);
+      final token = extracted['accessToken']?.toString();
+      final userJson = extracted['user'] as Map<String, dynamic>?;
+
+      if (token == null || userJson == null) {
+        return Failure(UnknownException(
+          message: 'Invalid server response: missing accessToken or user.',
+        ));
+      }
+
+      final user = UserModel.fromJson(userJson);
+      // Persist session (fire-and-forget — no need to await in parse helper)
+      _secureStorage.setAccessToken(token);
+      _secureStorage.setUserId(user.account.id);
+      _secureStorage.setLoggedIn(true);
+
+      return Success(user.toEntity());
+    } catch (e) {
+      return Failure(
+          UnknownException(message: 'Failed to parse auth response: $e'));
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// NetworkResult.when extension — local convenience for this file
+// ---------------------------------------------------------------------------
+
+extension _NetworkResultWhen<T> on NetworkResult<T> {
+  R when<R>({
+    required R Function(T data) success,
+    required R Function(ApiException e) failure,
+  }) {
+    if (this is Success<T>) return success((this as Success<T>).data);
+    return failure((this as Failure<T>).exception);
   }
 }

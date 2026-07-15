@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/models/offer_model.dart';
 import '../../data/repositories/offer_repository.dart';
 import '../../../home/presentation/widgets/offer_feed_card.dart';
+import '../../../posts/domain/entities/post_entity.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
 
 class OfferPreviewScreen extends StatelessWidget {
@@ -63,13 +64,17 @@ class OfferPreviewScreen extends StatelessWidget {
                 ),
               ),
               OfferFeedCard(
-                businessName: 'Your Business',
-                locationText: 'Dine-in / Takeaway',
-                title: offer.title,
-                description: offer.description,
-                imageUrl: offer.images.isNotEmpty ? offer.images.first : 'https://placehold.co/600x400/8B5CF6/FFFFFF/png?text=Offer+Image',
-                badgeText: 'FLAT ${offer.discountPercentage.toInt()}% OFF',
-                isVerified: true,
+                post: PostEntity(
+                  id: offer.id,
+                  businessId: 'Your Business',
+                  text: '${offer.title}\n\n${offer.description}',
+                  image: offer.images.isNotEmpty ? offer.images.first : null,
+                  tags: ['FLAT ${offer.discountPercentage.toInt()}% OFF'],
+                  location: 'Dine-in / Takeaway',
+                  views: 0,
+                  createdAt: offer.startDate,
+                  updatedAt: offer.startDate,
+                ),
               ),
               SizedBox(height: 4.h),
             ],

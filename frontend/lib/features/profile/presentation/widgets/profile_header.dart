@@ -43,25 +43,68 @@ class ProfileHeader extends StatelessWidget {
               ),
             ),
 
-            // Profile Picture
+            // Profile Picture with completion ring
             Positioned(
-              bottom: -6.w,
+              bottom: -8.w,
               left: 5.w,
-              child: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: theme.scaffoldBackgroundColor,
-                    width: 4.0,
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 22.w,
+                    height: 22.w,
+                    decoration: BoxDecoration(
+                      color: theme.scaffoldBackgroundColor,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: 20.w,
+                      height: 20.w,
+                      child: CircularProgressIndicator(
+                        value: _calculateCompletion(),
+                        strokeWidth: 3.0,
+                        backgroundColor: isDark ? const Color(0xFF2E2E2E) : const Color(0xFFE2E8F0),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          _calculateCompletion() == 1.0 
+                              ? Colors.green 
+                              : theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-                child: CircleAvatar(
-                  radius: 10.w,
-                  backgroundColor: theme.colorScheme.surface,
-                  backgroundImage: CachedNetworkImageProvider(
-                    profile.avatarUrl ?? AppImages.placeholderAvatar,
+                  CircleAvatar(
+                    radius: 9.w,
+                    backgroundColor: theme.colorScheme.surface,
+                    backgroundImage: CachedNetworkImageProvider(
+                      profile.avatarUrl ?? AppImages.placeholderAvatar,
+                    ),
                   ),
-                ),
+                  Positioned(
+                    bottom: -2,
+                    right: -2,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: _calculateCompletion() == 1.0 ? Colors.green : theme.colorScheme.primary,
+                        borderRadius: BorderRadius.circular(10.sp),
+                        border: Border.all(
+                          color: theme.scaffoldBackgroundColor,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Text(
+                        '${(_calculateCompletion() * 100).toInt()}%',
+                        style: TextStyle(
+                          fontSize: 10.sp,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -69,7 +112,7 @@ class ProfileHeader extends StatelessWidget {
 
         // User Details
         Padding(
-          padding: EdgeInsets.fromLTRB(5.w, 8.w, 5.w, 0),
+          padding: EdgeInsets.fromLTRB(5.w, 10.w, 5.w, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -106,6 +149,15 @@ class ProfileHeader extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  double _calculateCompletion() {
+    double score = 0.0;
+    if (profile.displayName.trim().isNotEmpty) score += 0.25;
+    if (profile.username.trim().isNotEmpty) score += 0.25;
+    if (profile.avatarUrl != null && profile.avatarUrl!.trim().isNotEmpty) score += 0.25;
+    if (profile.biography != null && profile.biography!.trim().isNotEmpty) score += 0.25;
+    return score;
   }
 }
 

@@ -23,8 +23,18 @@ class AuthOtpSent extends AuthState {
 }
 
 class AuthOtpVerified extends AuthState {
+  /// The email that was verified — passed forward to the register screen.
+  final String email;
+  const AuthOtpVerified(this.email);
+
+  @override
+  List<Object?> get props => [email];
+}
+
+/// Emitted when a new user has successfully registered.
+class AuthRegistered extends AuthState {
   final UserEntity user;
-  const AuthOtpVerified(this.user);
+  const AuthRegistered(this.user);
 
   @override
   List<Object?> get props => [user];

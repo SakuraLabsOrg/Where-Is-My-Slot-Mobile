@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../data/models/offer_model.dart';
 import '../../data/repositories/offer_repository.dart';
 import '../../../home/presentation/widgets/offer_feed_card.dart';
+import '../../../posts/domain/entities/post_entity.dart';
 import '../../../../core/constants/app_images.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../bloc/business_bloc.dart';
@@ -135,6 +136,18 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
                                     ),
                                   ],
                                 ),
+                                if (biz.tagline != null && biz.tagline!.isNotEmpty) ...[
+                                  SizedBox(height: 0.5.h),
+                                  Text(
+                                    biz.tagline!,
+                                    style: TextStyle(
+                                      fontSize: 13.sp,
+                                      fontStyle: FontStyle.italic,
+                                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                                    ),
+                                  ),
+                                ],
+                                SizedBox(height: 0.5.h),
                                 Text(
                                   biz.category,
                                   style: TextStyle(
@@ -171,11 +184,48 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
                       const Divider(height: 30),
 
                       // Information Grid
-                      _buildInfoRow(Icons.location_on_outlined, '${biz.address}, ${biz.city}, ${biz.state} - ${biz.pincode}'),
+                      _buildInfoRow(
+                        Icons.location_on_outlined,
+                        [
+                          if (biz.plotNo != null && biz.plotNo!.isNotEmpty) biz.plotNo,
+                          if (biz.buildingName != null && biz.buildingName!.isNotEmpty) biz.buildingName,
+                          if (biz.streetName != null && biz.streetName!.isNotEmpty) biz.streetName,
+                          if (biz.address.isNotEmpty) biz.address,
+                          if (biz.landmark != null && biz.landmark!.isNotEmpty) 'Near ${biz.landmark}',
+                          if (biz.area != null && biz.area!.isNotEmpty) biz.area,
+                          biz.city,
+                          biz.state,
+                          if (biz.pincode.isNotEmpty) biz.pincode,
+                        ].where((element) => element != null && element.isNotEmpty).join(', '),
+                      ),
+                      if (biz.contactPerson != null && biz.contactPerson!.isNotEmpty) ...[
+                        SizedBox(height: 1.2.h),
+                        _buildInfoRow(Icons.person_outline, 'Contact Person: ${biz.contactPerson}'),
+                      ],
+                      if (biz.establishedYear != null) ...[
+                        SizedBox(height: 1.2.h),
+                        _buildInfoRow(Icons.calendar_today_outlined, 'Established: ${biz.establishedYear}'),
+                      ],
+                      if (biz.gstNumber != null && biz.gstNumber!.isNotEmpty) ...[
+                        SizedBox(height: 1.2.h),
+                        _buildInfoRow(Icons.receipt_long_outlined, 'GSTIN: ${biz.gstNumber}'),
+                      ],
                       SizedBox(height: 1.2.h),
                       _buildInfoRow(Icons.phone_outlined, biz.phone),
+                      if (biz.whatsappNumber != null && biz.whatsappNumber!.isNotEmpty) ...[
+                        SizedBox(height: 1.2.h),
+                        _buildInfoRow(Icons.chat_bubble_outline_rounded, 'WhatsApp: ${biz.whatsappNumber}'),
+                      ],
                       SizedBox(height: 1.2.h),
                       _buildInfoRow(Icons.email_outlined, biz.email),
+                      if (biz.websiteUrl != null && biz.websiteUrl!.isNotEmpty) ...[
+                        SizedBox(height: 1.2.h),
+                        _buildInfoRow(Icons.language_outlined, biz.websiteUrl!),
+                      ],
+                      if (biz.googleMapsUrl != null && biz.googleMapsUrl!.isNotEmpty) ...[
+                        SizedBox(height: 1.2.h),
+                        _buildInfoRow(Icons.map_outlined, 'Google Maps Link: ${biz.googleMapsUrl}'),
+                      ],
                       
                       if (biz.parkingAvailable) ...[
                         SizedBox(height: 1.2.h),
@@ -218,14 +268,18 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
                       itemCount: activeOffers.length,
                       itemBuilder: (context, index) {
                         final offer = activeOffers[index];
-                        return OfferFeedCard(
-                          businessName: biz.name,
-                          locationText: biz.city,
-                          title: offer.title,
-                          description: offer.description,
-                          imageUrl: offer.images.isNotEmpty ? offer.images.first : AppImages.placeholderOffer,
-                          badgeText: 'FLAT ${offer.discountPercentage.toInt()}% OFF',
+                        final post = PostEntity(
+                          id: offer.id,
+                          businessId: biz.name,
+                          text: '${offer.title}\n\n${offer.description}',
+                          image: offer.images.isNotEmpty ? offer.images.first : null,
+                          tags: ['FLAT ${offer.discountPercentage.toInt()}% OFF'],
+                          location: biz.city,
+                          views: 0,
+                          createdAt: offer.startDate,
+                          updatedAt: offer.startDate,
                         );
+                        return OfferFeedCard(post: post);
                       },
                     );
                   },

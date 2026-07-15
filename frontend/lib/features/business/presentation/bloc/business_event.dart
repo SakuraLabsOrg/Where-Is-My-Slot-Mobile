@@ -12,10 +12,11 @@ class BusinessLoadRequested extends BusinessEvent {}
 
 class BusinessOnboardRequested extends BusinessEvent {
   final ListedBusiness business;
-  const BusinessOnboardRequested(this.business);
+  final String password;
+  const BusinessOnboardRequested(this.business, this.password);
 
   @override
-  List<Object?> get props => [business];
+  List<Object?> get props => [business, password];
 }
 
 class BusinessSwitchRequested extends BusinessEvent {

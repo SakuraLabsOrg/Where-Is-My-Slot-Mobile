@@ -1,92 +1,104 @@
-import '../../domain/entities/user_entity.dart';
 import '../../domain/entities/account_entity.dart';
-import '../../domain/entities/user_profile_entity.dart';
 import '../../domain/entities/business_membership.dart';
+import '../../domain/entities/user_entity.dart';
+import '../../domain/entities/user_profile_entity.dart';
 
+/// Parses the flat user object returned by the backend on login/register/me.
+///
+/// **Flat API response (login / register / /auth/me):**
+/// ```json
+/// {
+///   "id": "string",
+///   "email": "string",
+///   "role": "USER | BUSINESS | SUPER_ADMIN",
+///   "isPasswordSet": "boolean",
+///   "isVerified": "boolean",
+///   "status": "ACTIVE | SUSPENDED",
+///   "name": "string (optional)",
+///   "username": "string (optional)",
+///   "avatarUrl": "string (optional)",
+///   "phone": "string (optional)",
+///   "createdAt": "string (ISO Date)",
+///   "updatedAt": "string (ISO Date)"
+/// }
+/// ```
 class UserModel extends UserEntity {
   const UserModel({
     required super.account,
     required super.profile,
-    required super.memberships,
+    super.memberships = const [],
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
-    final accountJson = json['account'] as Map<String, dynamic>? ?? json;
-    final profileJson = json['profile'] as Map<String, dynamic>? ?? json;
-
-    final List<String> parsedRoles = (accountJson['roles'] as List?)?.map((e) => e.toString()).toList() ?? ['USER'];
+    // ── Account ──────────────────────────────────────────────────────────────
+    // Role(s) — API returns a single "role" string or a "roles" list
+    final List<String> roles;
+    if (json['roles'] is List) {
+      roles = (json['roles'] as List).map((e) => e.toString()).toList();
+    } else if (json['role'] != null) {
+      roles = [json['role'].toString()];
+    } else {
+      roles = ['USER'];
+    }
 
     final account = AccountEntity(
-      id: accountJson['id'] as String? ?? json['id'] as String? ?? 'mock-id',
-      email: accountJson['email'] as String? ?? json['email'] as String? ?? '',
-      phone: accountJson['phone'] as String?,
-      roles: parsedRoles,
-      authProvider: accountJson['authProvider'] as String? ?? 'email',
-      status: accountJson['status'] as String? ?? 'ACTIVE',
-      isVerified: accountJson['isVerified'] as bool? ?? true,
-      isPasswordSet: accountJson['isPasswordSet'] as bool? ?? json['isPasswordSet'] as bool? ?? false,
-      createdAt: accountJson['createdAt'] != null
-          ? DateTime.parse(accountJson['createdAt'] as String)
-          : DateTime.now(),
+      id: json['id']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      phone: json['phone']?.toString(),
+      roles: roles,
+      authProvider: json['authProvider']?.toString(),
+      status: json['status']?.toString() ?? 'ACTIVE',
+      isVerified: json['isVerified'] as bool? ?? false,
+      isPasswordSet: json['isPasswordSet'] as bool? ?? false,
+      createdAt: _parseDate(json['createdAt']),
     );
+
+    // ── Profile ───────────────────────────────────────────────────────────────
+    // Build displayName from name OR firstName+lastName
+    final combinedName =
+        '${json['firstName'] ?? ''} ${json['lastName'] ?? ''}'.trim();
+    final displayName = json['name']?.toString() ??
+        (combinedName.isNotEmpty ? combinedName : 'User');
 
     final profile = UserProfileEntity(
-      displayName: profileJson['name'] as String? ?? json['name'] as String? ?? 'Guest User',
-      username: profileJson['username'] as String? ?? json['username'] as String? ?? 'guest',
-      avatarUrl: profileJson['avatarUrl'] as String?,
-      biography: profileJson['biography'] as String?,
-      contributionScore: profileJson['contributionScore'] as int? ?? 0,
-      parkingReportsCount: profileJson['parkingReportsCount'] as int? ?? 0,
-      achievements: (profileJson['achievements'] as List?)?.map((e) => e.toString()).toList() ?? [],
+      displayName: displayName,
+      username: json['username']?.toString() ?? '',
+      avatarUrl: json['avatarUrl']?.toString(),
+      biography: json['biography']?.toString(),
+      // These fields don't come from the API — defaults are fine
+      contributionScore: json['contributionScore'] as int? ?? 0,
+      parkingReportsCount: json['parkingReportsCount'] as int? ?? 0,
+      achievements: json['achievements'] is List
+          ? (json['achievements'] as List).map((e) => e.toString()).toList()
+          : const [],
     );
 
-    final membershipsList = (json['memberships'] as List?)?.map((e) {
-      final map = e as Map<String, dynamic>;
-      return BusinessMembership(
-        businessId: map['businessId'] as String,
-        businessName: map['businessName'] as String,
-        role: map['role'] as String? ?? 'OWNER',
-        permissions: (map['permissions'] as List?)?.map((p) => p.toString()).toList() ?? [],
-      );
-    }).toList() ?? [];
+    // ── Memberships (app-internal, not from API) ───────────────────────────
+    final memberships = json['memberships'] is List
+        ? (json['memberships'] as List).map((e) {
+            final map = e as Map<String, dynamic>;
+            return BusinessMembership(
+              businessId: map['businessId']?.toString() ?? '',
+              businessName: map['businessName']?.toString() ?? '',
+              role: map['role']?.toString() ?? 'OWNER',
+              permissions: map['permissions'] is List
+                  ? (map['permissions'] as List)
+                      .map((p) => p.toString())
+                      .toList()
+                  : const [],
+            );
+          }).toList()
+        : <BusinessMembership>[];
 
     return UserModel(
       account: account,
       profile: profile,
-      memberships: membershipsList,
+      memberships: memberships,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'account': {
-        'id': account.id,
-        'email': account.email,
-        'phone': account.phone,
-        'roles': account.roles,
-        'authProvider': account.authProvider,
-        'status': account.status,
-        'isVerified': account.isVerified,
-        'isPasswordSet': account.isPasswordSet,
-        'createdAt': account.createdAt.toIso8601String(),
-      },
-      'profile': {
-        'name': profile.displayName,
-        'username': profile.username,
-        'avatarUrl': profile.avatarUrl,
-        'biography': profile.biography,
-        'contributionScore': profile.contributionScore,
-        'parkingReportsCount': profile.parkingReportsCount,
-        'achievements': profile.achievements,
-      },
-      'memberships': memberships.map((e) => {
-        'businessId': e.businessId,
-        'businessName': e.businessName,
-        'role': e.role,
-        'permissions': e.permissions,
-      }).toList(),
-    };
-  }
+  static DateTime _parseDate(dynamic value) =>
+      value != null ? DateTime.tryParse(value.toString()) ?? DateTime.now() : DateTime.now();
 
   UserEntity toEntity() => this;
 }

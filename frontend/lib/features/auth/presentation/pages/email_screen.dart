@@ -38,7 +38,6 @@ class _EmailScreenState extends State<EmailScreen> {
   @override
   void dispose() {
     _emailController.dispose();
-    _authBloc.close();
     super.dispose();
   }
 
@@ -61,6 +60,11 @@ class _EmailScreenState extends State<EmailScreen> {
       if (existsResult.isSuccess) {
         final exists = existsResult.dataOrThrow;
         if (exists) {
+          AppSnackBar.show(
+            context,
+            message: 'This email is already registered. Redirecting to Login.',
+            type: SnackBarType.warning,
+          );
           context.push('/auth/login$redirectParam', extra: email);
         } else {
           _authBloc.add(AuthSendOtpRequested(email));
@@ -94,7 +98,8 @@ class _EmailScreenState extends State<EmailScreen> {
         body: BlocConsumer<AuthBloc, AuthState>(
           listener: (context, state) {
             if (state is AuthOtpSent) {
-              context.push('/auth/otp$redirectParam', extra: state.email);
+              final redirect = widget.redirect != null ? '&redirect=${Uri.encodeComponent(widget.redirect!)}' : '';
+              context.go('/auth/password?email=${Uri.encodeComponent(state.email)}$redirect');
             } else if (state is AuthFailure) {
               AppSnackBar.show(
                 context,
@@ -116,7 +121,7 @@ class _EmailScreenState extends State<EmailScreen> {
                     children: [
                       SizedBox(height: 3.h),
                       Text(
-                        'Welcome to Slot',
+                        'Create Account',
                         style: theme.textTheme.displayMedium?.copyWith(
                           fontSize: 24.sp,
                           fontWeight: FontWeight.bold,
@@ -125,7 +130,7 @@ class _EmailScreenState extends State<EmailScreen> {
                       ),
                       SizedBox(height: 1.h),
                       Text(
-                        'Enter your email to get started. If you have an account, we will log you in, otherwise we will onboard you.',
+                        'Enter your email to sign up and get started.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 14.sp,
                           color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
@@ -146,7 +151,7 @@ class _EmailScreenState extends State<EmailScreen> {
                         keyboardType: TextInputType.emailAddress,
                         enabled: !isLoading,
                         style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
-                        decoration: _buildInputDecoration('e.g. name@company.com', theme, isDark),
+                        decoration: _buildInputDecoration('e.g. name@email.com', theme, isDark),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Email address is required';
@@ -200,21 +205,10 @@ class _EmailScreenState extends State<EmailScreen> {
                       Center(
                         child: TextButton(
                           onPressed: () {
-                            // Validate email first — login screen needs a valid email
-                            final email = _emailController.text.trim();
-                            final emailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-                            if (email.isEmpty || !emailRegExp.hasMatch(email)) {
-                              AppSnackBar.show(
-                                context,
-                                message: 'Please enter a valid email address first.',
-                                type: SnackBarType.warning,
-                              );
-                              return;
-                            }
-                            context.push('/auth/login$redirectParam', extra: email);
+                            context.pushReplacement('/auth/login$redirectParam');
                           },
                           child: Text(
-                            'Log in with Password instead',
+                            'Already have an account? Log In',
                             style: TextStyle(
                               fontSize: 14.5.sp,
                               fontWeight: FontWeight.bold,

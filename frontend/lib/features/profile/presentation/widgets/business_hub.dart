@@ -135,6 +135,7 @@ class BusinessHub extends StatelessWidget {
     Color borderColor,
   ) {
     final business = state.activeBusiness ?? state.ownedBusinesses.first;
+    final isPending = business.status == 'PENDING';
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
@@ -204,49 +205,85 @@ class BusinessHub extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 2.5.w, vertical: 0.5.h),
                 decoration: BoxDecoration(
-                  color: Colors.green.withValues(alpha: 0.15),
+                  color: isPending
+                      ? Colors.orange.withValues(alpha: 0.15)
+                      : Colors.green.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
-                  'ACTIVE',
-                  style: TextStyle(color: Colors.green, fontSize: 10, fontWeight: FontWeight.bold),
+                child: Text(
+                  isPending ? 'PENDING' : 'ACTIVE',
+                  style: TextStyle(
+                    color: isPending ? Colors.orange : Colors.green,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
           ),
           SizedBox(height: 2.5.h),
 
-          // Dashboard CTA
-          SizedBox(
-            width: double.infinity,
-            height: 5.5.h,
-            child: Container(
+          // Dashboard CTA / Waiting Message
+          if (isPending)
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(3.5.w),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFFACC15), Color(0xFFEAB308)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
+                color: Colors.orange.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12.sp),
+                border: Border.all(
+                  color: Colors.orange.withValues(alpha: 0.2),
+                  width: 1,
                 ),
-                borderRadius: BorderRadius.circular(14.sp),
               ),
-              child: ElevatedButton(
-                onPressed: () => context.push('/business/dashboard'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  foregroundColor: Colors.black,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14.sp),
+              child: Row(
+                children: [
+                  Icon(Icons.hourglass_empty_rounded, color: Colors.orange, size: 16.sp),
+                  SizedBox(width: 3.w),
+                  Expanded(
+                    child: Text(
+                      'Waiting for admin approval. You will access your merchant tools once approved.',
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: isDark ? Colors.orange[200] : Colors.orange[800],
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
+                ],
+              ),
+            )
+          else
+            SizedBox(
+              width: double.infinity,
+              height: 5.5.h,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFFACC15), Color(0xFFEAB308)],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  borderRadius: BorderRadius.circular(14.sp),
                 ),
-                child: Text(
-                  'Go to Business Dashboard',
-                  style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
+                child: ElevatedButton(
+                  onPressed: () => context.push('/business/dashboard'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    foregroundColor: Colors.black,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14.sp),
+                    ),
+                  ),
+                  child: Text(
+                    'Go to Business Dashboard',
+                    style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

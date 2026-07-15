@@ -43,7 +43,7 @@ class BusinessBloc extends Bloc<BusinessEvent, BusinessState> {
     Emitter<BusinessState> emit,
   ) async {
     emit(state.copyWith(isCreating: true));
-    final result = await _businessRepository.onboardBusiness(event.business);
+    final result = await _businessRepository.onboardBusiness(event.business, event.password);
     if (result.isSuccess) {
       final created = result.dataOrThrow;
       final newList = List<ListedBusiness>.from(state.ownedBusinesses)..add(created);

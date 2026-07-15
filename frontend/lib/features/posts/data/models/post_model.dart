@@ -1,87 +1,78 @@
 import '../../domain/entities/post_entity.dart';
 
+/// Parses the backend **Post** object.
 class PostModel extends PostEntity {
   const PostModel({
     required super.id,
     required super.businessId,
-    required super.businessName,
-    required super.businessLogoUrl,
-    required List<String> super.mediaUrls,
-    required super.caption,
-    required List<String> super.hashtags,
-    required List<String> super.mentions,
+    required super.text,
+    super.image,
+    super.tags,
     super.location,
-    required super.postType,
-    super.likesCount,
-    super.isLiked,
+    super.views,
     required super.createdAt,
-    super.scheduledPublishTime,
+    required super.updatedAt,
+    super.businessName,
+    super.businessLogo,
+    super.businessVerified,
+    super.isLiked,
+    super.likesCount,
   });
 
   factory PostModel.fromJson(Map<String, dynamic> json) {
+    final businessJson = json['business'] as Map<String, dynamic>?;
+    final bizName = businessJson?['name']?.toString() ?? '';
+    final bizLogo = businessJson?['logo']?.toString();
+    final bizVerified = businessJson?['isVerified'] as bool? ?? false;
+
+    // Use fallback name from businessId if name is empty
+    final displayName = bizName.isNotEmpty 
+        ? bizName 
+        : (json['businessId'] != null && json['businessId'].toString().length > 8
+            ? 'Store #${json['businessId'].toString().substring(0, 6)}'
+            : 'Store #${json['businessId'] ?? ''}');
+
+    final parsedIsLiked = json['isLiked'] as bool? ?? false;
+    final parsedLikesCount = json['likesCount'] is int
+        ? json['likesCount'] as int
+        : int.tryParse(json['likesCount']?.toString() ?? '') ?? 0;
+
     return PostModel(
-      id: json['id'] as String? ?? '',
-      businessId: json['business_id'] as String? ?? '',
-      businessName: json['business_name'] as String? ?? '',
-      businessLogoUrl: json['business_logo_url'] as String? ?? '',
-      mediaUrls: (json['media_urls'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
-      caption: json['caption'] as String? ?? '',
-      hashtags: (json['hashtags'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
-      mentions: (json['mentions'] as List<dynamic>?)?.map((e) => e as String).toList() ?? const [],
-      location: json['location'] as String?,
-      postType: _parsePostType(json['post_type'] as String?),
-      likesCount: json['likes_count'] as int? ?? 0,
-      isLiked: json['is_liked'] as bool? ?? false,
-      createdAt: DateTime.parse(json['created_at'] as String? ?? DateTime.now().toIso8601String()),
-      scheduledPublishTime: json['scheduled_publish_time'] != null
-          ? DateTime.parse(json['scheduled_publish_time'] as String)
-          : null,
+      id: json['id']?.toString() ?? '',
+      businessId: json['businessId']?.toString() ?? '',
+      text: json['text']?.toString() ?? '',
+      image: json['image']?.toString(),
+      tags: json['tags'] is List
+          ? (json['tags'] as List).map((e) => e.toString()).toList()
+          : const [],
+      location: json['location']?.toString(),
+      views: json['views'] is int
+          ? json['views'] as int
+          : int.tryParse(json['views']?.toString() ?? '') ?? 0,
+      createdAt: _parseDate(json['createdAt']),
+      updatedAt: _parseDate(json['updatedAt']),
+      businessName: displayName,
+      businessLogo: bizLogo,
+      businessVerified: bizVerified,
+      isLiked: parsedIsLiked,
+      likesCount: parsedLikesCount,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'business_id': businessId,
-      'business_name': businessName,
-      'business_logo_url': businessLogoUrl,
-      'media_urls': mediaUrls,
-      'caption': caption,
-      'hashtags': hashtags,
-      'mentions': mentions,
-      'location': location,
-      'post_type': postType.name,
-      'likes_count': likesCount,
-      'is_liked': isLiked,
-      'created_at': createdAt.toIso8601String(),
-      'scheduled_publish_time': scheduledPublishTime?.toIso8601String(),
-    };
-  }
+  static DateTime _parseDate(dynamic value) =>
+      value != null ? DateTime.tryParse(value.toString()) ?? DateTime.now() : DateTime.now();
 
-  static PostType _parsePostType(String? type) {
-    if (type == null) return PostType.normal;
-    return PostType.values.firstWhere(
-      (e) => e.name == type.toLowerCase(),
-      orElse: () => PostType.normal,
-    );
-  }
-
-  factory PostModel.fromEntity(PostEntity entity) {
-    return PostModel(
-      id: entity.id,
-      businessId: entity.businessId,
-      businessName: entity.businessName,
-      businessLogoUrl: entity.businessLogoUrl,
-      mediaUrls: entity.mediaUrls,
-      caption: entity.caption,
-      hashtags: entity.hashtags,
-      mentions: entity.mentions,
-      location: entity.location,
-      postType: entity.postType,
-      likesCount: entity.likesCount,
-      isLiked: entity.isLiked,
-      createdAt: entity.createdAt,
-      scheduledPublishTime: entity.scheduledPublishTime,
-    );
-  }
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'businessId': businessId,
+        'text': text,
+        'image': image,
+        'tags': tags,
+        'location': location,
+        'views': views,
+        'createdAt': createdAt.toIso8601String(),
+        'updatedAt': updatedAt.toIso8601String(),
+        'isLiked': isLiked,
+        'likesCount': likesCount,
+      };
 }

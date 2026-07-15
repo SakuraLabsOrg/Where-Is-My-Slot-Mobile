@@ -1,41 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/presentation/widgets/skeleton_loader.dart';
+import '../../../onboarding/data/repositories/business_repository.dart';
 import 'popular_business_card.dart';
 
 class PopularNearYouSection extends StatelessWidget {
-  const PopularNearYouSection({super.key});
+  final List<ListedBusiness> businesses;
+  final bool isLoading;
+
+  const PopularNearYouSection({
+    super.key,
+    this.businesses = const [],
+    this.isLoading = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    final List<Map<String, String>> mockPopular = [
-      {
-        'name': 'Starbucks Cafe',
-        'rating': '4.5',
-        'distance': '150m away',
-        'imageUrl': 'https://placehold.co/400x300/7C3AED/FFFFFF/png?text=Starbucks',
-      },
-      {
-        'name': 'Puma Store',
-        'rating': '4.3',
-        'distance': '600m away',
-        'imageUrl': 'https://placehold.co/400x300/22C55E/FFFFFF/png?text=Puma+Store',
-      },
-      {
-        'name': 'Truffles Burger',
-        'rating': '4.8',
-        'distance': '800m away',
-        'imageUrl': 'https://placehold.co/400x300/8B5CF6/FFFFFF/png?text=Truffles+Burger',
-      },
-      {
-        'name': 'Zudio Fashion',
-        'rating': '4.6',
-        'distance': '1.1 km away',
-        'imageUrl': 'https://placehold.co/400x300/FACC15/000000/png?text=Zudio+Fashion',
-      },
-    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,22 +36,54 @@ class PopularNearYouSection extends StatelessWidget {
         SizedBox(height: 1.5.h),
         SizedBox(
           height: 180,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: 5.w),
-            itemCount: mockPopular.length,
-            itemBuilder: (context, index) {
-              final biz = mockPopular[index];
-              return PopularBusinessCard(
-                businessName: biz['name']!,
-                rating: biz['rating']!,
-                distance: biz['distance']!,
-                imageUrl: biz['imageUrl']!,
-                onNavigate: () {},
-                onTap: () => context.push('/offer-detail'),
-              );
-            },
-          ),
+          child: isLoading
+              ? ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.symmetric(horizontal: 5.w),
+                  itemCount: 3,
+                  itemBuilder: (_, __) => Padding(
+                    padding: EdgeInsets.only(right: 4.w),
+                    child: SkeletonLoader(
+                      child: Container(
+                        width: 42.w,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20.sp),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : businesses.isEmpty
+                  ? Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 5.w),
+                      child: Center(
+                        child: Text(
+                          'No businesses near you',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                          ),
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.symmetric(horizontal: 5.w),
+                      itemCount: businesses.length,
+                      itemBuilder: (context, index) {
+                        final biz = businesses[index];
+                        final img = biz.images.isNotEmpty
+                            ? biz.images.first
+                            : 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=400&q=80';
+                        return PopularBusinessCard(
+                          businessName: biz.name,
+                          category: biz.category,
+                          imageUrl: img,
+                          onNavigate: () {},
+                          onTap: () => context.push('/business/profile-detail', extra: biz),
+                        );
+                      },
+                    ),
         ),
       ],
     );

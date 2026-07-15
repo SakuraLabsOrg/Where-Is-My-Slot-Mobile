@@ -11,12 +11,12 @@ import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
 
 class LoginScreen extends StatefulWidget {
-  final String email;
+  final String? email;
   final String? redirect;
 
   const LoginScreen({
     super.key,
-    required this.email,
+    this.email,
     this.redirect,
   });
 
@@ -26,6 +26,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   late final AuthBloc _authBloc;
   bool _obscurePassword = true;
@@ -34,19 +35,22 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     super.initState();
     _authBloc = getIt<AuthBloc>();
+    if (widget.email != null && widget.email!.isNotEmpty) {
+      _emailController.text = widget.email!;
+    }
   }
 
   @override
   void dispose() {
+    _emailController.dispose();
     _passwordController.dispose();
-    _authBloc.close();
     super.dispose();
   }
 
   void _onLogin() {
     if (_formKey.currentState!.validate()) {
       _authBloc.add(AuthLoginRequested(
-        email: widget.email,
+        email: _emailController.text.trim(),
         password: _passwordController.text,
       ));
     }
@@ -100,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(height: 3.h),
+                      SizedBox(height: 2.h),
                       Text(
                         'Password Login',
                         style: theme.textTheme.displayMedium?.copyWith(
@@ -111,13 +115,44 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       SizedBox(height: 1.h),
                       Text(
-                        'Enter the password associated with ${widget.email} to log in.',
+                        'Enter your email and password to log in.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 14.sp,
                           color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
                         ),
                       ),
-                      SizedBox(height: 5.h),
+                      SizedBox(height: 4.h),
+                      
+                      // Email Address
+                      Text(
+                        'Email Address *',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : AppColors.primaryText,
+                        ),
+                      ),
+                      SizedBox(height: 1.h),
+                      TextFormField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        enabled: !isLoading,
+                        style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
+                        decoration: _buildInputDecorationEmail('e.g. name@email.com', theme, isDark),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Email address is required';
+                          }
+                          final emailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                          if (!emailRegExp.hasMatch(value.trim())) {
+                            return 'Please enter a valid email address';
+                          }
+                          return null;
+                        },
+                      ),
+                      SizedBox(height: 2.5.h),
+
+                      // Password
                       Text(
                         'Password *',
                         style: TextStyle(
@@ -132,7 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         obscureText: _obscurePassword,
                         enabled: !isLoading,
                         style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
-                        decoration: _buildInputDecoration('Enter your password', theme, isDark),
+                        decoration: _buildInputDecorationPassword('Enter your password', theme, isDark),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Password is required';
@@ -140,7 +175,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           return null;
                         },
                       ),
-                      SizedBox(height: 5.h),
+                      SizedBox(height: 4.h),
                       SizedBox(
                         width: double.infinity,
                         height: 6.h,
@@ -198,11 +233,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       Center(
                         child: TextButton(
                           onPressed: () {
-                            // If they prefer to login via OTP instead, direct to verification code!
-                            context.push('/auth/otp$redirectParam', extra: widget.email);
+                            context.pushReplacement('/auth/email$redirectParam');
                           },
                           child: Text(
-                            'Log in with OTP code instead',
+                            "Don't have an account? Sign Up",
                             style: TextStyle(
                               fontSize: 14.5.sp,
                               fontWeight: FontWeight.bold,
@@ -222,7 +256,30 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  InputDecoration _buildInputDecoration(String hint, ThemeData theme, bool isDark) {
+  InputDecoration _buildInputDecorationEmail(String hint, ThemeData theme, bool isDark) {
+    final defaultBorderColor = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE2E8F0);
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: TextStyle(fontSize: 13.5.sp, color: isDark ? Colors.grey[600] : Colors.grey[400]),
+      filled: true,
+      fillColor: isDark ? const Color(0xFF1F1F1F) : const Color(0xFFF8FAFC),
+      contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14.sp),
+        borderSide: BorderSide(color: defaultBorderColor, width: 1.5),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14.sp),
+        borderSide: BorderSide(color: defaultBorderColor, width: 1.5),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14.sp),
+        borderSide: BorderSide(color: theme.colorScheme.primary, width: 2.0),
+      ),
+    );
+  }
+
+  InputDecoration _buildInputDecorationPassword(String hint, ThemeData theme, bool isDark) {
     final defaultBorderColor = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE2E8F0);
     return InputDecoration(
       hintText: hint,

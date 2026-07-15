@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/presentation/widgets/skeleton_loader.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class RecentBusinessCard extends StatelessWidget {
   final String businessName;
@@ -26,15 +27,15 @@ class RecentBusinessCard extends StatelessWidget {
       width: 150,
       margin: const EdgeInsets.only(right: 12),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(20.sp),
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+        borderRadius: BorderRadius.circular(16.0),
         border: Border.all(
-          color: theme.colorScheme.outline,
+          color: isDark ? const Color(0xFF2C2C2C) : const Color(0xFFE5E7EB),
           width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
+            color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.02),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -47,9 +48,9 @@ class RecentBusinessCard extends StatelessWidget {
           Stack(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(20.sp),
-                  topRight: Radius.circular(20.sp),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(16.0),
+                  topRight: Radius.circular(16.0),
                 ),
                 child: CachedNetworkImage(
                   imageUrl: imageUrl,
@@ -62,27 +63,31 @@ class RecentBusinessCard extends StatelessWidget {
                       color: Colors.white,
                     ),
                   ),
-                  errorWidget: (context, url, error) => const Icon(Icons.error),
+                  errorWidget: (context, url, error) => Container(
+                    height: 90,
+                    color: theme.colorScheme.surfaceVariant,
+                    alignment: Alignment.center,
+                    child: const Icon(Icons.broken_image_outlined, size: 24),
+                  ),
                 ),
               ),
-              // Joined recently tag
+              // Joined recently tag (Clean Purple Accent Pill)
               Positioned(
                 top: 8,
                 left: 8,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: theme.brightness == Brightness.light
-                        ? const Color(0xFFFACC15)
-                        : theme.colorScheme.primary,
+                    color: AppColors.primary,
                     borderRadius: BorderRadius.circular(6.sp),
                   ),
-                  child: Text(
+                  child: const Text(
                     'NEW',
-                    style: const TextStyle(
-                      color: Colors.black,
+                    style: TextStyle(
+                      color: Colors.white,
                       fontSize: 9,
                       fontWeight: FontWeight.bold,
+                      letterSpacing: 0.5,
                     ),
                   ),
                 ),
@@ -92,7 +97,7 @@ class RecentBusinessCard extends StatelessWidget {
           
           // Business Details
           Padding(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -122,11 +127,15 @@ class RecentBusinessCard extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   height: 32,
-                  child: ElevatedButton(
+                  child: OutlinedButton(
                     onPressed: onTap,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
-                      foregroundColor: isDark ? Colors.grey[200] : Colors.grey[800],
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(
+                        color: isDark ? const Color(0xFF2E2E2E) : theme.colorScheme.outline,
+                        width: 1.0,
+                      ),
+                      backgroundColor: isDark ? const Color(0xFF262626) : Colors.grey[50],
+                      foregroundColor: theme.colorScheme.onSurface,
                       elevation: 0,
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
@@ -135,7 +144,7 @@ class RecentBusinessCard extends StatelessWidget {
                     ),
                     child: Text(
                       'View',
-                      style: TextStyle(fontSize: 12.5.sp, fontWeight: FontWeight.bold),
+                      style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),

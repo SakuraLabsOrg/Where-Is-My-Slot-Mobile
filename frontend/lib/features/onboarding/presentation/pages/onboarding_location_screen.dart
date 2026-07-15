@@ -64,12 +64,13 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isReadOnly = OnboardingStateController.instance.isViewOnly;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          'Business Location',
+          isReadOnly ? 'Submitted Location (Pending)' : 'Business Location',
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -88,7 +89,7 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Where is your business located?',
+                        isReadOnly ? 'Submitted location' : 'Where is your business located?',
                         style: theme.textTheme.displaySmall?.copyWith(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
@@ -96,7 +97,9 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
                       ),
                       SizedBox(height: 1.h),
                       Text(
-                        'Customers will use this information to locate and navigate to your business.',
+                        isReadOnly 
+                            ? 'Review of your submitted business application location.'
+                            : 'Customers will use this information to locate and navigate to your business.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 14.sp,
                           color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -108,6 +111,7 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
                       _buildLabel('Street Address *', theme),
                       TextFormField(
                         controller: _addressController,
+                        readOnly: isReadOnly,
                         maxLines: 2,
                         style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('e.g. 12, Brigade Road', theme, isDark),
@@ -124,6 +128,7 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
                       _buildLabel('City *', theme),
                       TextFormField(
                         controller: _cityController,
+                        readOnly: isReadOnly,
                         style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('e.g. Bengaluru', theme, isDark),
                         validator: (value) {
@@ -147,6 +152,7 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
                                 _buildLabel('State *', theme),
                                 TextFormField(
                                   controller: _stateController,
+                                  readOnly: isReadOnly,
                                   style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                                   decoration: _buildInputDecoration('Karnataka', theme, isDark),
                                   validator: (value) {
@@ -168,6 +174,7 @@ class _OnboardingLocationScreenState extends State<OnboardingLocationScreen> {
                                 _buildLabel('Pincode *', theme),
                                 TextFormField(
                                   controller: _pincodeController,
+                                  readOnly: isReadOnly,
                                   keyboardType: TextInputType.number,
                                   style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                                   decoration: _buildInputDecoration('560001', theme, isDark),

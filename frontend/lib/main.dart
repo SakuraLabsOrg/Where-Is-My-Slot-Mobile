@@ -9,15 +9,27 @@ import 'core/config/env_config.dart';
 import 'core/di/dependency_injection.dart';
 import 'core/storage/secure_storage_service.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/auth/presentation/bloc/auth_state.dart';
 import 'features/business/presentation/bloc/business_bloc.dart';
+import 'features/business/presentation/bloc/business_event.dart';
 import 'features/location/presentation/bloc/location_bloc.dart';
 import 'features/location/presentation/bloc/location_event.dart';
+import 'features/home/presentation/bloc/home_bloc.dart';
+import 'features/home/presentation/bloc/home_event.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Initialize App Environment
+  // ---------------------------------------------------------------------------
+  // 🌐 Environment Toggle
+  //
+  // Switch the [AppEnvironment] value below to change which backend is used:
+  //   • AppEnvironment.development → https://api.whereslot.shamveelp.xyz/api/v1  ✅ (active)
+  //   • AppEnvironment.staging     → https://staging-api.whereismyslot.com/api/v1 (placeholder)
+  //   • AppEnvironment.production  → https://api.whereismyslot.com/api/v1         🚧 (not ready)
+  // ---------------------------------------------------------------------------
   EnvConfig.initialize(AppEnvironment.development);
+
   
   // Setup Dependency Injection
   await setupDependencyInjection();
@@ -71,14 +83,27 @@ class OfferSocialApp extends StatelessWidget {
                 BlocProvider<LocationBloc>(
                   create: (context) => getIt<LocationBloc>()..add(CheckLocationPermissionStarted()),
                 ),
+                // Global HomeBloc
+                BlocProvider<HomeBloc>(
+                  create: (context) => getIt<HomeBloc>()..add(LoadHomeData()),
+                ),
               ],
-              child: MaterialApp.router(
-                title: AppStrings.appName,
-                debugShowCheckedModeBanner: false,
-                theme: AppTheme.lightTheme,
-                darkTheme: AppTheme.darkTheme,
-                themeMode: currentMode,
-                routerConfig: AppRouter.router,
+              child: BlocListener<AuthBloc, AuthState>(
+                listener: (context, authState) {
+                  if (authState is AuthAuthenticated) {
+                    context.read<BusinessBloc>().add(BusinessLoadRequested());
+                  } else if (authState is AuthUnauthenticated) {
+                    context.read<BusinessBloc>().add(BusinessClearRequested());
+                  }
+                },
+                child: MaterialApp.router(
+                  title: AppStrings.appName,
+                  debugShowCheckedModeBanner: false,
+                  theme: AppTheme.lightTheme,
+                  darkTheme: AppTheme.darkTheme,
+                  themeMode: currentMode,
+                  routerConfig: AppRouter.router,
+                ),
               ),
             );
           },

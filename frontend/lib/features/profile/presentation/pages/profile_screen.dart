@@ -27,6 +27,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     // Trigger an auth check on every mount so the screen is always fresh.
     // The global AuthBloc singleton will emit the current auth state.
     context.read<AuthBloc>().add(AuthCheckStatusRequested());
+    _loadBusinesses();
   }
 
   void _loadBusinesses() {
@@ -136,7 +137,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   isDark: isDark,
                 ),
                 BusinessHub(isDark: isDark),
-                ContributionsView(profile: user.profile, isDark: isDark),
+                if (!user.account.roles.contains('BUSINESS'))
+                  ContributionsView(profile: user.profile, isDark: isDark),
                 SizedBox(height: 4.h),
               ],
             ),

@@ -1,10 +1,17 @@
 import 'package:equatable/equatable.dart';
 
+/// User profile data attached to a [UserEntity].
+///
+/// Fields like [contributionScore], [parkingReportsCount], and [achievements]
+/// are app-internal derived values and are not returned by the backend.
+/// They default to safe empty values so the UI does not crash.
 class UserProfileEntity extends Equatable {
   final String displayName;
   final String username;
   final String? avatarUrl;
   final String? biography;
+
+  // ── App-internal fields (not from API — defaulted to zero/empty) ──────────
   final int contributionScore;
   final int parkingReportsCount;
   final List<String> achievements;
@@ -14,9 +21,9 @@ class UserProfileEntity extends Equatable {
     required this.username,
     this.avatarUrl,
     this.biography,
-    required this.contributionScore,
-    required this.parkingReportsCount,
-    required this.achievements,
+    this.contributionScore = 0,
+    this.parkingReportsCount = 0,
+    this.achievements = const [],
   });
 
   @override

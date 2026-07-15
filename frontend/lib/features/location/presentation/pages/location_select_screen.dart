@@ -326,10 +326,10 @@ class _LocationSelectScreenState extends State<LocationSelectScreen> {
         FloatingActionButton(
           heroTag: 'gps_fab',
           backgroundColor: theme.colorScheme.primary,
+          onPressed: _getCurrentLocation,
           child: _isLocating 
               ? const _PulsingLocationIcon() 
               : const Icon(Icons.my_location, color: Colors.black),
-          onPressed: _getCurrentLocation,
         ),
         SizedBox(height: 2.h),
         SizedBox(

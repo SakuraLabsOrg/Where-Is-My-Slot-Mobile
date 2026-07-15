@@ -73,7 +73,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             children: [
               Text('Post Classification:', style: theme.textTheme.titleMedium),
               DropdownButtonFormField<PostType>(
-                value: _selectedType,
+                initialValue: _selectedType,
                 items: PostType.values.map((t) => DropdownMenuItem(value: t, child: Text(t.name.toUpperCase()))).toList(),
                 onChanged: (val) => setState(() => _selectedType = val!),
               ),

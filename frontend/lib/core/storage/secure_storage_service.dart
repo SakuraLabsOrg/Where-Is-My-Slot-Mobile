@@ -15,6 +15,7 @@ class SecureStorageService {
   static const String _keyBusinessId = 'business_id';
   static const String _keyLoggedIn = 'logged_in';
   static const String _keyOnboardingCompleted = 'onboarding_completed';
+  static const String _keyPendingBusiness = 'pending_business';
 
   Future<void> checkFirstRun() async {
     final prefs = await SharedPreferences.getInstance();
@@ -24,6 +25,18 @@ class SecureStorageService {
       await setOnboardingCompleted(false);
       await prefs.setBool('is_first_run', false);
     }
+  }
+
+  Future<void> setPendingBusinessJson(String? jsonStr) async {
+    if (jsonStr == null) {
+      await _storage.delete(key: _keyPendingBusiness);
+    } else {
+      await _storage.write(key: _keyPendingBusiness, value: jsonStr);
+    }
+  }
+
+  Future<String?> getPendingBusinessJson() async {
+    return await _storage.read(key: _keyPendingBusiness);
   }
 
   Future<void> setOnboardingCompleted(bool completed) async {
@@ -76,6 +89,24 @@ class SecureStorageService {
     return value == 'true';
   }
 
+  static const String _keyLikedPosts = 'liked_post_ids';
+
+  Future<List<String>> getLikedPostIds() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getStringList(_keyLikedPosts) ?? const [];
+  }
+
+  Future<void> toggleLikedPostId(String postId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList(_keyLikedPosts) ?? <String>[];
+    if (list.contains(postId)) {
+      list.remove(postId);
+    } else {
+      list.add(postId);
+    }
+    await prefs.setStringList(_keyLikedPosts, list);
+  }
+
   Future<void> clearAll() async {
     await _storage.delete(key: _keyAccessToken);
     await _storage.delete(key: _keyRefreshToken);
@@ -83,5 +114,8 @@ class SecureStorageService {
     await _storage.delete(key: _keyBusinessId);
     await _storage.delete(key: _keyLoggedIn);
     await _storage.delete(key: _keyOnboardingCompleted);
+    await _storage.delete(key: _keyPendingBusiness);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_keyLikedPosts);
   }
 }

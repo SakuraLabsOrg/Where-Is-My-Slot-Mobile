@@ -24,51 +24,34 @@ class MainLayoutScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: navigationShell,
-      bottomNavigationBar: BottomAppBar(
-        color: theme.colorScheme.surface,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: _onTap,
+        backgroundColor: theme.colorScheme.surface,
+        indicatorColor: theme.colorScheme.primary.withValues(alpha: 0.12),
         elevation: 8,
-        child: SizedBox(
-          height: 60,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(context, Icons.home_rounded, Icons.home_outlined, 'Home', 0),
-              _buildNavItem(context, Icons.explore_rounded, Icons.explore_outlined, 'Explore', 1),
-              _buildNavItem(context, Icons.local_parking_rounded, Icons.local_parking_outlined, 'Parking', 2),
-              _buildNavItem(context, Icons.person_rounded, Icons.person_outline, 'Profile', 3),
-            ],
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        height: 70,
+        destinations: [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined, size: 20.sp),
+            selectedIcon: Icon(Icons.home_rounded, color: theme.colorScheme.primary, size: 20.sp),
+            label: 'Home',
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem(BuildContext context, IconData activeIcon, IconData inactiveIcon, String label, int index) {
-    final theme = Theme.of(context);
-    final isSelected = navigationShell.currentIndex == index;
-    final activeColor = theme.colorScheme.primary;
-    final inactiveColor = theme.colorScheme.onSurface.withValues(alpha: 0.5);
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _onTap(index),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            isSelected ? activeIcon : inactiveIcon,
-            color: isSelected ? activeColor : inactiveColor,
-            size: 20.sp,
+          NavigationDestination(
+            icon: Icon(Icons.explore_outlined, size: 20.sp),
+            selectedIcon: Icon(Icons.explore_rounded, color: theme.colorScheme.primary, size: 20.sp),
+            label: 'Explore',
           ),
-          SizedBox(height: 0.5.h),
-          Text(
-            label,
-            style: TextStyle(
-              color: isSelected ? activeColor : inactiveColor,
-              fontSize: 11.5.sp,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-            ),
+          NavigationDestination(
+            icon: Icon(Icons.local_parking_outlined, size: 20.sp),
+            selectedIcon: Icon(Icons.local_parking_rounded, color: theme.colorScheme.primary, size: 20.sp),
+            label: 'Parking',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline, size: 20.sp),
+            selectedIcon: Icon(Icons.person_rounded, color: theme.colorScheme.primary, size: 20.sp),
+            label: 'Profile',
           ),
         ],
       ),

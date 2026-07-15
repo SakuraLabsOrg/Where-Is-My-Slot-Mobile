@@ -2,88 +2,103 @@ import 'package:equatable/equatable.dart';
 
 enum PostType { normal, offer, announcement, event, product, service }
 
+/// Mirrors the backend **Post** object exactly.
+///
+/// ```json
+/// {
+///   "id": "string",
+///   "text": "string",
+///   "image": "string (optional)",
+///   "tags": ["string"],
+///   "location": "string (optional)",
+///   "views": "number",
+///   "businessId": "string",
+///   "createdAt": "string (ISO Date)",
+///   "updatedAt": "string (ISO Date)"
+/// }
+/// ```
 class PostEntity extends Equatable {
   final String id;
   final String businessId;
-  final String businessName;
-  final String businessLogoUrl;
-  final List<String> mediaUrls;
-  final String caption;
-  final List<String> hashtags;
-  final List<String> mentions;
+  final String text;
+  final String? image;
+  final List<String> tags;
   final String? location;
-  final PostType postType;
-  final int likesCount;
-  final bool isLiked;
+  final int views;
   final DateTime createdAt;
-  final DateTime? scheduledPublishTime;
+  final DateTime updatedAt;
+  final String businessName;
+  final String? businessLogo;
+  final bool businessVerified;
+  final bool isLiked;
+  final int likesCount;
 
   const PostEntity({
     required this.id,
     required this.businessId,
-    required this.businessName,
-    required this.businessLogoUrl,
-    required this.mediaUrls,
-    required this.caption,
-    required this.hashtags,
-    required this.mentions,
+    required this.text,
+    this.image,
+    this.tags = const [],
     this.location,
-    required this.postType,
-    this.likesCount = 0,
-    this.isLiked = false,
+    this.views = 0,
     required this.createdAt,
-    this.scheduledPublishTime,
+    required this.updatedAt,
+    this.businessName = '',
+    this.businessLogo,
+    this.businessVerified = false,
+    this.isLiked = false,
+    this.likesCount = 0,
   });
 
   @override
   List<Object?> get props => [
         id,
         businessId,
-        businessName,
-        businessLogoUrl,
-        mediaUrls,
-        caption,
-        hashtags,
-        mentions,
+        text,
+        image,
+        tags,
         location,
-        postType,
-        likesCount,
-        isLiked,
+        views,
         createdAt,
-        scheduledPublishTime,
+        updatedAt,
+        businessName,
+        businessLogo,
+        businessVerified,
+        isLiked,
+        likesCount,
       ];
 
   PostEntity copyWith({
     String? id,
     String? businessId,
-    String? businessName,
-    String? businessLogoUrl,
-    List<String>? mediaUrls,
-    String? caption,
-    List<String>? hashtags,
-    List<String>? mentions,
+    String? text,
+    String? image,
+    List<String>? tags,
     String? location,
-    PostType? postType,
-    int? likesCount,
-    bool? isLiked,
+    int? views,
     DateTime? createdAt,
-    DateTime? scheduledPublishTime,
+    DateTime? updatedAt,
+    String? businessName,
+    String? businessLogo,
+    bool? businessVerified,
+    bool? isLiked,
+    int? likesCount,
   }) {
     return PostEntity(
       id: id ?? this.id,
       businessId: businessId ?? this.businessId,
-      businessName: businessName ?? this.businessName,
-      businessLogoUrl: businessLogoUrl ?? this.businessLogoUrl,
-      mediaUrls: mediaUrls ?? this.mediaUrls,
-      caption: caption ?? this.caption,
-      hashtags: hashtags ?? this.hashtags,
-      mentions: mentions ?? this.mentions,
+      text: text ?? this.text,
+      image: image ?? this.image,
+      tags: tags ?? this.tags,
       location: location ?? this.location,
-      postType: postType ?? this.postType,
-      likesCount: likesCount ?? this.likesCount,
-      isLiked: isLiked ?? this.isLiked,
+      views: views ?? this.views,
       createdAt: createdAt ?? this.createdAt,
-      scheduledPublishTime: scheduledPublishTime ?? this.scheduledPublishTime,
+      updatedAt: updatedAt ?? this.updatedAt,
+      businessName: businessName ?? this.businessName,
+      businessLogo: businessLogo ?? this.businessLogo,
+      businessVerified: businessVerified ?? this.businessVerified,
+      isLiked: isLiked ?? this.isLiked,
+      likesCount: likesCount ?? this.likesCount,
     );
   }
 }

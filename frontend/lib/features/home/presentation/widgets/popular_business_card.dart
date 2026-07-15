@@ -6,20 +6,22 @@ import '../../../../core/theme/app_colors.dart';
 
 class PopularBusinessCard extends StatelessWidget {
   final String businessName;
-  final String rating;
-  final String distance;
+  final String category;
   final String imageUrl;
   final VoidCallback onNavigate;
   final VoidCallback onTap;
+  final String? rating;
+  final String? distance;
 
   const PopularBusinessCard({
     super.key,
     required this.businessName,
-    required this.rating,
-    required this.distance,
+    this.category = 'Local Shop',
     required this.imageUrl,
     required this.onNavigate,
     required this.onTap,
+    this.rating,
+    this.distance,
   });
 
   @override
@@ -33,15 +35,15 @@ class PopularBusinessCard extends StatelessWidget {
         width: 170,
         margin: const EdgeInsets.only(right: 12),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(20.sp),
+          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+          borderRadius: BorderRadius.circular(16.0),
           border: Border.all(
-            color: theme.colorScheme.outline,
+            color: isDark ? const Color(0xFF2C2C2C) : const Color(0xFFE5E7EB),
             width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.02),
+              color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.02),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -50,59 +52,33 @@ class PopularBusinessCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top Image with Rating Badge
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(20.sp),
-                    topRight: Radius.circular(20.sp),
-                  ),
-                  child: CachedNetworkImage(
-                    imageUrl: imageUrl,
-                    height: 95,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => SkeletonLoader(
-                      child: Container(
-                        height: 95,
-                        color: Colors.white,
-                      ),
-                    ),
-                    errorWidget: (context, url, error) => const Icon(Icons.error),
-                  ),
-                ),
-                // Rating overlay
-                Positioned(
-                  bottom: 8,
-                  left: 8,
+            // Top Image
+            ClipRRect(
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16.0),
+                topRight: Radius.circular(16.0),
+              ),
+              child: CachedNetworkImage(
+                imageUrl: imageUrl,
+                height: 95,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                placeholder: (context, url) => SkeletonLoader(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.65),
-                      borderRadius: BorderRadius.circular(6.sp),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.star_rounded, color: AppColors.accentYellow, size: 13.sp),
-                        const SizedBox(width: 4),
-                        Text(
-                          rating,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
+                    height: 95,
+                    color: Colors.white,
                   ),
                 ),
-              ],
+                errorWidget: (context, url, error) => Container(
+                  height: 95,
+                  color: theme.colorScheme.surfaceVariant,
+                  alignment: Alignment.center,
+                  child: const Icon(Icons.broken_image_outlined, size: 24),
+                ),
+              ),
             ),
             
-            // Name & Distance details
+            // Name & Category details
             Padding(
               padding: const EdgeInsets.all(10),
               child: Row(
@@ -122,26 +98,14 @@ class PopularBusinessCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.location_on,
-                              size: 12.sp,
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                distance,
-                                style: TextStyle(
-                                  fontSize: 11.sp,
-                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
+                        Text(
+                          category,
+                          style: TextStyle(
+                            fontSize: 11.sp,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),

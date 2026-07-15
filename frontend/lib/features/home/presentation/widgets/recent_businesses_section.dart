@@ -1,37 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/presentation/widgets/skeleton_loader.dart';
+import '../../../onboarding/data/repositories/business_repository.dart';
 import 'recent_business_card.dart';
 
 class RecentBusinessesSection extends StatelessWidget {
-  const RecentBusinessesSection({super.key});
+  final List<ListedBusiness> businesses;
+  final bool isLoading;
+
+  const RecentBusinessesSection({
+    super.key,
+    this.businesses = const [],
+    this.isLoading = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    final List<Map<String, String>> mockRecent = [
-      {
-        'name': 'The Grand Cafe',
-        'category': 'Food & Beverage',
-        'imageUrl': 'https://placehold.co/400x300/7C3AED/FFFFFF/png?text=Grand+Cafe',
-      },
-      {
-        'name': 'Urban Fitness',
-        'category': 'Health & Fitness',
-        'imageUrl': 'https://placehold.co/400x300/22C55E/FFFFFF/png?text=Urban+Fit',
-      },
-      {
-        'name': 'Nike Official',
-        'category': 'Fashion & Apparel',
-        'imageUrl': 'https://placehold.co/400x300/8B5CF6/FFFFFF/png?text=Nike+Shop',
-      },
-      {
-        'name': 'Zara Store',
-        'category': 'Fashion & Apparel',
-        'imageUrl': 'https://placehold.co/400x300/FACC15/000000/png?text=Zara+Shop',
-      },
-    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,20 +36,53 @@ class RecentBusinessesSection extends StatelessWidget {
         SizedBox(height: 1.5.h),
         SizedBox(
           height: 190,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(horizontal: 5.w),
-            itemCount: mockRecent.length,
-            itemBuilder: (context, index) {
-              final biz = mockRecent[index];
-              return RecentBusinessCard(
-                businessName: biz['name']!,
-                category: biz['category']!,
-                imageUrl: biz['imageUrl']!,
-                onTap: () => context.push('/offer-detail'),
-              );
-            },
-          ),
+          child: isLoading
+              ? ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.symmetric(horizontal: 5.w),
+                  itemCount: 3,
+                  itemBuilder: (_, __) => Padding(
+                    padding: EdgeInsets.only(right: 4.w),
+                    child: SkeletonLoader(
+                      child: Container(
+                        width: 45.w,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20.sp),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : businesses.isEmpty
+                  ? Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 5.w),
+                      child: Center(
+                        child: Text(
+                          'No recent businesses',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                          ),
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.symmetric(horizontal: 5.w),
+                      itemCount: businesses.length,
+                      itemBuilder: (context, index) {
+                        final biz = businesses[index];
+                        final img = biz.images.isNotEmpty
+                            ? biz.images.first
+                            : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80';
+                        return RecentBusinessCard(
+                          businessName: biz.name,
+                          category: biz.category.isNotEmpty ? biz.category : 'General',
+                          imageUrl: img,
+                          onTap: () => context.push('/business/profile-detail', extra: biz),
+                        );
+                      },
+                    ),
         ),
       ],
     );

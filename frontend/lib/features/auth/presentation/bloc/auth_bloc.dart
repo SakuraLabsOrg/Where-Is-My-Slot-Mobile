@@ -10,6 +10,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthCheckStatusRequested>(_onCheckStatus);
     on<AuthSendOtpRequested>(_onSendOtp);
     on<AuthVerifyOtpRequested>(_onVerifyOtp);
+    on<AuthRegisterRequested>(_onRegister);
     on<AuthSetPasswordRequested>(_onSetPassword);
     on<AuthLoginRequested>(_onLogin);
     on<AuthLogoutRequested>(_onLogout);
@@ -47,6 +48,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
+  /// Verifies the OTP. On success, emits [AuthOtpVerified] carrying the
+  /// email so the UI can forward it to the register screen.
   Future<void> _onVerifyOtp(
     AuthVerifyOtpRequested event,
     Emitter<AuthState> emit,
@@ -57,8 +60,28 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       otp: event.otp,
     );
     if (result.isSuccess) {
-      final user = result.dataOrThrow;
-      emit(AuthOtpVerified(user));
+      emit(AuthOtpVerified(event.email));
+    } else {
+      emit(AuthFailure(result.error!.message));
+    }
+  }
+
+  /// Completes new-user registration. On success, emits [AuthAuthenticated].
+  Future<void> _onRegister(
+    AuthRegisterRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final result = await _authRepository.register(
+      firstName: event.firstName,
+      lastName: event.lastName,
+      username: event.username,
+      email: event.email,
+      password: event.password,
+      otp: event.otp,
+    );
+    if (result.isSuccess) {
+      emit(AuthAuthenticated(result.dataOrThrow));
     } else {
       emit(AuthFailure(result.error!.message));
     }
@@ -69,7 +92,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     emit(AuthLoading());
-    final result = await _authRepository.setPassword(newPassword: event.newPassword);
+    final result = await _authRepository.setPassword(
+        newPassword: event.newPassword);
     if (result.isSuccess) {
       emit(AuthPasswordSetSuccess());
     } else {

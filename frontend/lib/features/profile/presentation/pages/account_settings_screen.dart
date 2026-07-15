@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/main.dart';
+import '../../../business/presentation/bloc/business_bloc.dart';
+import '../../../business/presentation/bloc/business_state.dart';
+import '../../../onboarding/presentation/bloc/onboarding_state_controller.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
 import '../../../../core/presentation/widgets/app_snackbar.dart';
@@ -140,9 +143,6 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
         ),
       );
     }
-
-    final user = isLoggedIn ? (authState as AuthAuthenticated).user : null;
-    final hasBusiness = isLoggedIn && (user?.memberships.isNotEmpty ?? false);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -414,38 +414,60 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
               if (isLoggedIn) ...[
                 SizedBox(height: 3.h),
                 _buildSectionLabel('Business', theme),
-                _buildCard(
-                  isDark: isDark,
-                  child: Column(
-                    children: [
-                      // "List My Business" — always show to logged-in users without a business
-                      // or as an "Add another" if they already have one
-                      _buildActionRow(
-                        context: context,
-                        icon: Icons.storefront_rounded,
-                        iconColor: theme.colorScheme.primary,
-                        title: hasBusiness ? 'Add Another Business' : 'List My Business',
-                        subtitle: hasBusiness
-                            ? 'Expand by listing a new business'
-                            : 'Create a business profile to post offers',
-                        showDivider: hasBusiness,
-                        isDark: isDark,
-                        onTap: () => context.push('/onboarding/basics'),
+                BlocBuilder<BusinessBloc, BusinessState>(
+                  builder: (context, businessState) {
+                    final business = businessState.activeBusiness ?? 
+                        (businessState.ownedBusinesses.isNotEmpty ? businessState.ownedBusinesses.first : null);
+                    final isPending = business != null && business.status == 'PENDING';
+                    final hasActiveBusiness = business != null && business.status != 'PENDING';
+
+                    return _buildCard(
+                      isDark: isDark,
+                      child: Column(
+                        children: [
+                          if (isPending) ...[
+                            _buildActionRow(
+                              context: context,
+                              icon: Icons.storefront_rounded,
+                              iconColor: Colors.orange,
+                              title: 'Business Listing (Pending)',
+                              subtitle: 'Waiting for admin approval.',
+                              showDivider: false,
+                              isDark: isDark,
+                              onTap: null,
+                            ),
+                          ] else ...[
+                            _buildActionRow(
+                              context: context,
+                              icon: Icons.storefront_rounded,
+                              iconColor: theme.colorScheme.primary,
+                              title: hasActiveBusiness ? 'Add Another Business' : 'List My Business',
+                              subtitle: hasActiveBusiness
+                                  ? 'Expand by listing a new business'
+                                  : 'Create a business profile to post offers',
+                              showDivider: hasActiveBusiness,
+                              isDark: isDark,
+                              onTap: () {
+                                OnboardingStateController.instance.clear();
+                                context.push('/onboarding/basics');
+                              },
+                            ),
+                            if (hasActiveBusiness)
+                              _buildActionRow(
+                                context: context,
+                                icon: Icons.dashboard_outlined,
+                                iconColor: AppColors.accentGreen,
+                                title: 'Business Dashboard',
+                                subtitle: 'Manage offers and analytics',
+                                showDivider: false,
+                                isDark: isDark,
+                                onTap: () => context.push('/business/dashboard'),
+                              ),
+                          ],
+                        ],
                       ),
-                      // "Business Dashboard" — only show when user has a business
-                      if (hasBusiness)
-                        _buildActionRow(
-                          context: context,
-                          icon: Icons.dashboard_outlined,
-                          iconColor: AppColors.accentGreen,
-                          title: 'Business Dashboard',
-                          subtitle: 'Manage offers and analytics',
-                          showDivider: false,
-                          isDark: isDark,
-                          onTap: () => context.push('/business/dashboard'),
-                        ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ],
 
@@ -697,65 +719,72 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     VoidCallback? onTap,
   }) {
     final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap ?? () {},
-      borderRadius: BorderRadius.circular(12.sp),
-      child: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 1.8.h),
-            child: Row(
-              children: [
-                Container(
-                  width: 9.w,
-                  height: 9.w,
-                  decoration: BoxDecoration(
-                    color: iconColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10.sp),
-                  ),
-                  child: Icon(icon, color: iconColor, size: 16.sp),
+    final rowContent = Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 1.8.h),
+          child: Row(
+            children: [
+              Container(
+                width: 9.w,
+                height: 9.w,
+                decoration: BoxDecoration(
+                  color: iconColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10.sp),
                 ),
-                SizedBox(width: 3.5.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w600,
-                          color: titleColor ?? theme.colorScheme.onSurface,
-                        ),
+                child: Icon(icon, color: iconColor, size: 16.sp),
+              ),
+              SizedBox(width: 3.5.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: titleColor ?? theme.colorScheme.onSurface,
                       ),
-                      Text(
-                        subtitle,
-                        style: TextStyle(
-                          fontSize: 11.5.sp,
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.5),
-                        ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 11.5.sp,
+                        color: theme.colorScheme.onSurface
+                            .withValues(alpha: 0.5),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+              ),
+              if (onTap != null)
                 Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 13.sp,
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
                 ),
-              ],
-            ),
+            ],
           ),
-          if (showDivider)
-            Divider(
-              height: 1,
-              color: isDark
-                  ? const Color(0xFF2A2A2A)
-                  : const Color(0xFFE5E7EB),
-            ),
-        ],
-      ),
+        ),
+        if (showDivider)
+          Divider(
+            height: 1,
+            color: isDark
+                ? const Color(0xFF2A2A2A)
+                : const Color(0xFFE5E7EB),
+          ),
+      ],
+    );
+
+    if (onTap == null) {
+      return rowContent;
+    }
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12.sp),
+      child: rowContent,
     );
   }
 }

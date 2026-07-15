@@ -6,16 +6,15 @@ import '../../features/splash/presentation/pages/splash_screen.dart';
 import '../../features/home/presentation/pages/home_screen.dart';
 import '../../features/home/presentation/bloc/home_bloc.dart';
 import '../../features/explore/presentation/pages/explore_screen.dart';
-import '../../features/offers/presentation/pages/offer_detail_screen.dart';
 import '../../features/profile/presentation/pages/profile_screen.dart';
 import '../../features/profile/presentation/pages/account_settings_screen.dart';
+import '../../features/business/presentation/pages/business_details_screen.dart';
+import '../../features/onboarding/data/repositories/business_repository.dart' show ListedBusiness;
 import '../../features/business/presentation/pages/notification_center_screen.dart';
 import '../../features/parking/presentation/pages/parking_list_screen.dart';
-import '../../features/location/presentation/bloc/location_bloc.dart';
-import '../../features/location/presentation/bloc/location_event.dart';
-import '../di/dependency_injection.dart';
 
 import '../presentation/pages/main_layout_screen.dart';
+import '../di/dependency_injection.dart';
 import 'feature_routes.dart';
 
 class AppRouter {
@@ -43,7 +42,7 @@ class AppRouter {
               GoRoute(
                 path: '/home',
                 builder: (context, state) => BlocProvider<HomeBloc>(
-                  create: (context) => HomeBloc(),
+                  create: (context) => getIt<HomeBloc>(),
                   child: const HomeScreen(),
                 ),
               ),
@@ -99,14 +98,19 @@ class AppRouter {
         ),
       ),
 
-      // Offer Detail
+
+
+      // Business Profile (User View)
       GoRoute(
-        path: '/offer-detail',
+        path: '/business/profile-detail',
         parentNavigatorKey: _rootNavigatorKey,
-        pageBuilder: (context, state) => buildSlidePageTransition(
-          key: state.pageKey,
-          child: const OfferDetailScreen(),
-        ),
+        pageBuilder: (context, state) {
+          final business = state.extra as ListedBusiness;
+          return buildSlidePageTransition(
+            key: state.pageKey,
+            child: BusinessDetailsScreen(business: business),
+          );
+        },
       ),
 
       // Expand remaining modular routes from features

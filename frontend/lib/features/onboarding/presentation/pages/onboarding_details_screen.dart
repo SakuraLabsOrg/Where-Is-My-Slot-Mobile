@@ -132,12 +132,13 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isReadOnly = OnboardingStateController.instance.isViewOnly;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          'Details & Amenities',
+          isReadOnly ? 'Submitted Details (Pending)' : 'Details & Amenities',
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -154,7 +155,7 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Details & Parking Configuration',
+                      isReadOnly ? 'Submitted configuration' : 'Details & Parking Configuration',
                       style: theme.textTheme.displaySmall?.copyWith(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.bold,
@@ -162,7 +163,9 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                     ),
                     SizedBox(height: 1.h),
                     Text(
-                      'Configure extra amenities and parking discoverability options for your customers.',
+                      isReadOnly
+                          ? 'Review of your submitted parking configuration and amenities.'
+                          : 'Configure extra amenities and parking discoverability options for your customers.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         fontSize: 14.sp,
                         color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -229,13 +232,13 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                             subtitle: Text(
                               'Increases discoverability for drivers nearby.',
                               style: TextStyle(
-                                fontSize: 12.sp,
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                                  fontSize: 12.sp,
+                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                               ),
                             ),
                             value: _parkingAvailable,
                             activeThumbColor: theme.colorScheme.primary,
-                            onChanged: (val) {
+                            onChanged: isReadOnly ? null : (val) {
                               setState(() {
                                 _parkingAvailable = val;
                               });
@@ -252,6 +255,7 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                                       _buildLabel('Available Parking Slots *', theme),
                                       TextFormField(
                                         controller: _parkingSlotsController,
+                                        readOnly: isReadOnly,
                                         keyboardType: TextInputType.number,
                                         style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                                         decoration: _buildInputDecoration('e.g. 50', theme, isDark),
@@ -275,7 +279,7 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                                         ),
                                         value: _valetParkingAvailable,
                                         activeThumbColor: theme.colorScheme.primary,
-                                        onChanged: (val) {
+                                        onChanged: isReadOnly ? null : (val) {
                                           setState(() {
                                             _valetParkingAvailable = val;
                                           });
@@ -292,6 +296,7 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                                                   _buildLabel('Valet Capacity *', theme),
                                                   TextFormField(
                                                     controller: _valetCapacityController,
+                                                    readOnly: isReadOnly,
                                                     keyboardType: TextInputType.number,
                                                     style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                                                     decoration: _buildInputDecoration('e.g. 20 Vehicles', theme, isDark),
@@ -347,7 +352,7 @@ class _OnboardingDetailsScreenState extends State<OnboardingDetailsScreen> {
                                 : theme.colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           selected: isSelected,
-                          onSelected: (selected) {
+                          onSelected: isReadOnly ? null : (selected) {
                             setState(() {
                               if (selected) {
                                 _selectedAmenities.add(amenity);

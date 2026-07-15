@@ -12,10 +12,12 @@ import '../bloc/auth_state.dart';
 
 class PasswordScreen extends StatefulWidget {
   final String? redirect;
+  final String? email;
 
   const PasswordScreen({
     super.key,
     this.redirect,
+    this.email,
   });
 
   @override
@@ -39,13 +41,24 @@ class _PasswordScreenState extends State<PasswordScreen> {
   void dispose() {
     _passwordController.dispose();
     _confirmController.dispose();
-    _authBloc.close();
     super.dispose();
   }
 
   void _onSetPassword() {
     if (_formKey.currentState!.validate()) {
-      _authBloc.add(AuthSetPasswordRequested(_passwordController.text));
+      if (widget.email != null) {
+        // Registration flow: go to basic profile to input names/username.
+        final redirect = widget.redirect != null
+            ? '&redirect=${Uri.encodeComponent(widget.redirect!)}'
+            : '';
+        final emailEnc = Uri.encodeComponent(widget.email!);
+        final passEnc = Uri.encodeComponent(_passwordController.text.trim());
+        context.go(
+            '/auth/basic-profile?email=$emailEnc&password=$passEnc$redirect');
+      } else {
+        // Logged-in flow: set/update password.
+        _authBloc.add(AuthSetPasswordRequested(_passwordController.text));
+      }
     }
   }
 

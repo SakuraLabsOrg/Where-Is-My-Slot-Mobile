@@ -1,15 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 // Splash and general
-import '../../features/splash/presentation/pages/splash_screen.dart';
-import '../../features/home/presentation/pages/home_screen.dart';
-import '../../features/home/presentation/bloc/home_bloc.dart';
-import '../../features/explore/presentation/pages/explore_screen.dart';
-import '../../features/offers/presentation/pages/offer_detail_screen.dart';
-import '../../features/profile/presentation/pages/profile_screen.dart';
-import '../../features/profile/presentation/pages/account_settings_screen.dart';
 
 // Auth Pages
 import '../../features/auth/presentation/pages/welcome_auth_screen.dart';
@@ -38,14 +30,14 @@ import '../../features/business/presentation/pages/business_profile_screen.dart'
 import '../../features/business/presentation/pages/edit_business_profile_screen.dart';
 import '../../features/business/presentation/pages/business_settings_screen.dart';
 import '../../features/business/presentation/pages/analytics_dashboard_screen.dart';
-import '../../features/business/presentation/pages/notification_center_screen.dart';
 
 // New Features Pages
 import '../../features/location/presentation/pages/location_select_screen.dart';
 import '../../features/stories/presentation/pages/story_viewer_screen.dart';
 import '../../features/stories/presentation/pages/create_story_screen.dart';
 import '../../features/posts/presentation/pages/create_post_screen.dart';
-import '../../features/parking/presentation/pages/parking_list_screen.dart';
+import '../../features/posts/presentation/pages/comments_screen.dart';
+import '../../features/posts/domain/entities/post_entity.dart';
 import '../../features/parking/presentation/pages/parking_details_screen.dart';
 import '../../features/business/presentation/pages/parking_management_screen.dart';
 import '../../features/business/presentation/pages/parking_layout_builder_screen.dart';
@@ -89,21 +81,35 @@ final List<RouteBase> authRoutes = [
     path: '/auth/otp',
     pageBuilder: (context, state) => buildSlidePageTransition(
       key: state.pageKey,
-      child: OtpScreen(email: state.extra as String? ?? '', redirect: state.uri.queryParameters['redirect']),
+      child: OtpScreen(
+        email: state.uri.queryParameters['email'] ?? '',
+        redirect: state.uri.queryParameters['redirect'],
+        password: state.uri.queryParameters['password'],
+        firstName: state.uri.queryParameters['firstName'],
+        lastName: state.uri.queryParameters['lastName'],
+        username: state.uri.queryParameters['username'],
+      ),
     ),
   ),
   GoRoute(
     path: '/auth/password',
     pageBuilder: (context, state) => buildSlidePageTransition(
       key: state.pageKey,
-      child: PasswordScreen(redirect: state.uri.queryParameters['redirect']),
+      child: PasswordScreen(
+        redirect: state.uri.queryParameters['redirect'],
+        email: state.uri.queryParameters['email'],
+      ),
     ),
   ),
   GoRoute(
     path: '/auth/basic-profile',
     pageBuilder: (context, state) => buildSlidePageTransition(
       key: state.pageKey,
-      child: BasicProfileScreen(redirect: state.uri.queryParameters['redirect']),
+      child: BasicProfileScreen(
+        redirect: state.uri.queryParameters['redirect'],
+        email: state.uri.queryParameters['email'],
+        password: state.uri.queryParameters['password'],
+      ),
     ),
   ),
   GoRoute(
@@ -234,6 +240,17 @@ final List<RouteBase> parkingAndShopRoutes = [
   GoRoute(
     path: '/business/create-flash-sale',
     pageBuilder: (context, state) => buildSlidePageTransition(key: state.pageKey, child: const CreateFlashSaleScreen()),
+  ),
+  GoRoute(
+    path: '/posts/:id/comments',
+    pageBuilder: (context, state) {
+      final postId = state.pathParameters['id']!;
+      final post = state.extra as PostEntity?;
+      return buildSlidePageTransition(
+        key: state.pageKey,
+        child: CommentsScreen(postId: postId, post: post),
+      );
+    },
   ),
   GoRoute(
     path: '/shop/:id',

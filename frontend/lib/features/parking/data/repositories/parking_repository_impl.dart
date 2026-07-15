@@ -12,7 +12,7 @@ class ParkingRepositoryImpl implements ParkingRepository {
 
   void _initializeMockData() {
     // ── Shared Floor Template Helper ──────────────────────────────────────────
-    ParkingFloorEntity _basicFloor(String id, String name, int level, String sectionId, String sectionName, int slotCount) {
+    ParkingFloorEntity basicFloor(String id, String name, int level, String sectionId, String sectionName, int slotCount) {
       return ParkingFloorEntity(
         id: id,
         name: name,
@@ -228,7 +228,7 @@ class ParkingRepositoryImpl implements ParkingRepository {
       imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=600',
       rating: 4.1,
       floors: [
-        _basicFloor('koz-p2-gf', 'Ground', 0, 'koz-p2-sec1', 'Open Lot', 14),
+        basicFloor('koz-p2-gf', 'Ground', 0, 'koz-p2-sec1', 'Open Lot', 14),
       ],
     ));
 
@@ -248,7 +248,7 @@ class ParkingRepositoryImpl implements ParkingRepository {
       imageUrl: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=600',
       rating: 3.9,
       floors: [
-        _basicFloor('koz-beach-gf', 'Ground', 0, 'koz-beach-sec1', 'Beach Lot', 20),
+        basicFloor('koz-beach-gf', 'Ground', 0, 'koz-beach-sec1', 'Beach Lot', 20),
       ],
     ));
 
@@ -341,7 +341,7 @@ class ParkingRepositoryImpl implements ParkingRepository {
       imageUrl: 'https://images.unsplash.com/photo-1573348722427-f1d6819fdf98?q=80&w=600',
       rating: 4.2,
       floors: [
-        _basicFloor('kochi-mg-g', 'Ground', 0, 'kochi-mg-sec1', 'Section A', 12),
+        basicFloor('kochi-mg-g', 'Ground', 0, 'kochi-mg-sec1', 'Section A', 12),
       ],
     ));
 
@@ -361,7 +361,7 @@ class ParkingRepositoryImpl implements ParkingRepository {
       imageUrl: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=600',
       rating: 4.4,
       floors: [
-        _basicFloor('kochi-fort-g', 'Ground', 0, 'kochi-fort-sec1', 'Heritage Lot', 15),
+        basicFloor('kochi-fort-g', 'Ground', 0, 'kochi-fort-sec1', 'Heritage Lot', 15),
       ],
     ));
 
@@ -381,7 +381,7 @@ class ParkingRepositoryImpl implements ParkingRepository {
       imageUrl: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?q=80&w=600',
       rating: 4.0,
       floors: [
-        _basicFloor('kochi-marine-g', 'Open Area', 0, 'kochi-marine-sec1', 'Marine Lot', 25),
+        basicFloor('kochi-marine-g', 'Open Area', 0, 'kochi-marine-sec1', 'Marine Lot', 25),
       ],
     ));
   }

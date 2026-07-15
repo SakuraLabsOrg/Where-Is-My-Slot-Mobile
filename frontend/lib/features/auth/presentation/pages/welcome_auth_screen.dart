@@ -189,10 +189,7 @@ class WelcomeAuthScreen extends StatelessWidget {
                     ),
                   ),
                   GestureDetector(
-                    // Route through email screen — it checks if the account exists
-                    // and correctly routes to login (existing) or OTP (new).
-                    // Jumping to /auth/login directly leaves email empty.
-                    onTap: () => context.push('/auth/email$redirectParam'),
+                    onTap: () => context.push('/auth/login$redirectParam'),
                     child: Text(
                       'Log In',
                       style: TextStyle(

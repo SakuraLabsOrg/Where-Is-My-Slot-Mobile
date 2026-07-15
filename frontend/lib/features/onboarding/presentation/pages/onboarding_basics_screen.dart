@@ -87,12 +87,13 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isReadOnly = OnboardingStateController.instance.isViewOnly;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          'List Your Business',
+          isReadOnly ? 'Submitted Basics (Pending)' : 'List Your Business',
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -117,7 +118,7 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Tell us about your business',
+                        isReadOnly ? 'Submitted business details' : 'Tell us about your business',
                         style: theme.textTheme.displaySmall?.copyWith(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
@@ -125,7 +126,9 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                       ),
                       SizedBox(height: 1.h),
                       Text(
-                        'Create your business profile in 4 simple steps.',
+                        isReadOnly 
+                            ? 'Review of your submitted business application basics.'
+                            : 'Create your business profile in 4 simple steps.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 14.sp,
                           color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -137,6 +140,7 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                       _buildLabel('Business Name *', theme),
                       TextFormField(
                         controller: _nameController,
+                        readOnly: isReadOnly,
                         style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('e.g. The Grand Cafe', theme, isDark),
                         validator: (value) {
@@ -152,6 +156,7 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                       _buildLabel('Contact Email *', theme),
                       TextFormField(
                         controller: _emailController,
+                        readOnly: isReadOnly,
                         keyboardType: TextInputType.emailAddress,
                         style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('contact@business.com', theme, isDark),
@@ -193,6 +198,7 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                       _buildLabel('Primary Phone *', theme),
                       TextFormField(
                         controller: _phoneController,
+                        readOnly: isReadOnly,
                         keyboardType: TextInputType.phone,
                         style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('+91 98765 43210', theme, isDark),
@@ -217,7 +223,7 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                             child: Text(category, style: TextStyle(color: theme.colorScheme.onSurface)),
                           );
                         }).toList(),
-                        onChanged: (val) {
+                        onChanged: isReadOnly ? null : (val) {
                           if (val != null) {
                             setState(() {
                               _selectedCategory = val;
@@ -231,6 +237,7 @@ class _OnboardingBasicsScreenState extends State<OnboardingBasicsScreen> {
                       _buildLabel('Short Description *', theme),
                       TextFormField(
                         controller: _descController,
+                        readOnly: isReadOnly,
                         maxLines: 4,
                         style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
                         decoration: _buildInputDecoration('What makes your business special?', theme, isDark),

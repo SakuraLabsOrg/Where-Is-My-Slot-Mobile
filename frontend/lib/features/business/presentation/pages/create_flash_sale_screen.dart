@@ -245,7 +245,7 @@ class _CreateFlashSaleScreenState extends State<CreateFlashSaleScreen>
                   ),
                   Divider(color: borderColor, height: 1),
                   DropdownButtonFormField<String>(
-                    value: _selectedCategory,
+                    initialValue: _selectedCategory,
                     dropdownColor: cardBg,
                     style: TextStyle(fontSize: 13.sp, color: theme.colorScheme.onSurface),
                     decoration: _fieldDecoration('Category', Icons.category_outlined),

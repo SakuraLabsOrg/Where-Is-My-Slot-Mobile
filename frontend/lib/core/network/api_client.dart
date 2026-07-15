@@ -69,6 +69,27 @@ class ApiClient {
     }
   }
 
+  Future<NetworkResult<T>> delete<T>(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) async {
+    try {
+      final response = await _dio.delete<T>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        options: options,
+      );
+      return Success(response.data as T);
+    } on DioException catch (e) {
+      return Failure(_mapDioException(e));
+    } catch (e) {
+      return Failure(UnknownException(message: e.toString()));
+    }
+  }
+
   Future<NetworkResult<T>> uploadMultipart<T>(
     String path, {
     required File file,
