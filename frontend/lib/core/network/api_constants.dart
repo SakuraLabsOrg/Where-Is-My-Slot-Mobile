@@ -1,8 +1,4 @@
 /// Centralised map of every API path relative to the base URL.
-///
-/// Base URL is set in [EnvConfig] and applied by [DioClient].
-/// All paths start with `/` and **must not** include the `/api/v1` prefix
-/// (that is already part of [EnvConfig.baseUrl]).
 class ApiConstants {
   ApiConstants._();
 
@@ -24,14 +20,6 @@ class ApiConstants {
   static const String authSetPassword = '/auth/set-password';
 
   // ---------------------------------------------------------------------------
-  // Business Auth  (/business-auth)
-  // ---------------------------------------------------------------------------
-  static const String businessAuthSendOtp = '/business-auth/send-otp';
-  static const String businessAuthVerifyOtp = '/business-auth/verify-otp';
-  static const String businessAuthLogin = '/business-auth/login';
-  static const String businessAuthSetPassword = '/business-auth/set-password';
-
-  // ---------------------------------------------------------------------------
   // Businesses  (/businesses)
   // ---------------------------------------------------------------------------
   static const String businessesExplore = '/businesses/explore';
@@ -39,9 +27,16 @@ class ApiConstants {
   static const String businessesOnboard = '/businesses/onboard';
   static const String businessesUploadImage = '/businesses/upload-image';
 
-  /// [id] placeholder — replace before use:
-  ///   `ApiConstants.businessById('abc123')`
   static String businessById(String id) => '/businesses/$id';
+
+  // ---------------------------------------------------------------------------
+  // External Location APIs
+  // ---------------------------------------------------------------------------
+  static const String countriesNowIso = 'https://countriesnow.space/api/v0.1/countries/iso';
+  static const String countriesNowStates = 'https://countriesnow.space/api/v0.1/countries/states';
+  static const String countriesNowCities = 'https://countriesnow.space/api/v0.1/countries/state/cities';
+  static const String nominatimSearch = 'https://nominatim.openstreetmap.org/search';
+  static const String openStreetMapTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
   // ---------------------------------------------------------------------------
   // Admin  (/admin)
@@ -52,17 +47,13 @@ class ApiConstants {
   static String adminReject(String id) => '/admin/businesses/$id/reject';
 
   // ---------------------------------------------------------------------------
-  // Posts  (/posts)
+  // Posts & Flash Deals
   // ---------------------------------------------------------------------------
   static const String posts = '/posts';
   static String postById(String id) => '/posts/$id';
   static String postLike(String id) => '/posts/$id/like';
   static String postComments(String id) => '/posts/$id/comments';
   static String commentById(String id) => '/posts/comments/$id';
-
-  // ---------------------------------------------------------------------------
-  // Flash Deals  (/flash-deals)
-  // ---------------------------------------------------------------------------
   static const String flashDeals = '/flash-deals';
 
   // ---------------------------------------------------------------------------
@@ -70,25 +61,5 @@ class ApiConstants {
   // ---------------------------------------------------------------------------
   static const String locationSearch = '/location/search';
   static const String locationSet = '/location/set';
-
-  // ---------------------------------------------------------------------------
-  // Legacy aliases — kept for backwards compat during migration
-  // ---------------------------------------------------------------------------
-  @Deprecated('Use authSendOtp')
-  static const String sendOtp = authSendOtp;
-  @Deprecated('Use authVerifyOtp')
-  static const String verifyOtp = authVerifyOtp;
-  @Deprecated('Use authSetPassword')
-  static const String setPassword = authSetPassword;
-  @Deprecated('Use authLogin')
-  static const String login = authLogin;
-  @Deprecated('Use authMe')
-  static const String me = authMe;
-  @Deprecated('Use businessesOnboard')
-  static const String onboardBusiness = businessesOnboard;
-  @Deprecated('Use businessesUploadImage')
-  static const String uploadImage = businessesUploadImage;
-  @Deprecated('Use businessesMe')
-  static const String businessMe = businessesMe;
 }
 

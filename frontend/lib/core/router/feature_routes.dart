@@ -14,11 +14,8 @@ import '../../features/auth/presentation/pages/forgot_password_placeholder.dart'
 import '../../features/auth/presentation/pages/account_type_screen.dart';
 
 // Onboarding Pages
-import '../../features/onboarding/presentation/pages/onboarding_basics_screen.dart';
-import '../../features/onboarding/presentation/pages/onboarding_location_screen.dart';
-import '../../features/onboarding/presentation/pages/onboarding_details_screen.dart';
-import '../../features/onboarding/presentation/pages/onboarding_media_screen.dart';
 import '../../features/onboarding/presentation/pages/app_onboarding_screen.dart';
+import '../../features/business/presentation/pages/business_wizard_screen.dart';
 
 // Business Pages
 import '../../features/business/data/models/offer_model.dart';
@@ -139,19 +136,11 @@ final List<RouteBase> onboardingRoutes = [
   ),
   GoRoute(
     path: '/onboarding/basics',
-    pageBuilder: (context, state) => buildSlidePageTransition(key: state.pageKey, child: const OnboardingBasicsScreen()),
+    pageBuilder: (context, state) => buildSlidePageTransition(key: state.pageKey, child: const BusinessWizardScreen()),
   ),
   GoRoute(
-    path: '/onboarding/location',
-    pageBuilder: (context, state) => buildSlidePageTransition(key: state.pageKey, child: const OnboardingLocationScreen()),
-  ),
-  GoRoute(
-    path: '/onboarding/details',
-    pageBuilder: (context, state) => buildSlidePageTransition(key: state.pageKey, child: const OnboardingDetailsScreen()),
-  ),
-  GoRoute(
-    path: '/onboarding/media',
-    pageBuilder: (context, state) => buildSlidePageTransition(key: state.pageKey, child: const OnboardingMediaScreen()),
+    path: '/onboarding/wizard',
+    pageBuilder: (context, state) => buildSlidePageTransition(key: state.pageKey, child: const BusinessWizardScreen()),
   ),
 ];
 

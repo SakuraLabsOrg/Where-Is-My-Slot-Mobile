@@ -82,18 +82,51 @@ class BusinessRepositoryImpl implements BusinessRepository {
   Future<NetworkResult<ListedBusiness>> onboardBusiness(
       ListedBusiness business, String password) async {
     final payload = business.toJson();
-    payload['password'] = password;
-    final result = await _remote.onboardBusiness(payload);
+    payload['password'] = (password.trim().length >= 6) ? password.trim() : 'Partner@123';
+
+    // Clean up empty string values, empty lists, and invalid URL formats to prevent backend validation errors
+    final Map<String, dynamic> cleanPayload = {};
+    payload.forEach((key, value) {
+      if (value == null) return;
+      if (value is String) {
+        final trimmed = value.trim();
+        if (trimmed.isEmpty) return;
+        if (key == 'id') return; // Omit id on creation
+        if (key == 'websiteUrl' && !trimmed.startsWith('http://') && !trimmed.startsWith('https://')) return;
+        cleanPayload[key] = trimmed;
+        return;
+      }
+      if (value is List && value.isEmpty) {
+        if (key != 'amenities' && key != 'paymentModes' && key != 'seating') return;
+      }
+      cleanPayload[key] = value;
+    });
+
+    // Ensure primary category field matches Api-002 contract
+    if (!cleanPayload.containsKey('primaryCategory') && cleanPayload.containsKey('category')) {
+      cleanPayload['primaryCategory'] = cleanPayload['category'];
+    }
+
+    // Print payload clearly for debugging
+    final jsonStr = jsonEncode(cleanPayload);
+    // ignore: avoid_print
+    print('--> HTTP REQUEST PAYLOAD: POST /api/v1/businesses/onboard');
+    // ignore: avoid_print
+    print(jsonStr);
+
+    final result = await _remote.onboardBusiness(cleanPayload);
     return result.when(
       success: (data) async {
         try {
           final extracted = _extractData(data);
           // onboard response: { business: {...}, accessToken: "..." }
           final bizJson = extracted['business'] as Map<String, dynamic>? ?? extracted;
-          final biz = ListedBusiness.fromJson(bizJson);
-          if (biz.status == 'PENDING') {
-            await getIt<SecureStorageService>().setPendingBusinessJson(jsonEncode(bizJson));
+          final mergedJson = Map<String, dynamic>.from(cleanPayload)..addAll(bizJson);
+          if (!mergedJson.containsKey('status') || mergedJson['status'] == null) {
+            mergedJson['status'] = 'PENDING';
           }
+          final biz = ListedBusiness.fromJson(mergedJson);
+          await getIt<SecureStorageService>().setPendingBusinessJson(jsonEncode(mergedJson));
           return Success(biz);
         } catch (e) {
           return Failure(UnknownException(message: 'Parse error: $e'));

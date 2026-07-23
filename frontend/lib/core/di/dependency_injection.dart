@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:dio/dio.dart';
 import '../storage/secure_storage_service.dart';
 import '../network/dio_client.dart';
 import '../network/api_client.dart';
@@ -7,8 +8,14 @@ import '../services/location_service.dart';
 // Auth Feature
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/data/repositories/validation_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/domain/repositories/validation_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+
+// Profile Feature
+import '../../features/profile/data/repositories/profile_repository_impl.dart';
+import '../../features/profile/domain/repositories/profile_repository.dart';
 
 // Business Feature
 import '../../features/business/data/datasources/business_remote_datasource.dart';
@@ -48,86 +55,64 @@ import '../../features/home/presentation/bloc/home_bloc.dart';
 final getIt = GetIt.instance;
 
 Future<void> setupDependencyInjection() async {
-  // ---------------------------------------------------------------------------
   // Storage
-  // ---------------------------------------------------------------------------
   getIt.registerLazySingleton<SecureStorageService>(() => SecureStorageService());
 
-  // ---------------------------------------------------------------------------
-  // Location Service (GPS)
-  // ---------------------------------------------------------------------------
+  // Location Service
   getIt.registerLazySingleton<LocationService>(() => LocationService());
 
-  // ---------------------------------------------------------------------------
   // Dio Client & ApiClient
-  // ---------------------------------------------------------------------------
-  getIt.registerLazySingleton(
-      () => DioClient(getIt<SecureStorageService>()).build());
-  getIt.registerLazySingleton(() => ApiClient(getIt()));
+  final dio = DioClient(getIt<SecureStorageService>()).build();
+  getIt.registerLazySingleton<Dio>(() => dio);
+  getIt.registerLazySingleton(() => ApiClient(getIt<Dio>()));
 
-  // ---------------------------------------------------------------------------
   // Remote DataSources
-  // ---------------------------------------------------------------------------
   getIt.registerLazySingleton(() => AuthRemoteDataSource(getIt<ApiClient>()));
-  getIt.registerLazySingleton(
-      () => BusinessRemoteDataSource(getIt<ApiClient>()));
-  getIt.registerLazySingleton(
-      () => PostsRemoteDataSource(getIt<ApiClient>()));
-  getIt.registerLazySingleton(
-      () => FlashDealsRemoteDataSource(getIt<ApiClient>()));
-  getIt.registerLazySingleton(
-      () => LocationRemoteDataSource(getIt<ApiClient>()));
+  getIt.registerLazySingleton(() => BusinessRemoteDataSource(getIt<ApiClient>()));
+  getIt.registerLazySingleton(() => PostsRemoteDataSource(getIt<ApiClient>()));
+  getIt.registerLazySingleton(() => FlashDealsRemoteDataSource(getIt<ApiClient>()));
+  getIt.registerLazySingleton(() => LocationRemoteDataSource(getIt<ApiClient>()));
 
-  // ---------------------------------------------------------------------------
-  // Auth Feature
-  // ---------------------------------------------------------------------------
+  // Auth & Validation Repositories
   getIt.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(
-      getIt<AuthRemoteDataSource>(),
-      getIt<SecureStorageService>(),
-    ),
+    () => AuthRepositoryImpl(getIt<AuthRemoteDataSource>(), getIt<SecureStorageService>()),
   );
+  getIt.registerLazySingleton<ValidationRepository>(
+    () => ValidationRepositoryImpl(getIt<AuthRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepositoryImpl(getIt<AuthRemoteDataSource>()),
+  );
+
   getIt.registerLazySingleton(() => AuthBloc(getIt<AuthRepository>()));
 
-  // ---------------------------------------------------------------------------
   // Business Feature
-  // ---------------------------------------------------------------------------
   getIt.registerLazySingleton<BusinessRepository>(
     () => BusinessRepositoryImpl(getIt<BusinessRemoteDataSource>()),
   );
   getIt.registerLazySingleton(() => BusinessBloc(getIt<BusinessRepository>()));
   getIt.registerFactory(() => AppInitBloc(getIt<AuthRepository>()));
 
-  // Offers Feature (still mock — backend endpoint not fully mapped yet)
   getIt.registerLazySingleton<OfferRepository>(() => MockOfferRepositoryImpl());
 
-  // ---------------------------------------------------------------------------
   // Location Feature
-  // ---------------------------------------------------------------------------
   getIt.registerLazySingleton<LocationRepository>(
-    () => LocationRepositoryImpl(getIt<LocationService>()),
+    () => LocationRepositoryImpl(getIt<Dio>()),
   );
   getIt.registerFactory(() => LocationBloc(getIt<LocationRepository>()));
 
-  // ---------------------------------------------------------------------------
   // Stories Feature
-  // ---------------------------------------------------------------------------
   getIt.registerLazySingleton<StoryRepository>(() => StoryRepositoryImpl());
   getIt.registerFactory(() => StoriesBloc(getIt<StoryRepository>()));
 
-  // ---------------------------------------------------------------------------
   // Parking Feature
-  // ---------------------------------------------------------------------------
   getIt.registerLazySingleton<ParkingRepository>(() => ParkingRepositoryImpl());
   getIt.registerFactory(() => ParkingBloc(getIt<ParkingRepository>()));
 
-  // ---------------------------------------------------------------------------
   // Home Feature
-  // ---------------------------------------------------------------------------
   getIt.registerFactory<HomeBloc>(() => HomeBloc(
         postsSource: getIt<PostsRemoteDataSource>(),
         flashDealsSource: getIt<FlashDealsRemoteDataSource>(),
         businessSource: getIt<BusinessRemoteDataSource>(),
       ));
 }
-

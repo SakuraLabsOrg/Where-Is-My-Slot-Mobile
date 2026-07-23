@@ -20,18 +20,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthCheckStatusRequested event,
     Emitter<AuthState> emit,
   ) async {
-    emit(AuthLoading());
+    emit(AuthCheckingSession());
     final loggedIn = await _authRepository.isLoggedIn();
     if (loggedIn) {
       final result = await _authRepository.getMe();
       if (result.isSuccess) {
-        emit(AuthAuthenticated(result.dataOrThrow));
+        emit(AuthAuthenticated(user: result.dataOrThrow));
       } else {
         await _authRepository.logout();
-        emit(AuthUnauthenticated());
+        emit(AuthGuest());
       }
     } else {
-      emit(AuthUnauthenticated());
+      emit(AuthGuest());
     }
   }
 
@@ -48,8 +48,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  /// Verifies the OTP. On success, emits [AuthOtpVerified] carrying the
-  /// email so the UI can forward it to the register screen.
   Future<void> _onVerifyOtp(
     AuthVerifyOtpRequested event,
     Emitter<AuthState> emit,
@@ -66,7 +64,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  /// Completes new-user registration. On success, emits [AuthAuthenticated].
   Future<void> _onRegister(
     AuthRegisterRequested event,
     Emitter<AuthState> emit,
@@ -81,7 +78,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       otp: event.otp,
     );
     if (result.isSuccess) {
-      emit(AuthAuthenticated(result.dataOrThrow));
+      emit(AuthAuthenticated(user: result.dataOrThrow));
     } else {
       emit(AuthFailure(result.error!.message));
     }
@@ -95,7 +92,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final result = await _authRepository.setPassword(
         newPassword: event.newPassword);
     if (result.isSuccess) {
-      emit(AuthPasswordSetSuccess());
+      emit(AuthUnauthenticated());
     } else {
       emit(AuthFailure(result.error!.message));
     }
@@ -111,7 +108,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       password: event.password,
     );
     if (result.isSuccess) {
-      emit(AuthAuthenticated(result.dataOrThrow));
+      emit(AuthAuthenticated(user: result.dataOrThrow));
     } else {
       emit(AuthFailure(result.error!.message));
     }
@@ -123,6 +120,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(AuthLoading());
     await _authRepository.logout();
-    emit(AuthUnauthenticated());
+    emit(AuthLogoutSuccess());
   }
 }

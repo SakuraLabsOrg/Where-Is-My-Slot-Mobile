@@ -90,9 +90,9 @@ class AuthRepositoryImpl implements AuthRepository {
       password: password,
       otp: otp,
     );
-    return result.when(
+    return result.whenAsync(
       success: (data) => _parseAuthResponse(data),
-      failure: (e) => Failure(e),
+      failure: (e) async => Failure(e),
     );
   }
 
@@ -128,9 +128,9 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
   }) async {
     final result = await _remote.login(email: email, password: password);
-    return result.when(
+    return result.whenAsync(
       success: (data) => _parseAuthResponse(data),
-      failure: (e) => Failure(e),
+      failure: (e) async => Failure(e),
     );
   }
 
@@ -201,9 +201,9 @@ class AuthRepositoryImpl implements AuthRepository {
   // Private helpers
   // ---------------------------------------------------------------------------
 
-  /// Parses a login or register response, stores the token, and returns a [UserEntity].
+  /// Parses a login or register response, awaits storing the token, and returns a [UserEntity].
   /// Expected shape: `{ "success": true, "data": { "accessToken": "...", "user": {...} } }`
-  NetworkResult<UserEntity> _parseAuthResponse(Map<String, dynamic> data) {
+  Future<NetworkResult<UserEntity>> _parseAuthResponse(Map<String, dynamic> data) async {
     try {
       final extracted = _extractData(data);
       final token = extracted['accessToken']?.toString();
@@ -216,10 +216,9 @@ class AuthRepositoryImpl implements AuthRepository {
       }
 
       final user = UserModel.fromJson(userJson);
-      // Persist session (fire-and-forget — no need to await in parse helper)
-      _secureStorage.setAccessToken(token);
-      _secureStorage.setUserId(user.account.id);
-      _secureStorage.setLoggedIn(true);
+      await _secureStorage.setAccessToken(token);
+      await _secureStorage.setUserId(user.account.id);
+      await _secureStorage.setLoggedIn(true);
 
       return Success(user.toEntity());
     } catch (e) {
@@ -230,7 +229,7 @@ class AuthRepositoryImpl implements AuthRepository {
 }
 
 // ---------------------------------------------------------------------------
-// NetworkResult.when extension — local convenience for this file
+// NetworkResult.when & whenAsync extensions
 // ---------------------------------------------------------------------------
 
 extension _NetworkResultWhen<T> on NetworkResult<T> {
@@ -240,5 +239,13 @@ extension _NetworkResultWhen<T> on NetworkResult<T> {
   }) {
     if (this is Success<T>) return success((this as Success<T>).data);
     return failure((this as Failure<T>).exception);
+  }
+
+  Future<R> whenAsync<R>({
+    required Future<R> Function(T data) success,
+    required Future<R> Function(ApiException e) failure,
+  }) async {
+    if (this is Success<T>) return await success((this as Success<T>).data);
+    return await failure((this as Failure<T>).exception);
   }
 }

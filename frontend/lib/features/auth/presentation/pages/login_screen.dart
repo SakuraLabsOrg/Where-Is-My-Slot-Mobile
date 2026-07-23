@@ -106,7 +106,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       SizedBox(height: 2.h),
                       Text(
-                        'Password Login',
+                        (widget.redirect != null && (widget.redirect!.contains('onboarding') || widget.redirect!.contains('business')))
+                            ? 'Sign In to Your Business'
+                            : 'Sign In to Your Account',
                         style: theme.textTheme.displayMedium?.copyWith(
                           fontSize: 24.sp,
                           fontWeight: FontWeight.bold,
@@ -115,7 +117,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       SizedBox(height: 1.h),
                       Text(
-                        'Enter your email and password to log in.',
+                        (widget.redirect != null && (widget.redirect!.contains('onboarding') || widget.redirect!.contains('business')))
+                            ? 'Enter your account credentials to access and manage your business.'
+                            : 'Enter your email and password to log in.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 14.sp,
                           color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,

@@ -26,7 +26,7 @@ class _LocationSelectScreenState extends State<LocationSelectScreen> {
   final TextEditingController _searchController = TextEditingController();
   bool _isLocating = false;
 
-  final Debouncer _searchDebouncer = Debouncer(milliseconds: 600);
+  final Debouncer _searchDebouncer = Debouncer(delay: const Duration(milliseconds: 600));
   List<dynamic> _searchResults = [];
   bool _isSearching = false;
 

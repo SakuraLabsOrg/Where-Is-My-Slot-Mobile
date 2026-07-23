@@ -40,6 +40,20 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
   void initState() {
     super.initState();
     _authBloc = getIt<AuthBloc>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final isBusinessFlow = widget.redirect != null &&
+          (widget.redirect!.contains('business') || widget.redirect!.contains('onboarding'));
+      if (isBusinessFlow && widget.email != null && widget.password != null) {
+        final cleanEmail = widget.email!.split('@').first.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '');
+        final redirect = '&redirect=${Uri.encodeComponent(widget.redirect!)}';
+        final emailEnc = Uri.encodeComponent(widget.email!);
+        final passEnc = Uri.encodeComponent(widget.password!);
+        final firstEnc = Uri.encodeComponent('Business');
+        final lastEnc = Uri.encodeComponent('Partner');
+        final userEnc = Uri.encodeComponent(cleanEmail.isEmpty ? 'biz_partner' : cleanEmail);
+        context.go('/auth/otp?email=$emailEnc&password=$passEnc&firstName=$firstEnc&lastName=$lastEnc&username=$userEnc$redirect');
+      }
+    });
   }
 
   @override

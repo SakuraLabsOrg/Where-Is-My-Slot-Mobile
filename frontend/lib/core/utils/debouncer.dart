@@ -2,16 +2,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 class Debouncer {
-  final int milliseconds;
+  final Duration delay;
   Timer? _timer;
 
-  Debouncer({required this.milliseconds});
+  Debouncer({this.delay = const Duration(milliseconds: 400)});
 
   void run(VoidCallback action) {
-    if (_timer?.isActive ?? false) {
-      _timer!.cancel();
-    }
-    _timer = Timer(Duration(milliseconds: milliseconds), action);
+    _timer?.cancel();
+    _timer = Timer(delay, action);
   }
 
   void dispose() {

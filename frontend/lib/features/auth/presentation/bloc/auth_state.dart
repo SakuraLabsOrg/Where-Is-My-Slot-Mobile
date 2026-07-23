@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/user_entity.dart';
+import '../../../onboarding/data/repositories/business_repository.dart';
 
 abstract class AuthState extends Equatable {
   const AuthState();
@@ -10,9 +11,55 @@ abstract class AuthState extends Equatable {
 
 class AuthInitial extends AuthState {}
 
+class AuthGuest extends AuthState {}
+
+class AuthCheckingSession extends AuthState {}
+
 class AuthLoading extends AuthState {}
 
+class AuthAuthenticated extends AuthState {
+  final UserEntity user;
+  final ListedBusiness? business;
+  const AuthAuthenticated({required this.user, this.business});
+
+  @override
+  List<Object?> get props => [user, business];
+}
+
 class AuthUnauthenticated extends AuthState {}
+
+class AuthSessionExpired extends AuthState {}
+
+class AuthLogoutSuccess extends AuthState {}
+
+class AuthPasswordSetSuccess extends AuthState {}
+
+class AuthBusinessPending extends AuthState {
+  final UserEntity user;
+  final ListedBusiness business;
+  const AuthBusinessPending({required this.user, required this.business});
+
+  @override
+  List<Object?> get props => [user, business];
+}
+
+class AuthBusinessApproved extends AuthState {
+  final UserEntity user;
+  final ListedBusiness business;
+  const AuthBusinessApproved({required this.user, required this.business});
+
+  @override
+  List<Object?> get props => [user, business];
+}
+
+class AuthBusinessRejected extends AuthState {
+  final UserEntity user;
+  final String reason;
+  const AuthBusinessRejected({required this.user, required this.reason});
+
+  @override
+  List<Object?> get props => [user, reason];
+}
 
 class AuthOtpSent extends AuthState {
   final String email;
@@ -23,31 +70,11 @@ class AuthOtpSent extends AuthState {
 }
 
 class AuthOtpVerified extends AuthState {
-  /// The email that was verified — passed forward to the register screen.
   final String email;
   const AuthOtpVerified(this.email);
 
   @override
   List<Object?> get props => [email];
-}
-
-/// Emitted when a new user has successfully registered.
-class AuthRegistered extends AuthState {
-  final UserEntity user;
-  const AuthRegistered(this.user);
-
-  @override
-  List<Object?> get props => [user];
-}
-
-class AuthPasswordSetSuccess extends AuthState {}
-
-class AuthAuthenticated extends AuthState {
-  final UserEntity user;
-  const AuthAuthenticated(this.user);
-
-  @override
-  List<Object?> get props => [user];
 }
 
 class AuthFailure extends AuthState {

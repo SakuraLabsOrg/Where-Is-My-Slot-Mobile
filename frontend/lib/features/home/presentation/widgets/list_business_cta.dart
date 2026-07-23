@@ -308,7 +308,14 @@ class ListBusinessCTA extends StatelessWidget {
             width: double.infinity,
             height: 5.5.h,
             child: ElevatedButton(
-              onPressed: () => context.push('/onboarding/basics'),
+              onPressed: () {
+                final authState = context.read<AuthBloc>().state;
+                if (authState is AuthAuthenticated) {
+                  context.push('/onboarding/basics');
+                } else {
+                  context.push('/auth/email?redirect=/onboarding/basics');
+                }
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.black,
                 foregroundColor: Colors.white,

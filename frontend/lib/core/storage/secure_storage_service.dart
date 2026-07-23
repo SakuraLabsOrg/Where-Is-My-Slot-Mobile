@@ -22,7 +22,8 @@ class SecureStorageService {
     final isFirstRun = prefs.getBool('is_first_run') ?? true;
     if (isFirstRun) {
       await clearAll();
-      await setOnboardingCompleted(false);
+      await _storage.delete(key: _keyOnboardingCompleted);
+      await prefs.remove(_keyOnboardingCompleted);
       await prefs.setBool('is_first_run', false);
     }
   }
@@ -41,9 +42,16 @@ class SecureStorageService {
 
   Future<void> setOnboardingCompleted(bool completed) async {
     await _storage.write(key: _keyOnboardingCompleted, value: completed.toString());
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyOnboardingCompleted, completed);
   }
 
   Future<bool> isOnboardingCompleted() async {
+    final prefs = await SharedPreferences.getInstance();
+    final prefsValue = prefs.getBool(_keyOnboardingCompleted);
+    if (prefsValue == true) {
+      return true;
+    }
     final value = await _storage.read(key: _keyOnboardingCompleted);
     return value == 'true';
   }
@@ -113,7 +121,6 @@ class SecureStorageService {
     await _storage.delete(key: _keyUserId);
     await _storage.delete(key: _keyBusinessId);
     await _storage.delete(key: _keyLoggedIn);
-    await _storage.delete(key: _keyOnboardingCompleted);
     await _storage.delete(key: _keyPendingBusiness);
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_keyLikedPosts);
