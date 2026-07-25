@@ -12,6 +12,7 @@ import '../../../../core/storage/secure_storage_service.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../posts/data/datasources/posts_remote_datasource.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../posts/domain/entities/post_entity.dart';
 import '../../../onboarding/data/repositories/business_repository.dart' show ListedBusiness;
@@ -82,28 +83,13 @@ class OfferFeedCard extends StatelessWidget {
     }
 
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-        borderRadius: BorderRadius.circular(20.0),
-        border: Border.all(
-          color: isDark ? const Color(0xFF2C2C2C) : const Color(0xFFE5E7EB),
-          width: 1.0,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      margin: EdgeInsets.symmetric(vertical: 1.5.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 1. Header Row
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 3.5.w, vertical: 3.w),
+            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.w),
             child: Row(
               children: [
                 GestureDetector(
@@ -129,7 +115,7 @@ class OfferFeedCard extends StatelessWidget {
                               child: Text(
                                 post.businessName,
                                 style: theme.textTheme.titleMedium?.copyWith(
-                                  fontSize: 13.5.sp,
+                                  fontSize: 14.sp,
                                   fontWeight: FontWeight.bold,
                                   color: theme.colorScheme.onSurface,
                                 ),
@@ -151,20 +137,39 @@ class OfferFeedCard extends StatelessWidget {
                         ],
                       ),
                       SizedBox(height: 0.2.h),
-                      Text(
-                        '${post.location ?? "Indiranagar"} • $timeAgo',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontSize: 11.sp,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                        ),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 11.5.sp,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                          ),
+                          SizedBox(width: 0.5.w),
+                          Expanded(
+                            child: Text(
+                              '150m away • ${post.location ?? "Indiranagar"} • $timeAgo',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 11.sp,
+                                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.more_horiz_rounded,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
-                  size: 18.sp,
+                IconButton(
+                  icon: Icon(
+                    Icons.more_horiz_rounded,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                    size: 18.sp,
+                  ),
+                  onPressed: () {},
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
                 ),
               ],
             ),
@@ -173,7 +178,7 @@ class OfferFeedCard extends StatelessWidget {
           // 2. Offer Image (Inset with Rounded Corners - 16:9 Aspect Ratio)
           if (post.image != null && post.image!.isNotEmpty)
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 3.5.w),
+              padding: EdgeInsets.symmetric(horizontal: 4.w),
               child: GestureDetector(
                 onTap: () => onProfileTap(context),
                 child: Stack(
@@ -202,25 +207,65 @@ class OfferFeedCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // Badge overlay (Glassmorphism Pill)
+                    // Bright Green Tag Badge Overlay (Matching Figma Top-Left)
                     Positioned(
-                      top: 10,
-                      left: 10,
+                      top: 12,
+                      left: 12,
                       child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 2.5.w, vertical: 0.5.h),
+                        padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.6.h),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.white10, width: 0.5),
+                          color: const Color(0xFF22C55E),
+                          borderRadius: BorderRadius.circular(12.sp),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.15),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Text(
                           badgeText,
                           style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 9.sp,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.5,
+                            color: Colors.black,
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.3,
                           ),
+                        ),
+                      ),
+                    ),
+                    // Bottom-Left Status Badge (Open Now • Closes 1 AM)
+                    Positioned(
+                      bottom: 12,
+                      left: 12,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 2.5.w, vertical: 0.5.h),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.75),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF22C55E),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            SizedBox(width: 1.5.w),
+                            Text(
+                              'Open Now • Closes 1 AM',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 9.5.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -231,22 +276,15 @@ class OfferFeedCard extends StatelessWidget {
           
           // 3. Info & Actions
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 3.5.w, vertical: 3.w),
+            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Heart, Comment, Share, Bookmark row
+                // Heart & Share side-by-side (tight spacing per Figma screenshot), Bookmark on far right
                 Row(
                   children: [
                     HeartButton(post: post),
-                    SizedBox(width: 4.5.w),
-                    IconButton(
-                      icon: Icon(CupertinoIcons.chat_bubble, color: theme.colorScheme.onSurface, size: 17.5.sp),
-                      onPressed: () => context.push('/posts/${post.id}/comments', extra: post),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
-                    SizedBox(width: 4.5.w),
+                    SizedBox(width: 2.w), // Tight spacing matching Figma
                     IconButton(
                       icon: Icon(CupertinoIcons.paperplane, color: theme.colorScheme.onSurface, size: 17.sp),
                       onPressed: () {},
@@ -257,79 +295,74 @@ class OfferFeedCard extends StatelessWidget {
                     const BookmarkButton(),
                   ],
                 ),
-                SizedBox(height: 1.2.h),
-
-                // Views row only (likes moved to HeartButton)
-                Text(
-                  '${post.views} views',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: 11.5.sp,
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                  ),
-                ),
-                SizedBox(height: 0.8.h),
+                SizedBox(height: 1.h),
                 
                 // Title / Main Text Content
                 Text(
                   post.text,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    fontSize: 13.5.sp,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.bold,
                     color: theme.colorScheme.onSurface,
-                    height: 1.35,
+                    height: 1.3,
                   ),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 2.h),
+                SizedBox(height: 1.5.h),
                 
-                // Actions Buttons (View Offer & Navigate)
+                // Actions Buttons (Reserve & Navigate - Matching Figma)
                 Row(
                   children: [
-                    // View Offer Button
+                    // Reserve Button (Figma Spec)
                     Expanded(
                       child: SizedBox(
-                        height: 4.2.h,
-                        child: OutlinedButton(
+                        height: 4.5.h,
+                        child: TextButton.icon(
                           onPressed: () => onProfileTap(context),
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(
-                              color: isDark ? const Color(0xFF2E2E2E) : theme.colorScheme.outline,
-                              width: 1.0,
-                            ),
-                            backgroundColor: isDark ? const Color(0xFF262626) : Colors.grey[50],
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.sp),
-                            ),
+                          icon: Icon(
+                            Icons.access_time_rounded,
+                            size: 15.sp,
+                            color: theme.colorScheme.onSurface,
                           ),
-                          child: Text(
-                            'View Store',
+                          label: Text(
+                            'Reserve',
                             style: TextStyle(
                               color: theme.colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w700,
                               fontSize: 12.5.sp,
+                            ),
+                          ),
+                          style: TextButton.styleFrom(
+                            backgroundColor: isDark
+                                ? const Color(0xFF2C2C2E)
+                                : const Color(0xFFF3F4F6),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.sp),
                             ),
                           ),
                         ),
                       ),
                     ),
                     SizedBox(width: 3.w),
-                    // Navigate Button
+                    // Navigate Button (Figma Spec)
                     Expanded(
                       child: SizedBox(
-                        height: 4.2.h,
+                        height: 4.5.h,
                         child: Container(
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF7C3AED), Color(0xFF9F67FF)],
+                              colors: [
+                                AppColors.primary,
+                                Color(0xFF9F67FF),
+                              ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
                             borderRadius: BorderRadius.circular(12.sp),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF7C3AED).withValues(alpha: 0.25),
+                                color: AppColors.primary.withValues(alpha: 0.25),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
@@ -426,16 +459,23 @@ class _HeartButtonState extends State<HeartButton> with SingleTickerProviderStat
   void _onTap() async {
     final authState = context.read<AuthBloc>().state;
     if (authState is! AuthAuthenticated) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Log in to like posts'),
-          action: SnackBarAction(
-            label: 'Log In',
-            onPressed: () => context.push('/auth'),
-          ),
-        ),
-      );
-      return;
+      final isLoggedIn = await getIt<SecureStorageService>().isLoggedIn();
+      if (!isLoggedIn) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('Log in to like posts'),
+              action: SnackBarAction(
+                label: 'Log In',
+                onPressed: () => context.push('/auth'),
+              ),
+            ),
+          );
+        }
+        return;
+      } else if (mounted) {
+        context.read<AuthBloc>().add(AuthCheckStatusRequested());
+      }
     }
 
     final wasLiked = _isLiked;

@@ -9,6 +9,7 @@ import 'core/config/env_config.dart';
 import 'core/di/dependency_injection.dart';
 import 'core/storage/secure_storage_service.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/auth/presentation/bloc/auth_event.dart';
 import 'features/auth/presentation/bloc/auth_state.dart';
 import 'features/business/presentation/bloc/business_bloc.dart';
 import 'features/business/presentation/bloc/business_event.dart';
@@ -73,7 +74,7 @@ class OfferSocialApp extends StatelessWidget {
               providers: [
                 // Global AuthBloc — singleton; all screens react to login/logout
                 BlocProvider<AuthBloc>.value(
-                  value: getIt<AuthBloc>(),
+                  value: getIt<AuthBloc>()..add(AuthCheckStatusRequested()),
                 ),
                 // Global BusinessBloc — singleton; loaded when auth succeeds
                 BlocProvider<BusinessBloc>.value(

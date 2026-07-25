@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/theme/app_colors.dart';
 
 class FlashSaleStoryCard extends StatelessWidget {
   final String storyId;
@@ -29,16 +28,21 @@ class FlashSaleStoryCard extends StatelessWidget {
         padding: const EdgeInsets.only(right: 12),
         child: Column(
           children: [
-            // Circular Avatar Container with Gradient Story Ring
+            // Circular Avatar Container with Gradient Story Ring & Centered Time Badge
             Stack(
-              alignment: Alignment.bottomRight,
+              clipBehavior: Clip.none,
+              alignment: Alignment.bottomCenter,
               children: [
                 Container(
                   padding: const EdgeInsets.all(2.5),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
-                      colors: [AppColors.gradientStoryStart, AppColors.gradientStoryEnd],
+                      colors: [
+                        theme.colorScheme.primary,
+                        const Color(0xFFEC4899),
+                        const Color(0xFFF97316),
+                      ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -46,30 +50,28 @@ class FlashSaleStoryCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
-                      // Always match the actual scaffold background — never hardcode
                       color: theme.scaffoldBackgroundColor,
                       shape: BoxShape.circle,
                     ),
                     child: CircleAvatar(
                       radius: 28,
-                      backgroundColor: theme.colorScheme.surface,
+                      backgroundColor: theme.colorScheme.surfaceVariant,
                       backgroundImage: CachedNetworkImageProvider(imageUrl),
                     ),
                   ),
                 ),
                 
-                // Overlaid Time Remaining Badge
+                // Centered Overlaid Time Remaining Badge (Figma Spec)
                 Positioned(
-                  bottom: 0,
-                  right: 0,
+                  bottom: -4,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
-                      color: AppColors.secondary,
+                      color: theme.colorScheme.primary,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: theme.scaffoldBackgroundColor,
-                        width: 1.5,
+                        width: 2,
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -91,30 +93,18 @@ class FlashSaleStoryCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             
-            // Business Name
-            Text(
-              businessName,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
-                color: theme.colorScheme.onSurface,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            
-            // Offer Title
+            // Business Name Label
             SizedBox(
-              width: 70,
+              width: 72,
               child: Text(
-                offerTitle,
+                businessName,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 11.5,
+                  color: theme.colorScheme.onSurface,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

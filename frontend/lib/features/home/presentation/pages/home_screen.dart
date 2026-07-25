@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/error_state_widget.dart';
 import '../../../../core/presentation/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../business/presentation/bloc/business_bloc.dart';
 import '../../../business/presentation/bloc/business_event.dart';
@@ -31,6 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    context.read<AuthBloc>().add(AuthCheckStatusRequested());
     context.read<HomeBloc>().add(LoadHomeData());
     _loadBusinessIfAuthenticated();
   }
@@ -174,57 +176,72 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildCustomHeader(BuildContext context, bool isDark) {
     final theme = Theme.of(context);
     final locationState = context.watch<LocationBloc>().state;
-    String activeCity = 'Bengaluru';
+    String activeCity = 'MG Road, Bengaluru';
     if (locationState is LocationLoadSuccess) {
       activeCity = locationState.location.cityName;
     }
 
+    final purpleAccent = AppColors.primary;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.2.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          // Location Selector (Matching Figma)
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => context.push('/location-select'),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.location_on_rounded,
-                  color: isDark ? AppColors.accentYellow : AppColors.primary,
-                  size: 20.sp,
+                // Purple Icon Container Badge
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: purpleAccent.withValues(alpha: isDark ? 0.2 : 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.location_on_rounded,
+                    color: purpleAccent,
+                    size: 18.sp,
+                  ),
                 ),
-                const SizedBox(width: 8.0),
+                const SizedBox(width: 10.0),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Upper caption text
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          activeCity,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontSize: 15.5.sp,
-                            fontWeight: FontWeight.w800,
-                            color: theme.colorScheme.onSurface,
-                            letterSpacing: -0.3,
+                          'CURRENT LOCATION',
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w700,
+                            color: purpleAccent,
+                            letterSpacing: 0.5,
                           ),
                         ),
-                        const SizedBox(width: 4.0),
+                        const SizedBox(width: 2.0),
                         Icon(
                           Icons.keyboard_arrow_down_rounded,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                          size: 15.sp,
+                          color: purpleAccent,
+                          size: 14.sp,
                         ),
                       ],
                     ),
+                    const SizedBox(height: 2.0),
                     Text(
-                      'Tap to change location',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 10.5.sp,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                      activeCity,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 14.5.sp,
+                        fontWeight: FontWeight.w800,
+                        color: theme.colorScheme.onSurface,
                       ),
                     ),
                   ],
@@ -232,29 +249,44 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          Stack(
-            alignment: Alignment.center,
+          
+          // Right Actions: Notification Bell & Profile Avatar
+          Row(
             children: [
-              IconButton(
-                icon: Icon(
-                  Icons.notifications_outlined,
-                  color: theme.colorScheme.onSurface,
-                  size: 20.sp,
-                ),
-                onPressed: () {},
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-              Positioned(
-                top: 2,
-                right: 2,
-                child: Container(
-                  width: 6,
-                  height: 6,
-                  decoration: const BoxDecoration(
-                    color: Colors.redAccent,
-                    shape: BoxShape.circle,
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  IconButton(
+                    icon: Icon(
+                      Icons.notifications_outlined,
+                      color: theme.colorScheme.onSurface,
+                      size: 20.sp,
+                    ),
+                    onPressed: () => context.push('/notifications'),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
                   ),
+                  Positioned(
+                    top: 2,
+                    right: 2,
+                    child: Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: Colors.redAccent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(width: 3.w),
+              GestureDetector(
+                onTap: () => context.push('/profile'),
+                child: CircleAvatar(
+                  radius: 17,
+                  backgroundColor: theme.colorScheme.surfaceVariant,
+                  backgroundImage: const NetworkImage('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80'),
                 ),
               ),
             ],

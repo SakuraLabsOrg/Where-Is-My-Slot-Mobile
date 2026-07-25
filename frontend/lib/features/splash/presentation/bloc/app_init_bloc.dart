@@ -1,5 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/di/dependency_injection.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
 import 'app_init_event.dart';
 import 'app_init_state.dart';
 
@@ -33,9 +36,11 @@ class AppInitBloc extends Bloc<AppInitEvent, AppInitState> {
       emit(const AppInitInProgress('Fetching user profile...'));
       final result = await _authRepository.getMe();
       if (result.isSuccess) {
+        getIt<AuthBloc>().add(AuthCheckStatusRequested());
         emit(const AppInitSuccess(isAuthenticated: true));
       } else {
         await _authRepository.logout();
+        getIt<AuthBloc>().add(AuthCheckStatusRequested());
         emit(const AppInitSuccess(isAuthenticated: false));
       }
     } catch (e) {

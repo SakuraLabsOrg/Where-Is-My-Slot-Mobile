@@ -4,7 +4,7 @@ import '../../../../core/presentation/widgets/skeleton_loader.dart';
 import '../../../flash_sales/domain/entities/flash_sale_entity.dart';
 import 'flash_sale_story_card.dart';
 
-class FlashDealsSection extends StatefulWidget {
+class FlashDealsSection extends StatelessWidget {
   final List<FlashDealEntity> deals;
   final bool isLoading;
 
@@ -13,32 +13,6 @@ class FlashDealsSection extends StatefulWidget {
     this.deals = const [],
     this.isLoading = false,
   });
-
-  @override
-  State<FlashDealsSection> createState() => _FlashDealsSectionState();
-}
-
-class _FlashDealsSectionState extends State<FlashDealsSection>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _pulseController;
-  late Animation<double> _pulseAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 1),
-    )..repeat(reverse: true);
-    _pulseAnimation =
-        Tween<double>(begin: 0.5, end: 1.0).animate(_pulseController);
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,43 +30,25 @@ class _FlashDealsSectionState extends State<FlashDealsSection>
               Text(
                 'Flash Deals',
                 style: theme.textTheme.displayMedium?.copyWith(
-                  fontSize: 18.sp,
+                  fontSize: 17.5.sp,
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurface,
                 ),
               ),
-              Row(
-                children: [
-                  FadeTransition(
-                    opacity: _pulseAnimation,
-                    child: Container(
-                      width: 2.w,
-                      height: 2.w,
-                      decoration: const BoxDecoration(
-                        color: Colors.redAccent,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 0.5.h),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  'Live Now',
+                  style: TextStyle(
+                    color: theme.colorScheme.primary,
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.bold,
                   ),
-                  SizedBox(width: 1.5.w),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: 2.5.w, vertical: 0.6.h),
-                    decoration: BoxDecoration(
-                      color: Colors.redAccent.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12.sp),
-                    ),
-                    child: Text(
-                      'LIVE NOW',
-                      style: TextStyle(
-                        color: Colors.redAccent,
-                        fontSize: 11.5.sp,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
@@ -100,7 +56,7 @@ class _FlashDealsSectionState extends State<FlashDealsSection>
         SizedBox(height: 1.5.h),
         SizedBox(
           height: 110,
-          child: widget.isLoading
+          child: isLoading
               ? ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: 5.w),
@@ -119,7 +75,7 @@ class _FlashDealsSectionState extends State<FlashDealsSection>
                     ),
                   ),
                 )
-              : widget.deals.isEmpty
+              : deals.isEmpty
                   ? Padding(
                       padding: EdgeInsets.symmetric(horizontal: 5.w),
                       child: Center(
@@ -134,9 +90,9 @@ class _FlashDealsSectionState extends State<FlashDealsSection>
                   : ListView.builder(
                       scrollDirection: Axis.horizontal,
                       padding: EdgeInsets.symmetric(horizontal: 5.w),
-                      itemCount: widget.deals.length,
+                      itemCount: deals.length,
                       itemBuilder: (context, index) {
-                        final deal = widget.deals[index];
+                        final deal = deals[index];
                         return FlashSaleStoryCard(
                           storyId: deal.id,
                           businessName: deal.businessId, // businessName not in API
