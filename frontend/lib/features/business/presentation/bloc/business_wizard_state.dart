@@ -29,7 +29,10 @@ class BusinessWizardState extends Equatable {
   final double latitude;
   final double longitude;
 
-  // Step 3: Details & Operating Hours
+  // Step 4: Timings & Step 5: Facilities & Parking
+  final List<String> openDays;
+  final Map<String, Map<String, String>> dayTimings;
+  final bool providesParking;
   final int parkingSlots;
   final int bikeSlots;
   final bool valetAvailable;
@@ -41,7 +44,7 @@ class BusinessWizardState extends Equatable {
   final String openTime;
   final String closeTime;
 
-  // Step 4: Uploads & Verification Proofs
+  // Step 6: Uploads & Verification Proofs
   final List<String> images;
   final String logoUrl;
   final String coverPhotoUrl;
@@ -52,7 +55,7 @@ class BusinessWizardState extends Equatable {
     this.currentStep = 1,
     this.name = '',
     this.tagline = '',
-    this.category = 'Retail & Shopping',
+    this.category = '',
     this.subCategory = '',
     this.description = '',
     this.contactPerson = '',
@@ -72,16 +75,19 @@ class BusinessWizardState extends Equatable {
     this.pincode = '',
     this.latitude = 12.9716,
     this.longitude = 77.5946,
-    this.parkingSlots = 10,
-    this.bikeSlots = 15,
+    this.openDays = const [],
+    this.dayTimings = const {},
+    this.providesParking = false,
+    this.parkingSlots = 0,
+    this.bikeSlots = 0,
     this.valetAvailable = false,
     this.valetCapacity = 0,
-    this.amenities = const ['Wi-Fi', 'AC', 'Card Payment'],
-    this.paymentMethods = const ['UPI', 'Credit Card', 'Cash'],
+    this.amenities = const [],
+    this.paymentMethods = const [],
     this.petPolicy = 'Not Allowed',
-    this.seating = const ['Indoor'],
-    this.openTime = '09:00 AM',
-    this.closeTime = '10:00 PM',
+    this.seating = const [],
+    this.openTime = '',
+    this.closeTime = '',
     this.images = const [],
     this.logoUrl = '',
     this.coverPhotoUrl = '',
@@ -113,6 +119,9 @@ class BusinessWizardState extends Equatable {
     String? pincode,
     double? latitude,
     double? longitude,
+    List<String>? openDays,
+    Map<String, Map<String, String>>? dayTimings,
+    bool? providesParking,
     int? parkingSlots,
     int? bikeSlots,
     bool? valetAvailable,
@@ -153,6 +162,9 @@ class BusinessWizardState extends Equatable {
       pincode: pincode ?? this.pincode,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
+      openDays: openDays ?? this.openDays,
+      dayTimings: dayTimings ?? this.dayTimings,
+      providesParking: providesParking ?? this.providesParking,
       parkingSlots: parkingSlots ?? this.parkingSlots,
       bikeSlots: bikeSlots ?? this.bikeSlots,
       valetAvailable: valetAvailable ?? this.valetAvailable,
@@ -196,6 +208,9 @@ class BusinessWizardState extends Equatable {
         pincode,
         latitude,
         longitude,
+        openDays,
+        dayTimings,
+        providesParking,
         parkingSlots,
         bikeSlots,
         valetAvailable,

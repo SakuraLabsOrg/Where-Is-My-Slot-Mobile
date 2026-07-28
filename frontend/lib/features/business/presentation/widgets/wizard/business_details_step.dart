@@ -59,7 +59,7 @@ class _BusinessDetailsStepState extends State<BusinessDetailsStep> {
   void initState() {
     super.initState();
     final state = context.read<BusinessWizardBloc>().state;
-    _parkingSlots = state.parkingSlots <= 0 ? 10 : state.parkingSlots;
+    _parkingSlots = state.parkingSlots;
     _valetCapacity = state.valetCapacity;
     _valetAvailable = state.valetAvailable;
     _openTimeController = TextEditingController(text: state.openTime);

@@ -96,7 +96,7 @@ class OfferFeedCard extends StatelessWidget {
                   onTap: () => onProfileTap(context),
                   child: CircleAvatar(
                     radius: 4.5.w,
-                    backgroundColor: theme.colorScheme.surfaceVariant,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
                     backgroundImage: post.businessLogo != null && post.businessLogo!.isNotEmpty
                         ? CachedNetworkImageProvider(post.businessLogo!)
                         : const CachedNetworkImageProvider(AppImages.placeholderBusiness),
@@ -199,7 +199,7 @@ class OfferFeedCard extends StatelessWidget {
                               ),
                             ),
                             errorWidget: (context, url, error) => Container(
-                              color: theme.colorScheme.surfaceVariant,
+                              color: theme.colorScheme.surfaceContainerHighest,
                               alignment: Alignment.center,
                               child: const Icon(Icons.broken_image_outlined, size: 30),
                             ),

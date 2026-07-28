@@ -1,4 +1,3 @@
-import '../../../../core/network/network_result.dart';
 
 class ListedBusiness {
   final String id;

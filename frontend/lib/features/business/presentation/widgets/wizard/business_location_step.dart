@@ -221,7 +221,7 @@ class _BusinessLocationStepState extends State<BusinessLocationStep> {
 
                 // Interactive flutter_map OpenStreetMap
                 SizedBox(
-                  height: 25.h,
+                  height: 26.h,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(18),
                     child: Stack(
@@ -257,14 +257,44 @@ class _BusinessLocationStepState extends State<BusinessLocationStep> {
                             ),
                           ],
                         ),
+                        // Floating Controls (Zoom In, Zoom Out, Expand, My Location)
                         Positioned(
-                          bottom: 12,
-                          right: 12,
-                          child: FloatingActionButton.small(
-                            backgroundColor: AppColors.accentYellow,
-                            foregroundColor: AppColors.primaryText,
-                            onPressed: () => _reverseGeocode(_currentLocation),
-                            child: const Icon(Icons.my_location_rounded),
+                          top: 10,
+                          right: 10,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _buildMapBtn(
+                                icon: Icons.add_rounded,
+                                onTap: () {
+                                  final zoom = _mapController.camera.zoom;
+                                  _mapController.move(_mapController.camera.center, zoom + 1);
+                                },
+                                isDark: isDark,
+                              ),
+                              const SizedBox(height: 6),
+                              _buildMapBtn(
+                                icon: Icons.remove_rounded,
+                                onTap: () {
+                                  final zoom = _mapController.camera.zoom;
+                                  _mapController.move(_mapController.camera.center, zoom - 1);
+                                },
+                                isDark: isDark,
+                              ),
+                              const SizedBox(height: 6),
+                              _buildMapBtn(
+                                icon: Icons.fullscreen_rounded,
+                                onTap: () => _showExpandedMapModal(context, isDark),
+                                isDark: isDark,
+                              ),
+                              const SizedBox(height: 6),
+                              _buildMapBtn(
+                                icon: Icons.my_location_rounded,
+                                onTap: () => _reverseGeocode(_currentLocation),
+                                isDark: isDark,
+                                isAccent: true,
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -420,6 +450,170 @@ class _BusinessLocationStepState extends State<BusinessLocationStep> {
         borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: AppColors.accentYellow, width: 1.8),
       ),
+    );
+  }
+
+  Widget _buildMapBtn({
+    required IconData icon,
+    required VoidCallback onTap,
+    required bool isDark,
+    bool isAccent = false,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: isAccent
+                ? AppColors.accentYellow
+                : (isDark ? const Color(0xFF262630) : Colors.white),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: isDark ? AppColors.darkBorder : AppColors.border,
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.15),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Icon(
+            icon,
+            size: 20,
+            color: isAccent
+                ? AppColors.primaryText
+                : (isDark ? Colors.white : Colors.black87),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showExpandedMapModal(BuildContext context, bool isDark) {
+    showDialog(
+      context: context,
+      useSafeArea: false,
+      builder: (ctx) {
+        LatLng tempLocation = _currentLocation;
+        final MapController dialogMapController = MapController();
+
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Scaffold(
+              backgroundColor: isDark ? const Color(0xFF181820) : Colors.white,
+              appBar: AppBar(
+                backgroundColor: isDark ? const Color(0xFF22222B) : Colors.white,
+                elevation: 0,
+                title: Text(
+                  'Full Location Map',
+                  style: TextStyle(
+                    color: isDark ? Colors.white : AppColors.primaryText,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16.sp,
+                  ),
+                ),
+                leading: IconButton(
+                  icon: Icon(Icons.close_rounded, color: isDark ? Colors.white : AppColors.primaryText),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+              body: Stack(
+                children: [
+                  FlutterMap(
+                    mapController: dialogMapController,
+                    options: MapOptions(
+                      initialCenter: tempLocation,
+                      initialZoom: 15.0,
+                      onTap: (_, point) {
+                        setModalState(() {
+                          tempLocation = point;
+                        });
+                      },
+                    ),
+                    children: [
+                      TileLayer(
+                        urlTemplate: ApiConstants.openStreetMapTileUrl,
+                        userAgentPackageName: 'com.whereismyslot.mobile',
+                      ),
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: tempLocation,
+                            width: 44,
+                            height: 44,
+                            child: const Icon(Icons.location_on_rounded, color: Colors.red, size: 42),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  // Floating Controls
+                  Positioned(
+                    top: 16,
+                    right: 16,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildMapBtn(
+                          icon: Icons.add_rounded,
+                          onTap: () {
+                            final zoom = dialogMapController.camera.zoom;
+                            dialogMapController.move(dialogMapController.camera.center, zoom + 1);
+                          },
+                          isDark: isDark,
+                        ),
+                        const SizedBox(height: 8),
+                        _buildMapBtn(
+                          icon: Icons.remove_rounded,
+                          onTap: () {
+                            final zoom = dialogMapController.camera.zoom;
+                            dialogMapController.move(dialogMapController.camera.center, zoom - 1);
+                          },
+                          isDark: isDark,
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Bottom Confirm Button
+                  Positioned(
+                    bottom: 30,
+                    left: 20,
+                    right: 20,
+                    child: SizedBox(
+                      height: 50,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          setState(() {
+                            _currentLocation = tempLocation;
+                          });
+                          _mapController.move(tempLocation, 15.0);
+                          _reverseGeocode(tempLocation);
+                          Navigator.of(context).pop();
+                        },
+                        icon: const Icon(Icons.check_circle_rounded),
+                        label: const Text('Confirm Location', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.accentYellow,
+                          foregroundColor: AppColors.primaryText,
+                          elevation: 4,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

@@ -65,7 +65,7 @@ class RecentBusinessCard extends StatelessWidget {
                   ),
                   errorWidget: (context, url, error) => Container(
                     height: 90,
-                    color: theme.colorScheme.surfaceVariant,
+                    color: theme.colorScheme.surfaceContainerHighest,
                     alignment: Alignment.center,
                     child: const Icon(Icons.broken_image_outlined, size: 24),
                   ),

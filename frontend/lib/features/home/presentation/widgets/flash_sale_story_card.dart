@@ -55,7 +55,7 @@ class FlashSaleStoryCard extends StatelessWidget {
                     ),
                     child: CircleAvatar(
                       radius: 28,
-                      backgroundColor: theme.colorScheme.surfaceVariant,
+                      backgroundColor: theme.colorScheme.surfaceContainerHighest,
                       backgroundImage: CachedNetworkImageProvider(imageUrl),
                     ),
                   ),

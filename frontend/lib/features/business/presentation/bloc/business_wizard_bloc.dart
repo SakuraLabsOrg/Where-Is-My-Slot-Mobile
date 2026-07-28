@@ -7,6 +7,10 @@ part 'business_wizard_state.dart';
 class BusinessWizardBloc extends Bloc<BusinessWizardEvent, BusinessWizardState> {
   BusinessWizardBloc() : super(const BusinessWizardState()) {
     on<BusinessWizardStepChanged>(_onStepChanged);
+    on<BusinessWizardIdentityUpdated>(_onIdentityUpdated);
+    on<BusinessWizardContactUpdated>(_onContactUpdated);
+    on<BusinessWizardTimingsUpdated>(_onTimingsUpdated);
+    on<BusinessWizardFacilitiesUpdated>(_onFacilitiesUpdated);
     on<BusinessWizardInfoUpdated>(_onInfoUpdated);
     on<BusinessWizardLocationUpdated>(_onLocationUpdated);
     on<BusinessWizardDetailsUpdated>(_onDetailsUpdated);
@@ -15,6 +19,47 @@ class BusinessWizardBloc extends Bloc<BusinessWizardEvent, BusinessWizardState> 
 
   void _onStepChanged(BusinessWizardStepChanged event, Emitter<BusinessWizardState> emit) {
     emit(state.copyWith(currentStep: event.step));
+  }
+
+  void _onTimingsUpdated(BusinessWizardTimingsUpdated event, Emitter<BusinessWizardState> emit) {
+    emit(state.copyWith(
+      openDays: event.openDays,
+      dayTimings: event.dayTimings,
+      openTime: event.openTime,
+      closeTime: event.closeTime,
+    ));
+  }
+
+  void _onFacilitiesUpdated(BusinessWizardFacilitiesUpdated event, Emitter<BusinessWizardState> emit) {
+    emit(state.copyWith(
+      providesParking: event.providesParking,
+      parkingSlots: event.parkingSlots,
+      valetAvailable: event.valetAvailable,
+      valetCapacity: event.valetCapacity,
+      amenities: event.amenities,
+      paymentMethods: event.paymentMethods,
+    ));
+  }
+
+  void _onIdentityUpdated(BusinessWizardIdentityUpdated event, Emitter<BusinessWizardState> emit) {
+    emit(state.copyWith(
+      name: event.name,
+      tagline: event.tagline,
+      category: event.category,
+      subCategory: event.subCategory,
+      description: event.description,
+      establishedYear: event.establishedYear,
+    ));
+  }
+
+  void _onContactUpdated(BusinessWizardContactUpdated event, Emitter<BusinessWizardState> emit) {
+    emit(state.copyWith(
+      contactPerson: event.contactPerson,
+      gst: event.gst,
+      phone: event.phone,
+      whatsapp: event.whatsapp,
+      website: event.website,
+    ));
   }
 
   void _onInfoUpdated(BusinessWizardInfoUpdated event, Emitter<BusinessWizardState> emit) {

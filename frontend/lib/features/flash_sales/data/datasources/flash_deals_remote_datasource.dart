@@ -26,7 +26,7 @@ class FlashDealsRemoteDataSource {
           'offer': offer,
           'image': image,
           'type': type,
-          if (navigateLink != null) 'navigateLink': navigateLink,
+          'navigateLink': ?navigateLink,
           if (activeUntil != null) 'activeUntil': activeUntil.toIso8601String(),
         },
       );

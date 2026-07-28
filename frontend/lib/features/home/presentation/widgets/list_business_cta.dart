@@ -114,7 +114,7 @@ class ListBusinessCTA extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 6.w,
-                backgroundColor: theme.colorScheme.surfaceVariant,
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
                 backgroundImage: logoUrl != null
                     ? CachedNetworkImageProvider(logoUrl)
                     : const CachedNetworkImageProvider(AppImages.placeholderBusiness),

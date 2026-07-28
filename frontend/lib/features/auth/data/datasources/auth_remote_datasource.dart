@@ -88,8 +88,8 @@ class AuthRemoteDataSource {
     return _apiClient.get<Map<String, dynamic>>(
       ApiConstants.authCheckAvailability,
       queryParameters: {
-        if (username != null) 'username': username,
-        if (email != null) 'email': email,
+        'username': ?username,
+        'email': ?email,
       },
     );
   }

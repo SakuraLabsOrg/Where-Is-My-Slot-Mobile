@@ -23,9 +23,9 @@ class PostsRemoteDataSource {
         ApiConstants.posts,
         data: {
           'text': text,
-          if (image != null) 'image': image,
+          'image': ?image,
           if (tags.isNotEmpty) 'tags': tags,
-          if (location != null) 'location': location,
+          'location': ?location,
         },
       );
 

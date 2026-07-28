@@ -71,7 +71,7 @@ class PopularBusinessCard extends StatelessWidget {
                 ),
                 errorWidget: (context, url, error) => Container(
                   height: 95,
-                  color: theme.colorScheme.surfaceVariant,
+                  color: theme.colorScheme.surfaceContainerHighest,
                   alignment: Alignment.center,
                   child: const Icon(Icons.broken_image_outlined, size: 24),
                 ),

@@ -15,6 +15,104 @@ class BusinessWizardStepChanged extends BusinessWizardEvent {
   List<Object?> get props => [step];
 }
 
+class BusinessWizardIdentityUpdated extends BusinessWizardEvent {
+  final String name;
+  final String tagline;
+  final String category;
+  final String subCategory;
+  final String description;
+  final String establishedYear;
+
+  const BusinessWizardIdentityUpdated({
+    required this.name,
+    required this.tagline,
+    required this.category,
+    this.subCategory = '',
+    required this.description,
+    required this.establishedYear,
+  });
+
+  @override
+  List<Object?> get props => [
+        name,
+        tagline,
+        category,
+        subCategory,
+        description,
+        establishedYear,
+      ];
+}
+
+class BusinessWizardContactUpdated extends BusinessWizardEvent {
+  final String contactPerson;
+  final String gst;
+  final String phone;
+  final String whatsapp;
+  final String website;
+
+  const BusinessWizardContactUpdated({
+    required this.contactPerson,
+    required this.gst,
+    required this.phone,
+    required this.whatsapp,
+    required this.website,
+  });
+
+  @override
+  List<Object?> get props => [
+        contactPerson,
+        gst,
+        phone,
+        whatsapp,
+        website,
+      ];
+}
+
+class BusinessWizardTimingsUpdated extends BusinessWizardEvent {
+  final List<String> openDays;
+  final Map<String, Map<String, String>> dayTimings;
+  final String openTime;
+  final String closeTime;
+
+  const BusinessWizardTimingsUpdated({
+    required this.openDays,
+    required this.dayTimings,
+    required this.openTime,
+    required this.closeTime,
+  });
+
+  @override
+  List<Object?> get props => [openDays, dayTimings, openTime, closeTime];
+}
+
+class BusinessWizardFacilitiesUpdated extends BusinessWizardEvent {
+  final bool providesParking;
+  final int parkingSlots;
+  final bool valetAvailable;
+  final int valetCapacity;
+  final List<String> amenities;
+  final List<String> paymentMethods;
+
+  const BusinessWizardFacilitiesUpdated({
+    required this.providesParking,
+    required this.parkingSlots,
+    required this.valetAvailable,
+    required this.valetCapacity,
+    required this.amenities,
+    required this.paymentMethods,
+  });
+
+  @override
+  List<Object?> get props => [
+        providesParking,
+        parkingSlots,
+        valetAvailable,
+        valetCapacity,
+        amenities,
+        paymentMethods,
+      ];
+}
+
 class BusinessWizardInfoUpdated extends BusinessWizardEvent {
   final String name;
   final String tagline;

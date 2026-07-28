@@ -285,7 +285,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () => context.push('/profile'),
                 child: CircleAvatar(
                   radius: 17,
-                  backgroundColor: theme.colorScheme.surfaceVariant,
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
                   backgroundImage: const NetworkImage('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80'),
                 ),
               ),

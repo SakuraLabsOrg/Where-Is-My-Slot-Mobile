@@ -564,7 +564,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                               imageUrl: postImg.isNotEmpty ? postImg : logoUrl,
                               fit: BoxFit.cover,
                               errorWidget: (context, url, error) => Container(
-                                color: theme.colorScheme.surfaceVariant,
+                                color: theme.colorScheme.surfaceContainerHighest,
                                 alignment: Alignment.center,
                                 child: Icon(Icons.storefront_rounded, color: theme.colorScheme.primary),
                               ),
