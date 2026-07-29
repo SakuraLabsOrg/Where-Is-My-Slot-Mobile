@@ -95,6 +95,45 @@ class AuthRemoteDataSource {
   }
 
   // ---------------------------------------------------------------------------
+  // Business Auth (/business-auth)
+  // ---------------------------------------------------------------------------
+
+  /// POST /business-auth/check-email
+  Future<NetworkResult<Map<String, dynamic>>> checkBusinessEmail(String email) async {
+    return _apiClient.post<Map<String, dynamic>>(
+      ApiConstants.businessAuthCheckEmail,
+      data: {'email': email},
+    );
+  }
+
+  /// POST /business-auth/register
+  Future<NetworkResult<Map<String, dynamic>>> businessRegister({
+    required String email,
+    required String password,
+    required String otp,
+  }) async {
+    return _apiClient.post<Map<String, dynamic>>(
+      ApiConstants.businessAuthRegister,
+      data: {
+        'email': email,
+        'password': password,
+        'otp': otp,
+      },
+    );
+  }
+
+  /// POST /business-auth/login
+  Future<NetworkResult<Map<String, dynamic>>> businessLogin({
+    required String email,
+    required String password,
+  }) async {
+    return _apiClient.post<Map<String, dynamic>>(
+      ApiConstants.businessAuthLogin,
+      data: {'email': email, 'password': password},
+    );
+  }
+
+  // ---------------------------------------------------------------------------
   // Authenticated endpoints
   // ---------------------------------------------------------------------------
 
@@ -116,4 +155,5 @@ class AuthRemoteDataSource {
     );
   }
 }
+
 

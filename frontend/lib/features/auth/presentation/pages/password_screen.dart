@@ -52,15 +52,12 @@ class _PasswordScreenState extends State<PasswordScreen> {
 
         if (isBusinessFlow) {
           // Business onboarding flow: SKIP user profile setup! Go directly to OTP verification.
-          final cleanEmail = widget.email!.split('@').first.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '');
-          final firstEnc = Uri.encodeComponent('Business');
-          final lastEnc = Uri.encodeComponent('Partner');
-          final userEnc = Uri.encodeComponent(cleanEmail.isEmpty ? 'biz_partner' : cleanEmail);
-          context.push('/auth/otp?email=$emailEnc&password=$passEnc&firstName=$firstEnc&lastName=$lastEnc&username=$userEnc$redirect');
+          context.push('/auth/otp?email=$emailEnc&password=$passEnc$redirect');
         } else {
           // Standard user registration flow: go to basic profile to input name & username.
           context.push('/auth/basic-profile?email=$emailEnc&password=$passEnc$redirect');
         }
+
       } else {
         // Logged-in flow: set/update password.
         _authBloc.add(AuthSetPasswordRequested(_passwordController.text));

@@ -20,6 +20,14 @@ class ApiConstants {
   static const String authSetPassword = '/auth/set-password';
 
   // ---------------------------------------------------------------------------
+  // Business Auth  (/business-auth)
+  // ---------------------------------------------------------------------------
+  static const String businessAuthCheckEmail = '/business-auth/check-email';
+  static const String businessAuthRegister = '/business-auth/register';
+  static const String businessAuthLogin = '/business-auth/login';
+
+
+  // ---------------------------------------------------------------------------
   // Businesses  (/businesses)
   // ---------------------------------------------------------------------------
   static const String businessesExplore = '/businesses/explore';

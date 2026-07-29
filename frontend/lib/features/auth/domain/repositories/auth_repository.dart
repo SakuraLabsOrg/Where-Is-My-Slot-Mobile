@@ -33,11 +33,28 @@ abstract class AuthRepository {
     String? email,
   });
 
+  /// Check if email already has a business account (uses /business-auth/check-email).
+  Future<NetworkResult<bool>> checkBusinessEmailExists(String email);
+
+  /// Register a new business — POST /business-auth/register
+  Future<NetworkResult<UserEntity>> businessRegister({
+    required String email,
+    required String password,
+    required String otp,
+  });
+
+  /// Business login — POST /business-auth/login
+  Future<NetworkResult<UserEntity>> businessLogin({
+    required String email,
+    required String password,
+  });
+
   /// Login with email + password — POST /auth/login
   Future<NetworkResult<UserEntity>> login({
     required String email,
     required String password,
   });
+
 
   /// Change / set password — POST /auth/set-password
   Future<NetworkResult<void>> setPassword({

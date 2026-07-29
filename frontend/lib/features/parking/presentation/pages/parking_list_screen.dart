@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
 import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/skeleton_loader.dart';
 import '../../../location/presentation/bloc/location_bloc.dart';
 import '../../../location/presentation/bloc/location_state.dart';
@@ -9,7 +9,11 @@ import '../../domain/entities/parking_entity.dart';
 import '../bloc/parking_bloc.dart';
 import '../bloc/parking_event.dart';
 import '../bloc/parking_state.dart';
+import '../widgets/parking_header.dart';
+import '../widgets/parking_search_bar.dart';
+import '../widgets/parking_hero_carousel.dart';
 import '../widgets/parking_card.dart';
+import '../widgets/parking_filter_bottom_sheet.dart';
 
 class ParkingListScreen extends StatefulWidget {
   const ParkingListScreen({super.key});
@@ -20,17 +24,22 @@ class ParkingListScreen extends StatefulWidget {
 
 class _ParkingListScreenState extends State<ParkingListScreen> {
   late ParkingBloc _parkingBloc;
+  final TextEditingController _searchController = TextEditingController();
   bool _isMapView = false;
   String _searchQuery = '';
   final Set<String> _selectedFilters = {};
-
-  final List<String> _filters = ['Free', 'Paid', 'Covered', 'Indoor', 'EV Charging'];
 
   @override
   void initState() {
     super.initState();
     _parkingBloc = getIt<ParkingBloc>();
     _loadParking();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   void _loadParking() {
@@ -42,23 +51,18 @@ class _ParkingListScreenState extends State<ParkingListScreen> {
   List<ParkingAreaEntity> _filterAreas(List<ParkingAreaEntity> areas) {
     return areas.where((p) {
       final matchesSearch = p.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          p.shopName.toLowerCase().contains(_searchQuery.toLowerCase());
-      
-      if (!matchesSearch) return false;
+          p.shopName.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+          p.city.toLowerCase().contains(_searchQuery.toLowerCase());
 
+      if (!matchesSearch) return false;
       if (_selectedFilters.isEmpty) return true;
 
-      bool matchesFilters = true;
-      if (_selectedFilters.contains('Free') && p.entryFee > 0.0) matchesFilters = false;
-      if (_selectedFilters.contains('Paid') && p.entryFee == 0.0) matchesFilters = false;
-      if (_selectedFilters.contains('Covered') && !p.isCovered) matchesFilters = false;
-      if (_selectedFilters.contains('Indoor') && !p.isIndoor) matchesFilters = false;
-      // EV check looks at slot configs
-      if (_selectedFilters.contains('EV Charging')) {
-        final hasEv = p.floors.any((f) => f.sections.any((s) => s.slots.any((sl) => sl.vehicleType == ParkingVehicleType.ev)));
-        if (!hasEv) matchesFilters = false;
-      }
-      return matchesFilters;
+      bool matches = true;
+      if (_selectedFilters.contains('Free') && p.entryFee > 0.0) matches = false;
+      if (_selectedFilters.contains('Paid') && p.entryFee == 0.0) matches = false;
+      if (_selectedFilters.contains('Covered') && !p.isCovered) matches = false;
+      if (_selectedFilters.contains('Indoor') && !p.isIndoor) matches = false;
+      return matches;
     }).toList();
   }
 
@@ -70,183 +74,91 @@ class _ParkingListScreenState extends State<ParkingListScreen> {
     return BlocProvider.value(
       value: _parkingBloc,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Parking Finder', style: TextStyle(fontWeight: FontWeight.bold)),
-          actions: [
-            IconButton(
-              icon: Icon(_isMapView ? Icons.view_list_rounded : Icons.map_rounded),
-              onPressed: () => setState(() => _isMapView = !_isMapView),
-            ),
-          ],
-        ),
-        body: Column(
-          children: [
-            _buildSearchAndFilters(theme, isDark),
-            Expanded(
-              child: BlocBuilder<ParkingBloc, ParkingState>(
-                builder: (context, state) {
-                  if (state is ParkingLoadInProgress) {
-                    return ListView.builder(
-                      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
-                      itemCount: 3,
-                      itemBuilder: (context, idx) => SkeletonLoader.buildFeedCardSkeleton(context),
-                    );
-                  }
-                  if (state is ParkingLoadFailure) {
-                    return Center(child: Text(state.errorMessage));
-                  }
-                  if (state is ParkingAreasLoadSuccess) {
-                    final filtered = _filterAreas(state.areas);
-                    if (filtered.isEmpty) {
-                      return const Center(child: Text('No parking areas match the criteria.'));
-                    }
-                    return _isMapView ? _buildMapView(filtered) : _buildListView(filtered);
-                  }
-                  return const SizedBox();
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+        backgroundColor: theme.scaffoldBackgroundColor,
+        body: SafeArea(
+          bottom: false,
+          child: BlocBuilder<ParkingBloc, ParkingState>(
+            builder: (context, state) {
+              final List<ParkingAreaEntity> areas = state is ParkingAreasLoadSuccess ? state.areas : [];
+              final filtered = _filterAreas(areas);
 
-  Widget _buildSearchAndFilters(ThemeData theme, bool isDark) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
-      child: Column(
-        children: [
-          TextField(
-            onChanged: (val) => setState(() => _searchQuery = val),
-            decoration: InputDecoration(
-              hintText: 'Search parking by store or area...',
-              prefixIcon: const Icon(Icons.search),
-              filled: true,
-              fillColor: isDark ? const Color(0xFF242424) : const Color(0xFFF1F5F9),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12.sp), borderSide: BorderSide.none),
-            ),
-          ),
-          SizedBox(height: 1.5.h),
-          SizedBox(
-            height: 4.2.h,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: _filters.length,
-              itemBuilder: (context, idx) {
-                final filter = _filters[idx];
-                final isSelected = _selectedFilters.contains(filter);
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8.0),
-                  child: FilterChip(
-                    label: Text(filter, style: TextStyle(fontSize: 12.sp, color: isSelected ? Colors.black : theme.colorScheme.onSurface)),
-                    selected: isSelected,
-                    onSelected: (selected) {
-                      setState(() {
-                        if (selected) {
-                          _selectedFilters.add(filter);
-                        } else {
-                          _selectedFilters.remove(filter);
-                        }
-                      });
-                    },
+              return CustomScrollView(
+                physics: const BouncingScrollPhysics(),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ParkingHeader(
+                          locationName: 'Kochi, Kerala',
+                          totalLocations: areas.length,
+                          isMapView: _isMapView,
+                          onToggleView: () => setState(() => _isMapView = !_isMapView),
+                        ),
+                        ParkingSearchBar(
+                          controller: _searchController,
+                          onChanged: (v) => setState(() => _searchQuery = v),
+                          selectedFilters: _selectedFilters,
+                          onFilterToggled: (filter) {
+                            setState(() {
+                              if (_selectedFilters.contains(filter)) {
+                                _selectedFilters.remove(filter);
+                              } else {
+                                _selectedFilters.add(filter);
+                              }
+                            });
+                          },
+                          onFilterSheetTap: () => ParkingFilterBottomSheet.show(context),
+                        ),
+                      ],
+                    ),
                   ),
-                );
-              },
-            ),
+
+                  if (state is ParkingLoadInProgress)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: SkeletonLoader.buildFeedCardSkeleton(context),
+                      ),
+                    )
+                  else if (state is ParkingLoadFailure)
+                    SliverToBoxAdapter(
+                      child: Center(child: Text(state.errorMessage)),
+                    )
+                  else ...[
+                    SliverToBoxAdapter(
+                      child: ParkingHeroCarousel(areas: areas),
+                    ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                        child: Text(
+                          'All Nearby Parking (${filtered.length})',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? AppColors.darkPrimaryText : AppColors.primaryText,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) => ParkingCard(parking: filtered[index]),
+                          childCount: filtered.length,
+                        ),
+                      ),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 100)),
+                  ],
+                ],
+              );
+            },
           ),
-        ],
+        ),
       ),
     );
   }
-
-  Widget _buildListView(List<ParkingAreaEntity> areas) {
-    return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
-      itemCount: areas.length,
-      itemBuilder: (context, idx) => ParkingCard(parking: areas[idx]),
-    );
-  }
-
-  Widget _buildMapView(List<ParkingAreaEntity> areas) {
-    return _buildFallbackMap(context, areas);
-  }
-
-  Widget _buildFallbackMap(BuildContext context, List<ParkingAreaEntity> areas) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Container(
-      color: isDark ? const Color(0xFF121214) : const Color(0xFFF8FAFC),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CustomPaint(
-            painter: _FallbackMapGridPainter(isDark: isDark),
-            child: Container(),
-          ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.map_outlined,
-                size: 28.sp,
-                color: isDark ? Colors.white30 : Colors.black26,
-              ),
-              SizedBox(height: 1.5.h),
-              Text(
-                'Parking Map Grid (Deferred to Future Release)',
-                style: TextStyle(
-                  color: isDark ? Colors.white70 : Colors.black54,
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              SizedBox(height: 1.h),
-              Text(
-                'Showing ${areas.length} parking locations nearby:',
-                style: TextStyle(
-                  color: isDark ? Colors.white38 : Colors.black38,
-                  fontSize: 12.sp,
-                ),
-              ),
-              SizedBox(height: 1.h),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: areas.map((p) => Chip(
-                  avatar: const Icon(Icons.local_parking, size: 16),
-                  label: Text('${p.name} (${p.availableSlotsCount} slots)'),
-                )).toList(),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FallbackMapGridPainter extends CustomPainter {
-  final bool isDark;
-  _FallbackMapGridPainter({required this.isDark});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.03)
-      ..strokeWidth = 1.0;
-
-    const step = 40.0;
-    for (double x = 0; x < size.width; x += step) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-    for (double y = 0; y < size.height; y += step) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

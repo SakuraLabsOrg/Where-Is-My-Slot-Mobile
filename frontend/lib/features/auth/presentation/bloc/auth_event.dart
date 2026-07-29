@@ -43,6 +43,30 @@ class AuthLoginRequested extends AuthEvent {
   List<Object?> get props => [email, password];
 }
 
+class AuthBusinessLoginRequested extends AuthEvent {
+  final String email;
+  final String password;
+  const AuthBusinessLoginRequested({required this.email, required this.password});
+
+  @override
+  List<Object?> get props => [email, password];
+}
+
+class AuthBusinessRegisterRequested extends AuthEvent {
+  final String email;
+  final String password;
+  final String otp;
+
+  const AuthBusinessRegisterRequested({
+    required this.email,
+    required this.password,
+    required this.otp,
+  });
+
+  @override
+  List<Object?> get props => [email, password, otp];
+}
+
 class AuthLogoutRequested extends AuthEvent {}
 
 /// Fired when the user submits the registration form.
@@ -68,3 +92,4 @@ class AuthRegisterRequested extends AuthEvent {
   List<Object?> get props =>
       [firstName, lastName, username, email, password, otp];
 }
+

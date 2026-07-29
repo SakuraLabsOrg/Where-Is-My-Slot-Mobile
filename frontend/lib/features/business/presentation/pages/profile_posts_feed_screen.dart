@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../posts/domain/entities/post_entity.dart';
 import '../../../home/presentation/widgets/offer_feed_card.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
 
+/// ProfilePostsFeedScreen displays full-screen vertical swipe browsing
+/// of business posts with theme-adaptive header and compact back button.
 class ProfilePostsFeedScreen extends StatefulWidget {
   final List<PostEntity> posts;
   final int initialIndex;
@@ -26,7 +29,6 @@ class _ProfilePostsFeedScreenState extends State<ProfilePostsFeedScreen> {
   @override
   void initState() {
     super.initState();
-    // Estimate default average card height to be around 450 pixels
     final initialOffset = widget.initialIndex * 460.0;
     _scrollController = ScrollController(initialScrollOffset: initialOffset);
   }
@@ -40,21 +42,28 @@ class _ProfilePostsFeedScreenState extends State<ProfilePostsFeedScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           widget.title,
-          style: theme.textTheme.titleMedium?.copyWith(
+          style: TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 16.sp,
+            fontSize: 16,
+            color: isDark ? AppColors.darkPrimaryText : AppColors.primaryText,
           ),
         ),
-        backgroundColor: Colors.transparent,
+        backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
-        leading: const AppBackButton(),
+        leadingWidth: 52,
+        leading: const Padding(
+          padding: EdgeInsets.all(8.0),
+          child: AppBackButton(size: 32),
+        ),
       ),
       body: ListView.builder(
         controller: _scrollController,

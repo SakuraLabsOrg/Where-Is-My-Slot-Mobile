@@ -44,6 +44,10 @@ class _EmailScreenState extends State<EmailScreen> {
     super.dispose();
   }
 
+  bool get _isBusinessFlow =>
+      widget.redirect != null &&
+      (widget.redirect!.contains('onboarding') || widget.redirect!.contains('business'));
+
   void _onEmailChanged(String val) {
     final email = val.trim();
     final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
@@ -61,7 +65,9 @@ class _EmailScreenState extends State<EmailScreen> {
     });
 
     _emailDebouncer.run(() async {
-      final res = await getIt<ValidationRepository>().checkEmailAvailability(email);
+      final res = _isBusinessFlow
+          ? await getIt<ValidationRepository>().checkBusinessEmailAvailability(email)
+          : await getIt<ValidationRepository>().checkEmailAvailability(email);
       if (!mounted) return;
       setState(() {
         _isCheckingEmail = false;
@@ -81,7 +87,9 @@ class _EmailScreenState extends State<EmailScreen> {
         _isCheckingExists = true;
       });
 
-      final existsResult = await getIt<AuthRepository>().checkEmailExists(email);
+      final existsResult = _isBusinessFlow
+          ? await getIt<AuthRepository>().checkBusinessEmailExists(email)
+          : await getIt<AuthRepository>().checkEmailExists(email);
 
       if (!mounted) return;
       setState(() {
@@ -111,6 +119,7 @@ class _EmailScreenState extends State<EmailScreen> {
       }
     }
   }
+
 
   @override
   Widget build(BuildContext context) {

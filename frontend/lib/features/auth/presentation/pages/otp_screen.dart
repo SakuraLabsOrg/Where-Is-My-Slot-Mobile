@@ -51,10 +51,21 @@ class _OtpScreenState extends State<OtpScreen> {
     super.dispose();
   }
 
+  bool get _isBusinessFlow =>
+      widget.redirect != null &&
+      (widget.redirect!.contains('onboarding') || widget.redirect!.contains('business'));
+
   void _onVerify() {
     if (_formKey.currentState!.validate()) {
       final otp = _otpController.text.trim();
-      if (widget.password != null &&
+      if (_isBusinessFlow && widget.password != null) {
+        // Register business directly via POST /business-auth/register
+        _authBloc.add(AuthBusinessRegisterRequested(
+          email: widget.email,
+          password: widget.password!,
+          otp: otp,
+        ));
+      } else if (widget.password != null &&
           widget.firstName != null &&
           widget.lastName != null &&
           widget.username != null) {
@@ -73,6 +84,7 @@ class _OtpScreenState extends State<OtpScreen> {
       }
     }
   }
+
 
   void _onResend() {
     _authBloc.add(AuthSendOtpRequested(widget.email));

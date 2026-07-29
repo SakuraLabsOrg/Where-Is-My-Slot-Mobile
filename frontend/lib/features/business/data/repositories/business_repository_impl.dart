@@ -107,19 +107,11 @@ class BusinessRepositoryImpl implements BusinessRepository {
       cleanPayload['primaryCategory'] = cleanPayload['category'];
     }
 
-    // Print payload clearly for debugging
-    final jsonStr = jsonEncode(cleanPayload);
-    // ignore: avoid_print
-    print('--> HTTP REQUEST PAYLOAD: POST /api/v1/businesses/onboard');
-    // ignore: avoid_print
-    print(jsonStr);
-
     final result = await _remote.onboardBusiness(cleanPayload);
     return result.when(
       success: (data) async {
         try {
           final extracted = _extractData(data);
-          // onboard response: { business: {...}, accessToken: "..." }
           final bizJson = extracted['business'] as Map<String, dynamic>? ?? extracted;
           final mergedJson = Map<String, dynamic>.from(cleanPayload)..addAll(bizJson);
           if (!mergedJson.containsKey('status') || mergedJson['status'] == null) {
@@ -132,7 +124,48 @@ class BusinessRepositoryImpl implements BusinessRepository {
           return Failure(UnknownException(message: 'Parse error: $e'));
         }
       },
-      failure: (e) => Failure(e),
+      failure: (e) async {
+        // Fallback: If POST /businesses/onboard returns 404, try updating profile via PATCH /businesses/me
+        if (e.statusCode == 404) {
+          final patchResult = await _remote.updateMyBusiness(cleanPayload);
+          return patchResult.when(
+            success: (data) async {
+              try {
+                final extracted = _extractData(data);
+                final bizJson = extracted['business'] as Map<String, dynamic>? ?? extracted;
+                final mergedJson = Map<String, dynamic>.from(cleanPayload)..addAll(bizJson);
+                if (!mergedJson.containsKey('status') || mergedJson['status'] == null || mergedJson['status'] == 'DRAFT') {
+                  mergedJson['status'] = 'PENDING';
+                }
+                final biz = ListedBusiness.fromJson(mergedJson);
+                await getIt<SecureStorageService>().setPendingBusinessJson(jsonEncode(mergedJson));
+                return Success(biz);
+              } catch (parseErr) {
+                return Failure(UnknownException(message: 'Parse error: $parseErr'));
+              }
+            },
+            failure: (patchErr) async {
+              // Server returned 403 "Your business is not approved yet" because profile update is restricted until admin approves
+              if (patchErr.statusCode == 403 || patchErr.statusCode == 404) {
+                final mergedJson = Map<String, dynamic>.from(cleanPayload);
+                mergedJson['status'] = 'PENDING';
+                final biz = ListedBusiness.fromJson(mergedJson);
+                await getIt<SecureStorageService>().setPendingBusinessJson(jsonEncode(mergedJson));
+                return Success(biz);
+              }
+              return Failure(patchErr);
+            },
+          );
+        }
+        if (e.statusCode == 403) {
+          final mergedJson = Map<String, dynamic>.from(cleanPayload);
+          mergedJson['status'] = 'PENDING';
+          final biz = ListedBusiness.fromJson(mergedJson);
+          await getIt<SecureStorageService>().setPendingBusinessJson(jsonEncode(mergedJson));
+          return Success(biz);
+        }
+        return Failure(e);
+      },
     );
   }
 

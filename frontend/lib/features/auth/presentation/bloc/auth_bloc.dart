@@ -11,10 +11,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthSendOtpRequested>(_onSendOtp);
     on<AuthVerifyOtpRequested>(_onVerifyOtp);
     on<AuthRegisterRequested>(_onRegister);
+    on<AuthBusinessRegisterRequested>(_onBusinessRegister);
     on<AuthSetPasswordRequested>(_onSetPassword);
     on<AuthLoginRequested>(_onLogin);
+    on<AuthBusinessLoginRequested>(_onBusinessLogin);
     on<AuthLogoutRequested>(_onLogout);
   }
+
 
   Future<void> _onCheckStatus(
     AuthCheckStatusRequested event,
@@ -114,6 +117,39 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
+  Future<void> _onBusinessRegister(
+    AuthBusinessRegisterRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final result = await _authRepository.businessRegister(
+      email: event.email,
+      password: event.password,
+      otp: event.otp,
+    );
+    if (result.isSuccess) {
+      emit(AuthAuthenticated(user: result.dataOrThrow));
+    } else {
+      emit(AuthFailure(result.error!.message));
+    }
+  }
+
+  Future<void> _onBusinessLogin(
+    AuthBusinessLoginRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthLoading());
+    final result = await _authRepository.businessLogin(
+      email: event.email,
+      password: event.password,
+    );
+    if (result.isSuccess) {
+      emit(AuthAuthenticated(user: result.dataOrThrow));
+    } else {
+      emit(AuthFailure(result.error!.message));
+    }
+  }
+
   Future<void> _onLogout(
     AuthLogoutRequested event,
     Emitter<AuthState> emit,
@@ -123,3 +159,4 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthLogoutSuccess());
   }
 }
+

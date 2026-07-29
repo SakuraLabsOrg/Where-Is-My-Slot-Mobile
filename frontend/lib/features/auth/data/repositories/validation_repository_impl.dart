@@ -47,6 +47,30 @@ class ValidationRepositoryImpl implements ValidationRepository {
   }
 
   @override
+  Future<NetworkResult<bool>> checkBusinessEmailAvailability(String email) async {
+    final result = await _remote.checkBusinessEmail(email);
+    return result.when(
+      success: (data) {
+        final extracted = data['data'] is Map<String, dynamic>
+            ? data['data'] as Map<String, dynamic>
+            : data;
+
+        final isAvailable = (extracted['available'] as bool?) ?? false;
+        return Success(isAvailable);
+      },
+      failure: (e) {
+        if (e.message.toLowerCase().contains('already registered') ||
+            e.statusCode == 400 ||
+            e.statusCode == 409) {
+          return const Success(false);
+        }
+        return Failure(e);
+      },
+    );
+  }
+
+
+  @override
   Future<NetworkResult<bool>> checkUsernameAvailability(String username) async {
     if (isReservedUsername(username) || !isValidUsernameFormat(username)) {
       return const Success(false);

@@ -193,7 +193,7 @@ class _LocationSelectScreenState extends State<LocationSelectScreen> {
                 _buildSearchResultsOverlay(theme, isDark),
                 if (_searchResults.isEmpty) ...[
                   SizedBox(height: 1.2.h),
-                  _buildSuggestionsRow(theme, isDark),
+                //  _buildSuggestionsRow(theme, isDark),
                 ],
               ],
             ),
@@ -211,33 +211,7 @@ class _LocationSelectScreenState extends State<LocationSelectScreen> {
     );
   }
 
-  Widget _buildSuggestionsRow(ThemeData theme, bool isDark) {
-    final suggestions = ['Kochi', 'Bengaluru', 'Mumbai'];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: suggestions.map((city) => Padding(
-          padding: const EdgeInsets.only(right: 6.0),
-          child: ActionChip(
-            label: Text(
-              city,
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: isDark ? Colors.white : Colors.black87,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            backgroundColor: isDark ? const Color(0xFF1E1E20) : Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.sp)),
-            onPressed: () {
-              _searchController.text = city;
-              _searchAddress(city);
-            },
-          ),
-        )).toList(),
-      ),
-    );
-  }
+
 
   Widget _buildSearchBar(ThemeData theme, bool isDark) {
     return Container(
@@ -287,7 +261,7 @@ class _LocationSelectScreenState extends State<LocationSelectScreen> {
         shrinkWrap: true,
         padding: EdgeInsets.symmetric(vertical: 0.5.h),
         itemCount: _searchResults.length,
-        separatorBuilder: (_, __) => Divider(height: 1, color: isDark ? Colors.white10 : Colors.black12),
+        separatorBuilder: (_, index) => Divider(height: 1, color: isDark ? Colors.white10 : Colors.black12),
         itemBuilder: (context, idx) {
           final item = _searchResults[idx];
           final displayName = item['display_name'] as String? ?? '';
@@ -323,13 +297,37 @@ class _LocationSelectScreenState extends State<LocationSelectScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        FloatingActionButton(
-          heroTag: 'gps_fab',
-          backgroundColor: AppColors.accentYellow,
-          onPressed: _getCurrentLocation,
-          child: _isLocating
-              ? const _PulsingLocationIcon()
-              : const Icon(Icons.my_location, color: Colors.black),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _buildMapControlBtn(
+              icon: Icons.add_rounded,
+              onTap: () {
+                final currentZoom = _mapController.camera.zoom;
+                _mapController.move(_mapController.camera.center, currentZoom + 1);
+              },
+              isDark: isDark,
+            ),
+            const SizedBox(height: 8),
+            _buildMapControlBtn(
+              icon: Icons.remove_rounded,
+              onTap: () {
+                final currentZoom = _mapController.camera.zoom;
+                _mapController.move(_mapController.camera.center, currentZoom - 1);
+              },
+              isDark: isDark,
+            ),
+            const SizedBox(height: 10),
+            FloatingActionButton(
+              heroTag: 'gps_fab',
+              backgroundColor: AppColors.accentYellow,
+              onPressed: _getCurrentLocation,
+              child: _isLocating
+                  ? const _PulsingLocationIcon()
+                  : const Icon(Icons.my_location, color: Colors.black),
+            ),
+          ],
         ),
         SizedBox(height: 2.h),
         SizedBox(
@@ -358,66 +356,29 @@ class _LocationSelectScreenState extends State<LocationSelectScreen> {
   Widget _buildInteractiveMap(ThemeData theme, bool isDark) {
     final centerPoint = LatLng(_selectedLat, _selectedLng);
 
-    return Stack(
+    return FlutterMap(
+      mapController: _mapController,
+      options: MapOptions(
+        initialCenter: centerPoint,
+        initialZoom: 14.0,
+        onTap: (_, point) {
+          _updateMarker(point.latitude, point.longitude);
+        },
+      ),
       children: [
-        FlutterMap(
-          mapController: _mapController,
-          options: MapOptions(
-            initialCenter: centerPoint,
-            initialZoom: 14.0,
-            onTap: (_, point) {
-              _updateMarker(point.latitude, point.longitude);
-            },
-          ),
-          children: [
-            TileLayer(
-              urlTemplate: ApiConstants.openStreetMapTileUrl,
-              userAgentPackageName: 'com.whereismyslot.mobile',
-            ),
-            MarkerLayer(
-              markers: [
-                Marker(
-                  point: centerPoint,
-                  width: 44,
-                  height: 44,
-                  child: const Icon(Icons.location_on_rounded, color: Colors.red, size: 40),
-                ),
-              ],
+        TileLayer(
+          urlTemplate: ApiConstants.openStreetMapTileUrl,
+          userAgentPackageName: 'com.whereismyslot.mobile',
+        ),
+        MarkerLayer(
+          markers: [
+            Marker(
+              point: centerPoint,
+              width: 44,
+              height: 44,
+              child: const Icon(Icons.location_on_rounded, color: Colors.red, size: 40),
             ),
           ],
-        ),
-        // Floating Controls (Zoom In, Zoom Out, Expand)
-        Positioned(
-          right: 16,
-          top: 15.h,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildMapControlBtn(
-                icon: Icons.add_rounded,
-                onTap: () {
-                  final currentZoom = _mapController.camera.zoom;
-                  _mapController.move(_mapController.camera.center, currentZoom + 1);
-                },
-                isDark: isDark,
-              ),
-              const SizedBox(height: 8),
-              _buildMapControlBtn(
-                icon: Icons.remove_rounded,
-                onTap: () {
-                  final currentZoom = _mapController.camera.zoom;
-                  _mapController.move(_mapController.camera.center, currentZoom - 1);
-                },
-                isDark: isDark,
-              ),
-              const SizedBox(height: 8),
-              _buildMapControlBtn(
-                icon: Icons.fullscreen_rounded,
-                onTap: () => _openExpandedMapModal(context, isDark),
-                isDark: isDark,
-              ),
-            ],
-          ),
         ),
       ],
     );
@@ -434,8 +395,8 @@ class _LocationSelectScreenState extends State<LocationSelectScreen> {
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         child: Container(
-          width: 40,
-          height: 40,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1E1E20) : Colors.white,
             borderRadius: BorderRadius.circular(10),
@@ -458,121 +419,6 @@ class _LocationSelectScreenState extends State<LocationSelectScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  void _openExpandedMapModal(BuildContext context, bool isDark) {
-    showDialog(
-      context: context,
-      useSafeArea: false,
-      builder: (ctx) {
-        LatLng tempLocation = LatLng(_selectedLat, _selectedLng);
-        final MapController dialogMapController = MapController();
-
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            return Scaffold(
-              backgroundColor: isDark ? const Color(0xFF181820) : Colors.white,
-              appBar: AppBar(
-                backgroundColor: isDark ? const Color(0xFF22222B) : Colors.white,
-                elevation: 0,
-                title: Text(
-                  'Full Location Map',
-                  style: TextStyle(
-                    color: isDark ? Colors.white : AppColors.primaryText,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16.sp,
-                  ),
-                ),
-                leading: IconButton(
-                  icon: Icon(Icons.close_rounded, color: isDark ? Colors.white : AppColors.primaryText),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ),
-              body: Stack(
-                children: [
-                  FlutterMap(
-                    mapController: dialogMapController,
-                    options: MapOptions(
-                      initialCenter: tempLocation,
-                      initialZoom: 15.0,
-                      onTap: (_, point) {
-                        setModalState(() {
-                          tempLocation = point;
-                        });
-                      },
-                    ),
-                    children: [
-                      TileLayer(
-                        urlTemplate: ApiConstants.openStreetMapTileUrl,
-                        userAgentPackageName: 'com.whereismyslot.mobile',
-                      ),
-                      MarkerLayer(
-                        markers: [
-                          Marker(
-                            point: tempLocation,
-                            width: 44,
-                            height: 44,
-                            child: const Icon(Icons.location_on_rounded, color: Colors.red, size: 42),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  Positioned(
-                    top: 16,
-                    right: 16,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _buildMapControlBtn(
-                          icon: Icons.add_rounded,
-                          onTap: () {
-                            final zoom = dialogMapController.camera.zoom;
-                            dialogMapController.move(dialogMapController.camera.center, zoom + 1);
-                          },
-                          isDark: isDark,
-                        ),
-                        const SizedBox(height: 8),
-                        _buildMapControlBtn(
-                          icon: Icons.remove_rounded,
-                          onTap: () {
-                            final zoom = dialogMapController.camera.zoom;
-                            dialogMapController.move(dialogMapController.camera.center, zoom - 1);
-                          },
-                          isDark: isDark,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 30,
-                    left: 20,
-                    right: 20,
-                    child: SizedBox(
-                      height: 50,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          _updateMarker(tempLocation.latitude, tempLocation.longitude);
-                          Navigator.of(context).pop();
-                        },
-                        icon: const Icon(Icons.check_circle_rounded),
-                        label: const Text('Confirm Location', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.accentYellow,
-                          foregroundColor: AppColors.primaryText,
-                          elevation: 4,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
     );
   }
 }

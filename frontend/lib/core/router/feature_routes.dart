@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-// Splash and general
-
 // Auth Pages
 import '../../features/auth/presentation/pages/welcome_auth_screen.dart';
 import '../../features/auth/presentation/pages/email_screen.dart';
@@ -19,11 +17,8 @@ import '../../features/business/presentation/pages/business_wizard_screen.dart';
 
 // Business Pages
 import '../../features/business/data/models/offer_model.dart';
-import '../../features/business/presentation/pages/business_dashboard_screen.dart';
 import '../../features/business/presentation/pages/create_offer_screen.dart';
 import '../../features/business/presentation/pages/offer_preview_screen.dart';
-import '../../features/business/presentation/pages/offer_management_screen.dart';
-import '../../features/business/presentation/pages/business_profile_screen.dart';
 import '../../features/business/presentation/pages/edit_business_profile_screen.dart';
 import '../../features/business/presentation/pages/business_settings_screen.dart';
 import '../../features/business/presentation/pages/analytics_dashboard_screen.dart';
@@ -36,7 +31,8 @@ import '../../features/posts/presentation/pages/create_post_screen.dart';
 import '../../features/posts/presentation/pages/comments_screen.dart';
 import '../../features/posts/domain/entities/post_entity.dart';
 import '../../features/parking/presentation/pages/parking_details_screen.dart';
-import '../../features/business/presentation/pages/parking_management_screen.dart';
+import '../../features/parking/presentation/pages/parking_pass_screen.dart';
+import '../../features/parking/domain/entities/parking_entity.dart';
 import '../../features/business/presentation/pages/parking_layout_builder_screen.dart';
 import '../../features/business/presentation/pages/create_flash_sale_screen.dart';
 import '../../features/shop/presentation/pages/shop_page_screen.dart';
@@ -144,11 +140,7 @@ final List<RouteBase> onboardingRoutes = [
   ),
 ];
 
-final List<RouteBase> businessRoutes = [
-  GoRoute(
-    path: '/business/dashboard',
-    pageBuilder: (context, state) => buildSlidePageTransition(key: state.pageKey, child: const BusinessDashboardScreen()),
-  ),
+final List<RouteBase> businessStandaloneRoutes = [
   GoRoute(
     path: '/business/create-offer',
     pageBuilder: (context, state) => buildSlidePageTransition(
@@ -162,14 +154,6 @@ final List<RouteBase> businessRoutes = [
       key: state.pageKey,
       child: OfferPreviewScreen(offer: state.extra as Offer),
     ),
-  ),
-  GoRoute(
-    path: '/business/manage-offers',
-    pageBuilder: (context, state) => buildSlidePageTransition(key: state.pageKey, child: const OfferManagementScreen()),
-  ),
-  GoRoute(
-    path: '/business/profile',
-    pageBuilder: (context, state) => buildSlidePageTransition(key: state.pageKey, child: const BusinessProfileScreen()),
   ),
   GoRoute(
     path: '/business/edit-profile',
@@ -208,8 +192,17 @@ final List<RouteBase> parkingAndShopRoutes = [
     ),
   ),
   GoRoute(
-    path: '/business/parking-management',
-    pageBuilder: (context, state) => buildSlidePageTransition(key: state.pageKey, child: const ParkingManagementScreen()),
+    path: '/parking/pass',
+    pageBuilder: (context, state) {
+      final extra = state.extra as Map<String, dynamic>;
+      final area = extra['area'] as ParkingAreaEntity;
+      final floor = extra['floor'] as ParkingFloorEntity;
+      final slot = extra['slot'] as ParkingSlotEntity;
+      return buildSlidePageTransition(
+        key: state.pageKey,
+        child: ParkingPassScreen(area: area, floor: floor, slot: slot),
+      );
+    },
   ),
   GoRoute(
     path: '/business/parking-layout-builder',

@@ -9,16 +9,22 @@ import '../../features/explore/presentation/pages/explore_screen.dart';
 import '../../features/profile/presentation/pages/profile_screen.dart';
 import '../../features/profile/presentation/pages/account_settings_screen.dart';
 import '../../features/business/presentation/pages/business_details_screen.dart';
+import '../../features/business/presentation/pages/business_dashboard_screen.dart';
+import '../../features/business/presentation/pages/offer_management_screen.dart';
+import '../../features/business/presentation/pages/parking_management_screen.dart';
+import '../../features/business/presentation/pages/business_profile_screen.dart';
 import '../../features/onboarding/data/repositories/business_repository.dart' show ListedBusiness;
 import '../../features/business/presentation/pages/notification_center_screen.dart';
 import '../../features/parking/presentation/pages/parking_list_screen.dart';
 
 import '../presentation/pages/main_layout_screen.dart';
+import '../presentation/pages/business_layout_screen.dart';
 import '../di/dependency_injection.dart';
 import 'feature_routes.dart';
 
 class AppRouter {
-  static final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+  static final GlobalKey<NavigatorState> _rootNavigatorKey =
+      GlobalKey<NavigatorState>(debugLabel: 'root');
 
   static final GoRouter router = GoRouter(
     navigatorKey: _rootNavigatorKey,
@@ -29,14 +35,13 @@ class AppRouter {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SplashScreen(),
       ),
-      
-      // Bottom Navigation shell: 4 client branches: Home, Explore, Parking, Profile
+
+      // Consumer Navigation shell: Home, Explore, Parking, Profile
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return MainLayoutScreen(navigationShell: navigationShell);
         },
         branches: [
-          // Branch 0: Home Feed
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -48,7 +53,6 @@ class AppRouter {
               ),
             ],
           ),
-          // Branch 1: Explore
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -57,7 +61,6 @@ class AppRouter {
               ),
             ],
           ),
-          // Branch 2: Parking (New)
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -66,12 +69,52 @@ class AppRouter {
               ),
             ],
           ),
-          // Branch 3: Profile Tab
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: '/profile',
                 builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+
+      // Business Workspace Navigation shell: Dashboard, Offers, Parking, Profile
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return BusinessLayoutScreen(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/business/dashboard',
+                builder: (context, state) => const BusinessDashboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/business/offers',
+                builder: (context, state) => const OfferManagementScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/business/parking',
+                builder: (context, state) => const ParkingManagementScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/business/profile',
+                builder: (context, state) => const BusinessProfileScreen(),
               ),
             ],
           ),
@@ -98,8 +141,6 @@ class AppRouter {
         ),
       ),
 
-
-
       // Business Profile (User View)
       GoRoute(
         path: '/business/profile-detail',
@@ -116,7 +157,7 @@ class AppRouter {
       // Expand remaining modular routes from features
       ...authRoutes,
       ...onboardingRoutes,
-      ...businessRoutes,
+      ...businessStandaloneRoutes,
       ...parkingAndShopRoutes,
     ],
   );

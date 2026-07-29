@@ -1,10 +1,13 @@
+import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/network_result.dart';
 import '../../../../core/storage/secure_storage_service.dart';
+import '../../../business/data/datasources/business_remote_datasource.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
 import '../models/user_model.dart';
+
 
 /// Production [AuthRepository] implementation.
 /// All data comes from the real backend via [AuthRemoteDataSource].
@@ -24,6 +27,59 @@ class AuthRepositoryImpl implements AuthRepository {
     final data = response['data'];
     if (data is Map<String, dynamic>) return data;
     return response; // fallback: data IS the response
+  }
+
+  // ---------------------------------------------------------------------------
+  // Business Auth
+  // ---------------------------------------------------------------------------
+
+  @override
+  Future<NetworkResult<bool>> checkBusinessEmailExists(String email) async {
+    final result = await _remote.checkBusinessEmail(email);
+    return result.when(
+      success: (data) {
+        final extracted = _extractData(data);
+        final available = extracted['available'] as bool? ?? false;
+        return Success(!available); // exists = !available
+      },
+      failure: (e) {
+        if (e.message.toLowerCase().contains('already registered') ||
+            e.statusCode == 400 ||
+            e.statusCode == 409) {
+          return const Success(true);
+        }
+        return Failure(e);
+      },
+    );
+  }
+
+  @override
+  Future<NetworkResult<UserEntity>> businessRegister({
+    required String email,
+    required String password,
+    required String otp,
+  }) async {
+    final result = await _remote.businessRegister(
+      email: email,
+      password: password,
+      otp: otp,
+    );
+    return result.whenAsync(
+      success: (data) => _parseAuthResponse(data),
+      failure: (e) async => Failure(e),
+    );
+  }
+
+  @override
+  Future<NetworkResult<UserEntity>> businessLogin({
+    required String email,
+    required String password,
+  }) async {
+    final result = await _remote.businessLogin(email: email, password: password);
+    return result.whenAsync(
+      success: (data) => _parseAuthResponse(data),
+      failure: (e) async => Failure(e),
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -165,19 +221,36 @@ class AuthRepositoryImpl implements AuthRepository {
     }
 
     final result = await _remote.getMe();
-    return result.when(
-      success: (data) {
+    return result.whenAsync(
+      success: (data) async {
         try {
           final extracted = _extractData(data);
           final userJson =
-              extracted['user'] as Map<String, dynamic>? ?? extracted;
+              (extracted['user'] ?? extracted['business']) as Map<String, dynamic>? ?? extracted;
           final user = UserModel.fromJson(userJson);
           return Success(user.toEntity());
         } catch (e) {
           return Failure(UnknownException(message: 'Failed to parse user: $e'));
         }
       },
-      failure: (e) => Failure(e),
+      failure: (e) async {
+        // Fallback: If /auth/me returns 404 or 403, try fetching business profile via GET /businesses/me
+        if (e.statusCode == 404 || e.statusCode == 403) {
+          final bizResult = await getIt<BusinessRemoteDataSource>().getMyBusiness();
+          if (bizResult is Success<Map<String, dynamic>>) {
+            try {
+              final bizExtracted = _extractData(bizResult.data);
+              final bizJson = (bizExtracted['business'] ?? bizExtracted) as Map<String, dynamic>;
+              if (!bizJson.containsKey('role')) {
+                bizJson['role'] = 'BUSINESS';
+              }
+              final user = UserModel.fromJson(bizJson);
+              return Success(user.toEntity());
+            } catch (_) {}
+          }
+        }
+        return Failure(e);
+      },
     );
   }
 
@@ -202,16 +275,16 @@ class AuthRepositoryImpl implements AuthRepository {
   // ---------------------------------------------------------------------------
 
   /// Parses a login or register response, awaits storing the token, and returns a [UserEntity].
-  /// Expected shape: `{ "success": true, "data": { "accessToken": "...", "user": {...} } }`
+  /// Expected shape: `{ "success": true, "data": { "accessToken": "...", "user": {...} | "business": {...} } }`
   Future<NetworkResult<UserEntity>> _parseAuthResponse(Map<String, dynamic> data) async {
     try {
       final extracted = _extractData(data);
       final token = extracted['accessToken']?.toString();
-      final userJson = extracted['user'] as Map<String, dynamic>?;
+      final userJson = (extracted['user'] ?? extracted['business']) as Map<String, dynamic>?;
 
       if (token == null || userJson == null) {
         return Failure(UnknownException(
-          message: 'Invalid server response: missing accessToken or user.',
+          message: 'Invalid server response: missing accessToken or user/business details.',
         ));
       }
 
@@ -226,6 +299,7 @@ class AuthRepositoryImpl implements AuthRepository {
           UnknownException(message: 'Failed to parse auth response: $e'));
     }
   }
+
 }
 
 // ---------------------------------------------------------------------------

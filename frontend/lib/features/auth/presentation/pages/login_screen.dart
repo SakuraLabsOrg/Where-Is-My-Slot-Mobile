@@ -47,14 +47,26 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  bool get _isBusinessFlow =>
+      widget.redirect != null &&
+      (widget.redirect!.contains('onboarding') || widget.redirect!.contains('business'));
+
   void _onLogin() {
     if (_formKey.currentState!.validate()) {
-      _authBloc.add(AuthLoginRequested(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      ));
+      if (_isBusinessFlow) {
+        _authBloc.add(AuthBusinessLoginRequested(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        ));
+      } else {
+        _authBloc.add(AuthLoginRequested(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        ));
+      }
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
