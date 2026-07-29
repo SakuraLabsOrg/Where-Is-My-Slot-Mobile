@@ -8,14 +8,13 @@ import '../../../onboarding/data/repositories/business_repository.dart' show Lis
 import '../../../home/presentation/bloc/home_bloc.dart';
 import '../../../home/presentation/bloc/home_state.dart';
 import '../../../posts/domain/entities/post_entity.dart';
+import '../../../parking/presentation/widgets/business_parking_tab.dart';
 import '../widgets/details/business_detail_header.dart';
 import '../widgets/details/business_quick_action_grid.dart';
 import '../widgets/details/business_offers_tab.dart';
 import '../widgets/details/business_about_tab.dart';
 import '../widgets/details/business_sticky_bottom_bar.dart';
 
-/// BusinessDetailsScreen displays a minimalist, Apple Maps + Instagram-inspired
-/// consumer showcase profile with a 2-tab Segmented Control (Deals, About).
 class BusinessDetailsScreen extends StatefulWidget {
   final ListedBusiness business;
 
@@ -29,7 +28,7 @@ class BusinessDetailsScreen extends StatefulWidget {
 }
 
 class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
-  int _selectedTabIndex = 0; // 0: Deals, 1: About
+  int _selectedTabIndex = 0; // 0: Deals, 1: About, 2: Parking
 
   ListedBusiness get business => widget.business;
 
@@ -73,8 +72,8 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
         : [];
 
     final onNavigate = _getNavigateCallback(context);
-
     final dealsTabCount = businessDeals.isNotEmpty ? businessDeals.length : businessPosts.length;
+    const bool hasParking = true; // Parking capability enabled for business
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -103,24 +102,23 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                     onSave: () => AppSnackBar.show(context, message: 'Saved to Bookmarks!'),
                   ),
                   const SizedBox(height: 8),
-                  // Apple-style 2-Tab Segmented Control (Deals, About)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: SizedBox(
                       width: double.infinity,
                       child: CupertinoSlidingSegmentedControl<int>(
                         groupValue: _selectedTabIndex,
-                        thumbColor: isDark ? AppColors.primary : AppColors.primary,
+                        thumbColor: AppColors.primary,
                         backgroundColor: isDark
                             ? Colors.white.withValues(alpha: 0.08)
                             : Colors.black.withValues(alpha: 0.05),
                         children: {
                           0: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             child: Text(
                               'Deals ($dealsTabCount)',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 12.5,
                                 fontWeight: FontWeight.bold,
                                 color: _selectedTabIndex == 0
                                     ? Colors.black
@@ -129,11 +127,11 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                             ),
                           ),
                           1: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             child: Text(
                               'About',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 12.5,
                                 fontWeight: FontWeight.bold,
                                 color: _selectedTabIndex == 1
                                     ? Colors.black
@@ -141,6 +139,20 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                               ),
                             ),
                           ),
+                          if (hasParking)
+                            2: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              child: Text(
+                                'Parking',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: _selectedTabIndex == 2
+                                      ? Colors.black
+                                      : (isDark ? AppColors.darkSecondaryText : AppColors.secondaryText),
+                                ),
+                              ),
+                            ),
                         },
                         onValueChanged: (val) {
                           if (val != null) {
@@ -167,6 +179,11 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
             BusinessAboutTab(
               business: business,
             ),
+            if (hasParking)
+              BusinessParkingTab(
+                businessId: business.id,
+                businessName: business.name,
+              ),
           ],
         ),
       ),

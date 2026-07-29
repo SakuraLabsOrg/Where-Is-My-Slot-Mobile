@@ -3,6 +3,9 @@ import 'package:equatable/equatable.dart';
 enum ParkingVehicleType { car, bike, ev, handicap, vip }
 enum ParkingSlotState { available, occupied, reserved, maintenance }
 
+/// Direction a gate faces. Used for entry/exit orientation in the spatial canvas.
+enum GateDirection { north, south, east, west }
+
 class ParkingSlotEntity extends Equatable {
   final String id;
   final String slotNumber;
@@ -46,36 +49,106 @@ class ParkingSlotEntity extends Equatable {
   }
 }
 
+/// A section (zone) within a floor.
+/// `laneCount` × 2 rows of `slotsPerSide` slots each, separated by drive lanes.
 class ParkingSectionEntity extends Equatable {
   final String id;
   final String name;
   final List<ParkingSlotEntity> slots;
 
+  // Layout metadata — set by the Business Owner Layout Builder
+  final String? zoneType;   // 'general' | 'ev' | 'vip' | 'bike' | 'handicap'
+  final int laneCount;      // how many drive lanes this zone has
+  final int slotsPerSide;   // slots on each side of each drive lane
+  final bool isTwoWay;      // two-way or one-way drive lane
+
   const ParkingSectionEntity({
     required this.id,
     required this.name,
     required this.slots,
+    this.zoneType,
+    this.laneCount = 1,
+    this.slotsPerSide = 10,
+    this.isTwoWay = true,
   });
 
   @override
-  List<Object?> get props => [id, name, slots];
+  List<Object?> get props => [id, name, slots, zoneType, laneCount, slotsPerSide, isTwoWay];
+
+  ParkingSectionEntity copyWith({
+    String? id,
+    String? name,
+    List<ParkingSlotEntity>? slots,
+    String? zoneType,
+    int? laneCount,
+    int? slotsPerSide,
+    bool? isTwoWay,
+  }) {
+    return ParkingSectionEntity(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      slots: slots ?? this.slots,
+      zoneType: zoneType ?? this.zoneType,
+      laneCount: laneCount ?? this.laneCount,
+      slotsPerSide: slotsPerSide ?? this.slotsPerSide,
+      isTwoWay: isTwoWay ?? this.isTwoWay,
+    );
+  }
 }
 
+/// A physical floor (or level) of the parking area.
+/// Includes gate metadata so the spatial canvas can show real entry/exit direction.
 class ParkingFloorEntity extends Equatable {
   final String id;
   final String name;
   final int floorLevel;
   final List<ParkingSectionEntity> sections;
 
+  // Gate metadata — configured by the Business Owner Layout Builder
+  final String? entryGateLabel;         // e.g. "Main Gate"
+  final GateDirection? entryGateDirection; // which direction traffic enters from
+  final String? exitGateLabel;          // e.g. "Exit Ramp"
+  final GateDirection? exitGateDirection;
+
   const ParkingFloorEntity({
     required this.id,
     required this.name,
     required this.floorLevel,
     required this.sections,
+    this.entryGateLabel,
+    this.entryGateDirection,
+    this.exitGateLabel,
+    this.exitGateDirection,
   });
 
   @override
-  List<Object?> get props => [id, name, floorLevel, sections];
+  List<Object?> get props => [
+        id, name, floorLevel, sections,
+        entryGateLabel, entryGateDirection,
+        exitGateLabel, exitGateDirection,
+      ];
+
+  ParkingFloorEntity copyWith({
+    String? id,
+    String? name,
+    int? floorLevel,
+    List<ParkingSectionEntity>? sections,
+    String? entryGateLabel,
+    GateDirection? entryGateDirection,
+    String? exitGateLabel,
+    GateDirection? exitGateDirection,
+  }) {
+    return ParkingFloorEntity(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      floorLevel: floorLevel ?? this.floorLevel,
+      sections: sections ?? this.sections,
+      entryGateLabel: entryGateLabel ?? this.entryGateLabel,
+      entryGateDirection: entryGateDirection ?? this.entryGateDirection,
+      exitGateLabel: exitGateLabel ?? this.exitGateLabel,
+      exitGateDirection: exitGateDirection ?? this.exitGateDirection,
+    );
+  }
 }
 
 class ParkingAreaEntity extends Equatable {
@@ -123,25 +196,11 @@ class ParkingAreaEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        businessId,
-        name,
-        shopName,
-        address,
-        city,
-        latitude,
-        longitude,
-        isIndoor,
-        isCovered,
-        entryFee,
-        workingHours,
-        entranceLat,
-        entranceLng,
-        exitLat,
-        exitLng,
-        imageUrl,
-        rating,
-        floors,
+        id, businessId, name, shopName, address, city,
+        latitude, longitude, isIndoor, isCovered,
+        entryFee, workingHours,
+        entranceLat, entranceLng, exitLat, exitLng,
+        imageUrl, rating, floors,
       ];
 
   int get availableSlotsCount {
@@ -149,9 +208,7 @@ class ParkingAreaEntity extends Equatable {
     for (var floor in floors) {
       for (var section in floor.sections) {
         for (var slot in section.slots) {
-          if (slot.state == ParkingSlotState.available) {
-            count++;
-          }
+          if (slot.state == ParkingSlotState.available) count++;
         }
       }
     }

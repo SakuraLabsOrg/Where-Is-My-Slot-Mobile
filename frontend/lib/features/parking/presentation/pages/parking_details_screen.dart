@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../core/presentation/widgets/skeleton_loader.dart';
 import '../../../../core/presentation/widgets/app_button.dart';
+import '../../../../platform/aether/journey/journey_step.dart';
 import '../../domain/entities/parking_entity.dart';
 import '../bloc/parking_bloc.dart';
 import '../bloc/parking_event.dart';
@@ -13,7 +14,9 @@ import '../bloc/parking_state.dart';
 import '../widgets/parking_details_header.dart';
 import '../widgets/parking_smart_stats_card.dart';
 import '../widgets/parking_floor_segmented_control.dart';
-import '../widgets/spatial_floor_map.dart';
+import '../widgets/aether_spatial_canvas.dart';
+import '../widgets/destination_search_bar.dart';
+import '../widgets/journey_timeline.dart';
 import '../widgets/parking_slot_detail_bottom_sheet.dart';
 
 class ParkingDetailsScreen extends StatefulWidget {
@@ -31,6 +34,7 @@ class ParkingDetailsScreen extends StatefulWidget {
 class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
   late ParkingBloc _parkingBloc;
   int _selectedFloorIdx = 0;
+  String _selectedDestination = 'Hypermarket';
 
   @override
   void initState() {
@@ -100,6 +104,43 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
               final floor = area.floors[_selectedFloorIdx];
               final currentSlots = floor.sections.isNotEmpty ? floor.sections.first.slots : <ParkingSlotEntity>[];
 
+              final samplePlan = JourneyPlan(
+                id: 'plan-1',
+                startGatewayId: 'gate-1',
+                targetDestinationId: _selectedDestination,
+                steps: [
+                  JourneyStep(
+                    id: 's1',
+                    title: 'Enter via Main Gateway 1 (NH Bypass)',
+                    description: 'Optimal entrance closest to $_selectedDestination',
+                    stepType: JourneyStepType.gateway,
+                    nodeId: 'gate-1',
+                  ),
+                  const JourneyStep(
+                    id: 's2',
+                    title: 'Follow Main Corridor Lane A',
+                    description: 'Drive 80m northbound following yellow arrows',
+                    stepType: JourneyStepType.route,
+                    nodeId: 'lane-1',
+                  ),
+                  const JourneyStep(
+                    id: 's3',
+                    title: 'Park in Reserved Bay B2-18',
+                    description: 'Secure vehicle in designated asset space',
+                    stepType: JourneyStepType.destination,
+                    nodeId: 'slot-b2-18',
+                  ),
+                  JourneyStep(
+                    id: 's4',
+                    title: 'Walk to $_selectedDestination Entrance',
+                    description: '35m walk via Elevator Hub 1',
+                    stepType: JourneyStepType.transportHub,
+                    nodeId: 'lift-1',
+                  ),
+                ],
+                totalEstimatedSeconds: 240,
+              );
+
               return Stack(
                 children: [
                   CustomScrollView(
@@ -126,6 +167,13 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              DestinationSearchBar(
+                                onDestinationSelected: (dest) {
+                                  setState(() => _selectedDestination = dest);
+                                  AppSnackBar.show(context, message: 'Re-routing journey to $dest...', type: SnackBarType.info);
+                                },
+                              ),
+                              const SizedBox(height: 20),
                               ParkingSmartStatsCard(
                                 availableSlots: area.availableSlotsCount,
                                 totalSlots: area.totalSlotsCount,
@@ -149,7 +197,7 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
                               ),
                               const SizedBox(height: 20),
                               Text(
-                                'Interactive Floor Map (${floor.name})',
+                                'Digital Spatial Canvas (${floor.name})',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -157,11 +205,13 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
                                 ),
                               ),
                               const SizedBox(height: 10),
-                              SpatialFloorMap(
-                                slots: currentSlots,
+                              AetherSpatialCanvas(
+                                floor: floor,
                                 floorIndex: _selectedFloorIdx,
                                 onSlotTapped: (slot) => _onSlotTap(area, floor, slot),
                               ),
+                              const SizedBox(height: 20),
+                              JourneyTimeline(plan: samplePlan),
                               const SizedBox(height: 120),
                             ],
                           ),

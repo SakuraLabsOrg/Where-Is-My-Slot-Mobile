@@ -32,6 +32,9 @@ import '../../features/posts/presentation/pages/comments_screen.dart';
 import '../../features/posts/domain/entities/post_entity.dart';
 import '../../features/parking/presentation/pages/parking_details_screen.dart';
 import '../../features/parking/presentation/pages/parking_pass_screen.dart';
+import '../../features/parking/presentation/pages/find_my_vehicle_screen.dart';
+import '../../features/parking/presentation/pages/active_parking_session_screen.dart';
+import '../../features/parking/presentation/pages/parking_history_screen.dart';
 import '../../features/parking/domain/entities/parking_entity.dart';
 import '../../features/business/presentation/pages/parking_layout_builder_screen.dart';
 import '../../features/business/presentation/pages/create_flash_sale_screen.dart';
@@ -189,6 +192,27 @@ final List<RouteBase> parkingAndShopRoutes = [
     pageBuilder: (context, state) => buildSlidePageTransition(
       key: state.pageKey,
       child: ParkingDetailsScreen(areaId: state.uri.queryParameters['areaId'] ?? 'p1'),
+    ),
+  ),
+  GoRoute(
+    path: '/parking/find-vehicle',
+    pageBuilder: (context, state) => buildSlidePageTransition(
+      key: state.pageKey,
+      child: const FindMyVehicleScreen(),
+    ),
+  ),
+  GoRoute(
+    path: '/parking/active-session',
+    pageBuilder: (context, state) => buildSlidePageTransition(
+      key: state.pageKey,
+      child: const ActiveParkingSessionScreen(),
+    ),
+  ),
+  GoRoute(
+    path: '/parking/history',
+    pageBuilder: (context, state) => buildSlidePageTransition(
+      key: state.pageKey,
+      child: const ParkingHistoryScreen(),
     ),
   ),
   GoRoute(

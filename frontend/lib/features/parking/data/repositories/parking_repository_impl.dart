@@ -273,52 +273,299 @@ class ParkingRepositoryImpl implements ParkingRepository {
       imageUrl: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=80&w=600',
       rating: 4.7,
       floors: [
+        // ── Floor B2: 4 Lane-Blocks in 2×2 grid ───────────────────────────────
+        // Layout: [Lane A | Lane B]
+        //         [Lane C | Lane D]
+        // Each lane: 10 slots top + 10 slots bottom = 20 slots per lane
         ParkingFloorEntity(
           id: 'kochi-lulu-b2',
           name: 'Floor B2',
           floorLevel: -2,
+          entryGateLabel: 'NH Bypass Entry',
+          entryGateDirection: GateDirection.north,
+          exitGateLabel: 'Exit Ramp South',
+          exitGateDirection: GateDirection.south,
           sections: [
+            // Lane A (top-left): A01–A10 top, A11–A20 bottom
             ParkingSectionEntity(
-              id: 'kochi-lulu-b2-sec1',
-              name: 'Zone P1',
+              id: 'kochi-lulu-b2-laneA',
+              name: 'Lane A',
+              zoneType: 'general',
+              laneCount: 1,
+              slotsPerSide: 10,
+              isTwoWay: true,
               slots: List.generate(20, (i) {
-                final type = i % 5 == 0
-                    ? ParkingVehicleType.ev
-                    : i % 9 == 0
-                        ? ParkingVehicleType.vip
-                        : ParkingVehicleType.car;
-                final state = i % 3 == 0
+                final isTop = i < 10;
+                final col = i % 10;
+                // Mix: some occupied, some EV, rest available
+                ParkingVehicleType type;
+                if (col == 0) type = ParkingVehicleType.handicap;
+                else if (col == 9) type = ParkingVehicleType.ev;
+                else type = ParkingVehicleType.car;
+                final state = (i == 3 || i == 7 || i == 12 || i == 17)
+                    ? ParkingSlotState.occupied
+                    : (i == 5 || i == 15)
+                        ? ParkingSlotState.reserved
+                        : ParkingSlotState.available;
+                final label = isTop ? 'A${col + 1}' : 'A${col + 11}';
+                return ParkingSlotEntity(
+                  id: 'lulu-b2-la-$i', slotNumber: label,
+                  vehicleType: type, state: state,
+                  rowIndex: isTop ? 0 : 1, colIndex: col,
+                );
+              }),
+            ),
+            // Lane B (top-right): B01–B10 top, B11–B20 bottom
+            ParkingSectionEntity(
+              id: 'kochi-lulu-b2-laneB',
+              name: 'Lane B',
+              zoneType: 'general',
+              laneCount: 1,
+              slotsPerSide: 10,
+              isTwoWay: true,
+              slots: List.generate(20, (i) {
+                final isTop = i < 10;
+                final col = i % 10;
+                ParkingVehicleType type;
+                if (col == 9) type = ParkingVehicleType.vip;
+                else if (col == 0) type = ParkingVehicleType.bike;
+                else type = ParkingVehicleType.car;
+                final state = (i == 1 || i == 6 || i == 11 || i == 16)
+                    ? ParkingSlotState.occupied
+                    : (i == 4 || i == 14)
+                        ? ParkingSlotState.reserved
+                        : ParkingSlotState.available;
+                final label = isTop ? 'B${col + 1}' : 'B${col + 11}';
+                return ParkingSlotEntity(
+                  id: 'lulu-b2-lb-$i', slotNumber: label,
+                  vehicleType: type, state: state,
+                  rowIndex: isTop ? 0 : 1, colIndex: col,
+                  customLabel: type == ParkingVehicleType.vip ? 'VIP' : null,
+                );
+              }),
+            ),
+            // Lane C (bottom-left): C01–C10 top, C11–C20 bottom — EV zone
+            ParkingSectionEntity(
+              id: 'kochi-lulu-b2-laneC',
+              name: 'Lane C — EV ⚡',
+              zoneType: 'ev',
+              laneCount: 1,
+              slotsPerSide: 10,
+              isTwoWay: true,
+              slots: List.generate(20, (i) {
+                final isTop = i < 10;
+                final col = i % 10;
+                final state = (i == 2 || i == 8 || i == 13 || i == 18)
                     ? ParkingSlotState.occupied
                     : ParkingSlotState.available;
+                final label = isTop ? 'C${col + 1}' : 'C${col + 11}';
                 return ParkingSlotEntity(
-                  id: 'kochi-lulu-b2-slot-$i',
-                  slotNumber: 'B2-P${i + 1}',
-                  vehicleType: type,
-                  state: state,
-                  rowIndex: i ~/ 5,
-                  colIndex: i % 5,
-                  customLabel: type == ParkingVehicleType.vip ? 'VIP' : null,
+                  id: 'lulu-b2-lc-$i', slotNumber: label,
+                  vehicleType: ParkingVehicleType.ev, state: state,
+                  rowIndex: isTop ? 0 : 1, colIndex: col,
+                );
+              }),
+            ),
+            // Lane D (bottom-right): D01–D10 top, D11–D20 bottom — Bike zone
+            ParkingSectionEntity(
+              id: 'kochi-lulu-b2-laneD',
+              name: 'Lane D — Bikes 🏍',
+              zoneType: 'bike',
+              laneCount: 1,
+              slotsPerSide: 10,
+              isTwoWay: false,
+              slots: List.generate(20, (i) {
+                final isTop = i < 10;
+                final col = i % 10;
+                final state = (i % 3 == 0) ? ParkingSlotState.occupied : ParkingSlotState.available;
+                final label = isTop ? 'D${col + 1}' : 'D${col + 11}';
+                return ParkingSlotEntity(
+                  id: 'lulu-b2-ld-$i', slotNumber: label,
+                  vehicleType: ParkingVehicleType.bike, state: state,
+                  rowIndex: isTop ? 0 : 1, colIndex: col,
+                );
+              }),
+            ),
+            // Row 3: Lane E (left) & Lane F (right)
+            ParkingSectionEntity(
+              id: 'kochi-lulu-b2-laneE',
+              name: 'Lane E — General',
+              zoneType: 'general',
+              laneCount: 1,
+              slotsPerSide: 10,
+              isTwoWay: true,
+              slots: List.generate(20, (i) {
+                final isTop = i < 10;
+                final col = i % 10;
+                final state = (i % 4 == 1) ? ParkingSlotState.occupied : ParkingSlotState.available;
+                final label = isTop ? 'E${col + 1}' : 'E${col + 11}';
+                return ParkingSlotEntity(
+                  id: 'lulu-b2-le-$i', slotNumber: label,
+                  vehicleType: ParkingVehicleType.car, state: state,
+                  rowIndex: isTop ? 0 : 1, colIndex: col,
+                );
+              }),
+            ),
+            ParkingSectionEntity(
+              id: 'kochi-lulu-b2-laneF',
+              name: 'Lane F — EV ⚡',
+              zoneType: 'ev',
+              laneCount: 1,
+              slotsPerSide: 10,
+              isTwoWay: true,
+              slots: List.generate(20, (i) {
+                final isTop = i < 10;
+                final col = i % 10;
+                final state = (i % 3 == 1) ? ParkingSlotState.occupied : ParkingSlotState.available;
+                final label = isTop ? 'F${col + 1}' : 'F${col + 11}';
+                return ParkingSlotEntity(
+                  id: 'lulu-b2-lf-$i', slotNumber: label,
+                  vehicleType: ParkingVehicleType.ev, state: state,
+                  rowIndex: isTop ? 0 : 1, colIndex: col,
+                );
+              }),
+            ),
+            // Row 4: Lane G (left) & Lane H (right)
+            ParkingSectionEntity(
+              id: 'kochi-lulu-b2-laneG',
+              name: 'Lane G — VIP ★',
+              zoneType: 'vip',
+              laneCount: 1,
+              slotsPerSide: 10,
+              isTwoWay: true,
+              slots: List.generate(20, (i) {
+                final isTop = i < 10;
+                final col = i % 10;
+                final state = (i % 5 == 0) ? ParkingSlotState.reserved : ParkingSlotState.available;
+                final label = isTop ? 'G${col + 1}' : 'G${col + 11}';
+                return ParkingSlotEntity(
+                  id: 'lulu-b2-lg-$i', slotNumber: label,
+                  vehicleType: ParkingVehicleType.vip, state: state,
+                  rowIndex: isTop ? 0 : 1, colIndex: col,
+                  customLabel: 'VIP',
+                );
+              }),
+            ),
+            ParkingSectionEntity(
+              id: 'kochi-lulu-b2-laneH',
+              name: 'Lane H — Bikes 🏍',
+              zoneType: 'bike',
+              laneCount: 1,
+              slotsPerSide: 10,
+              isTwoWay: false,
+              slots: List.generate(20, (i) {
+                final isTop = i < 10;
+                final col = i % 10;
+                final state = (i % 2 == 0) ? ParkingSlotState.occupied : ParkingSlotState.available;
+                final label = isTop ? 'H${col + 1}' : 'H${col + 11}';
+                return ParkingSlotEntity(
+                  id: 'lulu-b2-lh-$i', slotNumber: label,
+                  vehicleType: ParkingVehicleType.bike, state: state,
+                  rowIndex: isTop ? 0 : 1, colIndex: col,
                 );
               }),
             ),
           ],
         ),
+        // ── Floor B1: 4 Lane-Blocks (P, Q, R, S) in 2×2 grid ─────────────────
         ParkingFloorEntity(
           id: 'kochi-lulu-b1',
           name: 'Floor B1',
           floorLevel: -1,
+          entryGateLabel: 'East Wing Entry',
+          entryGateDirection: GateDirection.east,
+          exitGateLabel: 'West Exit',
+          exitGateDirection: GateDirection.west,
           sections: [
+            // Lane P (top-left): P01–P10 top, P11–P20 bottom
             ParkingSectionEntity(
-              id: 'kochi-lulu-b1-sec1',
-              name: 'Zone P2',
-              slots: List.generate(18, (i) => ParkingSlotEntity(
-                id: 'kochi-lulu-b1-slot-$i',
-                slotNumber: 'B1-P${i + 1}',
-                vehicleType: i % 4 == 0 ? ParkingVehicleType.bike : ParkingVehicleType.car,
-                state: i % 2 == 0 ? ParkingSlotState.available : ParkingSlotState.occupied,
-                rowIndex: i ~/ 6,
-                colIndex: i % 6,
-              )),
+              id: 'kochi-lulu-b1-laneP',
+              name: 'Lane P',
+              zoneType: 'general',
+              laneCount: 1,
+              slotsPerSide: 10,
+              isTwoWay: true,
+              slots: List.generate(20, (i) {
+                final isTop = i < 10;
+                final col = i % 10;
+                final state = (i == 2 || i == 9 || i == 14 || i == 19)
+                    ? ParkingSlotState.occupied
+                    : (i == 5 || i == 16)
+                        ? ParkingSlotState.reserved
+                        : ParkingSlotState.available;
+                return ParkingSlotEntity(
+                  id: 'lulu-b1-lp-$i', slotNumber: isTop ? 'P${col + 1}' : 'P${col + 11}',
+                  vehicleType: ParkingVehicleType.car, state: state,
+                  rowIndex: isTop ? 0 : 1, colIndex: col,
+                );
+              }),
+            ),
+            // Lane Q (top-right): Q01–Q10 top, Q11–Q20 bottom — VIP/EV mix
+            ParkingSectionEntity(
+              id: 'kochi-lulu-b1-laneQ',
+              name: 'Lane Q — Premium',
+              zoneType: 'vip',
+              laneCount: 1,
+              slotsPerSide: 10,
+              isTwoWay: true,
+              slots: List.generate(20, (i) {
+                final isTop = i < 10;
+                final col = i % 10;
+                ParkingVehicleType type;
+                if (col < 3) type = ParkingVehicleType.vip;
+                else if (col >= 7) type = ParkingVehicleType.ev;
+                else type = ParkingVehicleType.car;
+                final state = (i == 1 || i == 8 || i == 12 || i == 18)
+                    ? ParkingSlotState.occupied
+                    : ParkingSlotState.available;
+                return ParkingSlotEntity(
+                  id: 'lulu-b1-lq-$i', slotNumber: isTop ? 'Q${col + 1}' : 'Q${col + 11}',
+                  vehicleType: type, state: state,
+                  rowIndex: isTop ? 0 : 1, colIndex: col,
+                  customLabel: type == ParkingVehicleType.vip ? 'VIP' : null,
+                );
+              }),
+            ),
+            // Lane R (bottom-left): R01–R10 top, R11–R20 bottom
+            ParkingSectionEntity(
+              id: 'kochi-lulu-b1-laneR',
+              name: 'Lane R',
+              zoneType: 'general',
+              laneCount: 1,
+              slotsPerSide: 10,
+              isTwoWay: true,
+              slots: List.generate(20, (i) {
+                final isTop = i < 10;
+                final col = i % 10;
+                final state = (i % 4 == 0) ? ParkingSlotState.occupied : ParkingSlotState.available;
+                return ParkingSlotEntity(
+                  id: 'lulu-b1-lr-$i', slotNumber: isTop ? 'R${col + 1}' : 'R${col + 11}',
+                  vehicleType: ParkingVehicleType.car, state: state,
+                  rowIndex: isTop ? 0 : 1, colIndex: col,
+                );
+              }),
+            ),
+            // Lane S (bottom-right): S01–S10 top, S11–S20 bottom — Bike/Car mix
+            ParkingSectionEntity(
+              id: 'kochi-lulu-b1-laneS',
+              name: 'Lane S',
+              zoneType: 'general',
+              laneCount: 1,
+              slotsPerSide: 10,
+              isTwoWay: false,
+              slots: List.generate(20, (i) {
+                final isTop = i < 10;
+                final col = i % 10;
+                final type = col < 4 ? ParkingVehicleType.bike : ParkingVehicleType.car;
+                final state = (i == 3 || i == 10 || i == 17)
+                    ? ParkingSlotState.occupied
+                    : ParkingSlotState.available;
+                return ParkingSlotEntity(
+                  id: 'lulu-b1-ls-$i', slotNumber: isTop ? 'S${col + 1}' : 'S${col + 11}',
+                  vehicleType: type, state: state,
+                  rowIndex: isTop ? 0 : 1, colIndex: col,
+                );
+              }),
             ),
           ],
         ),

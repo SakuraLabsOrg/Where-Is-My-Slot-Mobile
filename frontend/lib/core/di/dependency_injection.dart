@@ -52,6 +52,13 @@ import '../../features/flash_sales/data/datasources/flash_deals_remote_datasourc
 // Home Feature
 import '../../features/home/presentation/bloc/home_bloc.dart';
 
+// World Feature
+import '../../features/world/domain/repositories/world_repository.dart';
+import '../../features/world/data/datasources/world_mock_datasource.dart';
+import '../../features/world/data/datasources/world_remote_datasource.dart';
+import '../../features/world/data/datasources/world_local_datasource.dart';
+import '../../features/world/data/repositories/world_repository_impl.dart';
+
 final getIt = GetIt.instance;
 
 Future<void> setupDependencyInjection() async {
@@ -108,6 +115,18 @@ Future<void> setupDependencyInjection() async {
   // Parking Feature
   getIt.registerLazySingleton<ParkingRepository>(() => ParkingRepositoryImpl());
   getIt.registerFactory(() => ParkingBloc(getIt<ParkingRepository>()));
+
+  // World Feature
+  getIt.registerLazySingleton(() => WorldMockDataSource());
+  getIt.registerLazySingleton(() => WorldRemoteDataSource());
+  getIt.registerLazySingleton(() => WorldLocalDataSource());
+  getIt.registerLazySingleton<WorldRepository>(
+    () => WorldRepositoryImpl(
+      mockSource: getIt<WorldMockDataSource>(),
+      remoteSource: getIt<WorldRemoteDataSource>(),
+      localSource: getIt<WorldLocalDataSource>(),
+    ),
+  );
 
   // Home Feature
   getIt.registerFactory<HomeBloc>(() => HomeBloc(
