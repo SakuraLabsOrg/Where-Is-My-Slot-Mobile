@@ -54,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
+        bottom: false,
         child: BlocListener<AuthBloc, AuthState>(
           listener: (context, authState) {
             if (authState is AuthAuthenticated) {
@@ -118,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (posts.length > 3) ...[
                             ...posts.sublist(3).map((post) => OfferFeedCard(post: post)),
                           ],
-                          const SizedBox(height: 32),
+                          const SizedBox(height: 100),
                         ]),
                       ),
                     ],

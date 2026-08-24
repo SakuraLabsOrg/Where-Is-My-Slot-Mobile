@@ -43,15 +43,16 @@ class AppFloatingGlassNavBar extends StatelessWidget {
         : AppColors.accentYellow.withValues(alpha: 0.35);
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+      margin: const EdgeInsets.fromLTRB(14, 0, 14, 0),
       child: SafeArea(
         top: false,
+        minimum: const EdgeInsets.only(bottom: 2),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(34),
+          borderRadius: BorderRadius.circular(30),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: Container(
-              height: 66,
+              height: 58,
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               decoration: BoxDecoration(
                 color: glassBg,
