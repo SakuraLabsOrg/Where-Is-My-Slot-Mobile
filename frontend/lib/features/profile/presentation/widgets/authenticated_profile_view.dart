@@ -29,7 +29,7 @@ class AuthenticatedProfileView extends StatelessWidget {
 
     final displayName = user.profile.displayName.isNotEmpty
         ? user.profile.displayName
-        : 'Offer Social Member';
+        : 'NearSpot Member';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),

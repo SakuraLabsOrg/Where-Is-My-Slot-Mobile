@@ -29,11 +29,24 @@ class OfferFeedCard extends StatelessWidget {
   });
 
   String _formatTimeAgo(DateTime dateTime) {
-    final difference = DateTime.now().difference(dateTime);
-    if (difference.inDays >= 1) return '${difference.inDays}d ago';
-    if (difference.inHours >= 1) return '${difference.inHours}h ago';
-    if (difference.inMinutes >= 1) return '${difference.inMinutes}m ago';
-    return 'Just now';
+    final now = DateTime.now();
+    final local = dateTime.toLocal();
+    final difference = now.difference(local);
+
+    if (difference.inSeconds < 60) return 'Just now';
+    if (difference.inMinutes < 60) return '${difference.inMinutes}m ago';
+    if (difference.inHours < 24) return '${difference.inHours}h ago';
+    if (difference.inDays == 1) return '1d ago';
+
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    final month = months[local.month - 1];
+    if (local.year == now.year) {
+      return '$month ${local.day}';
+    }
+    return '$month ${local.day}, ${local.year}';
   }
 
   void _onProfileTap(BuildContext ctx) {
@@ -151,6 +164,26 @@ class OfferFeedCard extends StatelessWidget {
                     child: CachedNetworkImage(
                       imageUrl: post.image!,
                       fit: BoxFit.cover,
+                      placeholder: (context, url) => Container(
+                        color: isDark ? Colors.white10 : Colors.grey.shade200,
+                        alignment: Alignment.center,
+                        child: const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                      errorWidget: (context, url, error) => Container(
+                        color: isDark
+                            ? AppColors.darkCardBackground
+                            : Colors.grey.shade100,
+                        alignment: Alignment.center,
+                        child: Icon(
+                          Icons.image_not_supported_outlined,
+                          size: 36,
+                          color: isDark ? Colors.white24 : Colors.grey.shade400,
+                        ),
+                      ),
                     ),
                   ),
                   // Category Overlay Top-Left
@@ -224,41 +257,17 @@ class OfferFeedCard extends StatelessWidget {
           Row(
             children: [
               HeartButton(post: post),
-              const SizedBox(width: 4),
-              Text(
-                '128',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
-                ),
-              ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               Icon(
                 CupertinoIcons.chat_bubble,
                 size: 18,
                 color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
               ),
-              const SizedBox(width: 4),
-              Text(
-                '24',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
-                ),
-              ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               Icon(
                 CupertinoIcons.paperplane,
                 size: 18,
                 color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                '16',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
-                ),
               ),
               const Spacer(),
               const BookmarkButton(),

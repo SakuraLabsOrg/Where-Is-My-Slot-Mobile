@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/storage/secure_storage_service.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../bloc/app_init_bloc.dart';
 import '../bloc/app_init_event.dart';
 import '../bloc/app_init_state.dart';
@@ -127,193 +126,215 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
             }
           }
         },
-        child: Scaffold(
-          backgroundColor: const Color(0xFF090D16),
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              // AI Futuristic Hero Image Background
-              Image.asset(
-                'assets/images/aether_splash_hero.png',
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(color: const Color(0xFF090D16)),
-              ),
-
-              // Dark Vignette Gradient Overlay
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFF090D16).withValues(alpha: 0.7),
-                      const Color(0xFF090D16).withValues(alpha: 0.85),
-                      const Color(0xFF090D16).withValues(alpha: 0.95),
-                    ],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.dark,
+          child: Scaffold(
+            backgroundColor: Colors.white,
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Clean Light Brand Background
+                Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color(0xFFFFFFFF),
+                        Color(0xFFFFFDF7),
+                        Color(0xFFFFF8E1),
+                      ],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
                   ),
                 ),
-              ),
 
-              // Orbit HUD Ring
-              Center(
-                child: AnimatedBuilder(
-                  animation: _orbitController,
-                  builder: (context, child) {
-                    return CustomPaint(
-                      painter: _OrbitPainter(
-                        progress: _orbitController.value,
-                        accentColor: AppColors.accentYellow,
-                      ),
-                      size: Size(65.w, 65.w),
-                    );
-                  },
+                // Golden-Yellow Bottom Wave (matches NearSpot logo swoop)
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: CustomPaint(
+                    painter: _BottomWavePainter(),
+                    size: Size(100.w, 13.h),
+                  ),
                 ),
-              ),
 
-              // Glowing Ambient Core
-              Center(
-                child: AnimatedBuilder(
-                  animation: _glowAnim,
-                  builder: (context, child) => Container(
-                    width: 58.w,
-                    height: 58.w,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          AppColors.accentYellow.withValues(alpha: _glowAnim.value),
-                          Colors.transparent,
+                // Subtle Orbit Ring around branding
+                Center(
+                  child: AnimatedBuilder(
+                    animation: _orbitController,
+                    builder: (context, child) {
+                      return CustomPaint(
+                        painter: _OrbitPainter(
+                          progress: _orbitController.value,
+                          accentColor: const Color(0xFFFFC107),
+                        ),
+                        size: Size(76.w, 76.w),
+                      );
+                    },
+                  ),
+                ),
+
+                // Soft Warm Ambient Glow behind logo
+                Center(
+                  child: AnimatedBuilder(
+                    animation: _glowAnim,
+                    builder: (context, child) => Container(
+                      width: 50.w,
+                      height: 50.w,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: [
+                            const Color(0xFFFFD000).withValues(alpha: _glowAnim.value * 0.35),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Main Branding Content
+                Center(
+                  child: FadeTransition(
+                    opacity: _logoFade,
+                    child: SlideTransition(
+                      position: _logoSlide,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // NearSpot App Logo
+                          Container(
+                            width: 30.w,
+                            height: 30.w,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(28),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF0D2137).withValues(alpha: 0.12),
+                                  blurRadius: 28,
+                                  offset: const Offset(0, 12),
+                                ),
+                                BoxShadow(
+                                  color: const Color(0xFFFFC107).withValues(alpha: 0.22),
+                                  blurRadius: 24,
+                                  spreadRadius: 2,
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(28),
+                              child: Transform.scale(
+                                scale: 1.08,
+                                child: Image.asset(
+                                  'assets/app-logo/app-logo.png',
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 2.8.h),
+
+                          // Two-Tone NearSpot Wordmark matching logo
+                          RichText(
+                            text: TextSpan(
+                              style: TextStyle(
+                                fontSize: 25.sp,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.4,
+                              ),
+                              children: const [
+                                TextSpan(
+                                  text: 'Near',
+                                  style: TextStyle(color: Color(0xFF0D2137)),
+                                ),
+                                TextSpan(
+                                  text: 'Spot',
+                                  style: TextStyle(color: Color(0xFFE10B17)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(height: 1.2.h),
+
+                          // Subtitle Tagline
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFC107).withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: const Color(0xFFFFC107).withValues(alpha: 0.45),
+                              ),
+                            ),
+                            child: Text(
+                              'DISCOVER NEARBY SPOTS & OFFERS',
+                              style: TextStyle(
+                                fontSize: 10.sp,
+                                color: const Color(0xFF0D2137).withValues(alpha: 0.8),
+                                letterSpacing: 1.3,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
                 ),
-              ),
 
-              // Main Branding Content
-              Center(
-                child: FadeTransition(
-                  opacity: _logoFade,
-                  child: SlideTransition(
-                    position: _logoSlide,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Glassmorphic Parking Badge
-                        Container(
-                          padding: EdgeInsets.all(16.sp),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.4),
-                            borderRadius: BorderRadius.circular(24.sp),
-                            border: Border.all(
-                              color: AppColors.accentYellow.withValues(alpha: 0.6),
-                              width: 1.5,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.accentYellow.withValues(alpha: 0.3),
-                                blurRadius: 36,
-                                spreadRadius: 4,
+                // Bottom Progress Bar & Loading Message (above golden wave)
+                Positioned(
+                  bottom: 11.h,
+                  left: 0,
+                  right: 0,
+                  child: FadeTransition(
+                    opacity: _logoFade,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 14.w),
+                      child: BlocBuilder<AppInitBloc, AppInitState>(
+                        builder: (context, state) {
+                          String msg = 'Finding nearby spots & offers...';
+                          if (state is AppInitInProgress) msg = state.stepMessage;
+                          if (state is AppInitSuccess) msg = 'Ready to explore!';
+
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _ShimmerBar(
+                                shimmerController: _shimmerController,
+                                barAnim: _barAnim,
+                              ),
+                              SizedBox(height: 1.6.h),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  _PulsingDots(
+                                    controller: _dotController,
+                                    color: const Color(0xFFE10B17),
+                                  ),
+                                  SizedBox(width: 2.5.w),
+                                  Text(
+                                    msg,
+                                    style: TextStyle(
+                                      color: const Color(0xFF0D2137).withValues(alpha: 0.72),
+                                      fontSize: 11.sp,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.3,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
-                          ),
-                          child: Icon(
-                            Icons.local_parking_rounded,
-                            color: AppColors.accentYellow,
-                            size: 28.sp,
-                          ),
-                        ),
-                        SizedBox(height: 2.5.h),
-
-                        // Title with Glowing Shader
-                        ShaderMask(
-                          shaderCallback: (bounds) => const LinearGradient(
-                            colors: [AppColors.accentYellow, Color(0xFFFFFBEB)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ).createShader(bounds),
-                          child: Text(
-                            'Where Is My Slot',
-                            style: TextStyle(
-                              fontSize: 23.sp,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                              letterSpacing: 0.4,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 1.h),
-
-                        // Subtitle Tagline
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.white12),
-                          ),
-                          child: Text(
-                            'PROJECT AETHER ━ SPATIAL MOBILITY OS',
-                            style: TextStyle(
-                              fontSize: 10.5.sp,
-                              color: Colors.white70,
-                              letterSpacing: 1.5,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ],
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
-
-              // Bottom Progress Bar & Loading Message
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: FadeTransition(
-                  opacity: _logoFade,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(8.w, 0, 8.w, 7.h),
-                    child: BlocBuilder<AppInitBloc, AppInitState>(
-                      builder: (context, state) {
-                        String msg = 'Initializing Spatial Digital Twin...';
-                        if (state is AppInitInProgress) msg = state.stepMessage;
-                        if (state is AppInitSuccess) msg = 'Spatial Graph Ready!';
-
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _ShimmerBar(
-                              shimmerController: _shimmerController,
-                              barAnim: _barAnim,
-                            ),
-                            SizedBox(height: 2.h),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _PulsingDots(controller: _dotController, color: AppColors.accentYellow),
-                                SizedBox(width: 3.w),
-                                Text(
-                                  msg,
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 11.5.sp,
-                                    letterSpacing: 0.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -333,7 +354,7 @@ class _OrbitPainter extends CustomPainter {
     final radius = size.width / 2;
 
     final trackPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.05)
+      ..color = const Color(0xFF0D2137).withValues(alpha: 0.06)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
     canvas.drawCircle(center, radius, trackPaint);
@@ -344,10 +365,11 @@ class _OrbitPainter extends CustomPainter {
         endAngle: math.pi * 2,
         colors: [
           accentColor.withValues(alpha: 0.0),
-          accentColor.withValues(alpha: 0.8),
+          accentColor.withValues(alpha: 0.75),
+          const Color(0xFFE10B17).withValues(alpha: 0.45),
           accentColor.withValues(alpha: 0.0),
         ],
-        stops: const [0.0, 0.5, 1.0],
+        stops: const [0.0, 0.45, 0.7, 1.0],
         transform: GradientRotation(progress * math.pi * 2),
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
@@ -359,6 +381,35 @@ class _OrbitPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_OrbitPainter old) => old.progress != progress;
+}
+
+class _BottomWavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, size.height * 0.25)
+      ..quadraticBezierTo(
+        size.width * 0.5,
+        size.height * 0.85,
+        size.width,
+        size.height * 0.15,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+
+    final paint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFFFD000), Color(0xFFFFB800)],
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_BottomWavePainter old) => false;
 }
 
 class _ShimmerBar extends StatelessWidget {
@@ -378,10 +429,10 @@ class _ShimmerBar extends StatelessWidget {
           final filledW = totalW * barAnim.value;
 
           return Container(
-            height: 4.0,
+            height: 4.5,
             width: totalW,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: const Color(0xFF0D2137).withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Stack(
@@ -391,7 +442,7 @@ class _ShimmerBar extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     gradient: const LinearGradient(
-                      colors: [AppColors.accentYellow, Color(0xFFF59E0B)],
+                      colors: [Color(0xFFE10B17), Color(0xFFFFC107)],
                     ),
                   ),
                 ),

@@ -59,13 +59,25 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
     required String otp,
   }) async {
-    final result = await _remote.businessRegister(
-      email: email,
-      password: password,
-      otp: otp,
-    );
-    return result.whenAsync(
-      success: (data) => _parseAuthResponse(data),
+    final verifyResult = await _remote.businessVerifyOtp(email: email, otp: otp);
+    return verifyResult.whenAsync(
+      success: (verifyData) async {
+        final extracted = _extractData(verifyData);
+        final verifiedToken = extracted['verifiedToken'] as String?;
+        if (verifiedToken == null || verifiedToken.isEmpty) {
+          return Failure(
+            UnknownException(message: 'OTP verification failed: missing verified token'),
+          );
+        }
+        final registerResult = await _remote.businessRegister(
+          verifiedToken: verifiedToken,
+          password: password,
+        );
+        return registerResult.whenAsync(
+          success: (data) => _parseAuthResponse(data),
+          failure: (e) async => Failure(e),
+        );
+      },
       failure: (e) async => Failure(e),
     );
   }

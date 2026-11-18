@@ -243,7 +243,7 @@ class _BusinessLocationStepState extends State<BusinessLocationStep> {
                           children: [
                             TileLayer(
                               urlTemplate: ApiConstants.openStreetMapTileUrl,
-                              userAgentPackageName: 'com.whereismyslot.mobile',
+                              userAgentPackageName: 'com.nearspot.mobile',
                             ),
                             MarkerLayer(
                               markers: [
@@ -540,7 +540,7 @@ class _BusinessLocationStepState extends State<BusinessLocationStep> {
                     children: [
                       TileLayer(
                         urlTemplate: ApiConstants.openStreetMapTileUrl,
-                        userAgentPackageName: 'com.whereismyslot.mobile',
+                        userAgentPackageName: 'com.nearspot.mobile',
                       ),
                       MarkerLayer(
                         markers: [

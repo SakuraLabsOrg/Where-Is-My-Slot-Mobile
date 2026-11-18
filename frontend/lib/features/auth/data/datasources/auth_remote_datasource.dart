@@ -106,18 +106,28 @@ class AuthRemoteDataSource {
     );
   }
 
+  /// POST /business-auth/verify-otp
+  /// Returns `{ "success": bool, "data": { "verified": bool, "verifiedToken": "..." } }`
+  Future<NetworkResult<Map<String, dynamic>>> businessVerifyOtp({
+    required String email,
+    required String otp,
+  }) async {
+    return _apiClient.post<Map<String, dynamic>>(
+      ApiConstants.businessAuthVerifyOtp,
+      data: {'email': email, 'otp': otp},
+    );
+  }
+
   /// POST /business-auth/register
   Future<NetworkResult<Map<String, dynamic>>> businessRegister({
-    required String email,
+    required String verifiedToken,
     required String password,
-    required String otp,
   }) async {
     return _apiClient.post<Map<String, dynamic>>(
       ApiConstants.businessAuthRegister,
       data: {
-        'email': email,
+        'verifiedToken': verifiedToken,
         'password': password,
-        'otp': otp,
       },
     );
   }

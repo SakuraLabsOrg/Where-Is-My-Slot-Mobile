@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/app_glass_card.dart';
 import '../../../../core/presentation/widgets/app_button.dart';
-import '../../../../core/presentation/widgets/app_illustrations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 
@@ -23,14 +22,33 @@ class GuestProfileView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Center(
-            child: AppIllustrations(
-              type: IllustrationType.authWelcome,
-              width: 140,
-              height: 140,
+          Center(
+            child: Container(
+              width: 108,
+              height: 108,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(26),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.1),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(26),
+                child: Transform.scale(
+                  scale: 1.08,
+                  child: Image.asset(
+                    'assets/app-logo/app-logo.png',
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 20),
           Text(
             'Authentication Hub',
             style: TextStyle(
@@ -41,7 +59,7 @@ class GuestProfileView extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Sign in or register your business to access full Offer Social features.',
+            'Sign in or register your business to access full NearSpot features.',
             style: TextStyle(
               fontSize: 13,
               color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,

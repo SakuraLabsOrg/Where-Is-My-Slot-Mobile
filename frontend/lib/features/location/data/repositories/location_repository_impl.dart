@@ -116,7 +116,7 @@ class LocationRepositoryImpl implements LocationRepository {
           'addressdetails': 1,
           'limit': 5,
         },
-        options: Options(headers: {'User-Agent': 'WhereIsMySlotFlutterApp/1.0'}),
+        options: Options(headers: {'User-Agent': 'NearSpotFlutterApp/1.0'}),
       );
       final list = response.data as List<dynamic>? ?? [];
       final results = list.map((item) {
@@ -151,7 +151,7 @@ class LocationRepositoryImpl implements LocationRepository {
           'format': 'json',
           'addressdetails': 1,
         },
-        options: Options(headers: {'User-Agent': 'WhereIsMySlotFlutterApp/1.0'}),
+        options: Options(headers: {'User-Agent': 'NearSpotFlutterApp/1.0'}),
       );
       final item = response.data as Map<String, dynamic>? ?? {};
       final address = item['address'] as Map<String, dynamic>? ?? {};

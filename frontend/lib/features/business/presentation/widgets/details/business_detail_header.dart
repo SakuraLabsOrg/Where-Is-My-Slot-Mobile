@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/presentation/widgets/app_badge.dart';
 import '../../../../../core/presentation/widgets/app_back_button.dart';
@@ -43,25 +44,42 @@ class _BusinessDetailHeaderState extends State<BusinessDetailHeader> {
     return SliverAppBar(
       expandedHeight: 250,
       pinned: true,
+      systemOverlayStyle: SystemUiOverlayStyle.light,
       backgroundColor: theme.scaffoldBackgroundColor,
       leading: const Padding(
         padding: EdgeInsets.all(8.0),
-        child: AppBackButton(color: Colors.white, size: 32),
+        child: AppBackButton(size: 36),
       ),
       actions: [
-        // Notification bell moved to top right action bar for clean UX
-        IconButton(
-          icon: Icon(
-            _isNotified ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
-            color: _isNotified ? AppColors.accentYellow : Colors.white,
+        Padding(
+          padding: const EdgeInsets.only(right: 6.0),
+          child: CircleAvatar(
+            radius: 18,
+            backgroundColor: Colors.black.withValues(alpha: 0.45),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: Icon(
+                _isNotified ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
+                size: 20,
+                color: _isNotified ? AppColors.accentYellow : Colors.white,
+              ),
+              onPressed: () {
+                setState(() => _isNotified = !_isNotified);
+              },
+            ),
           ),
-          onPressed: () {
-            setState(() => _isNotified = !_isNotified);
-          },
         ),
-        IconButton(
-          icon: const Icon(Icons.share_outlined, color: Colors.white),
-          onPressed: () {},
+        Padding(
+          padding: const EdgeInsets.only(right: 12.0),
+          child: CircleAvatar(
+            radius: 18,
+            backgroundColor: Colors.black.withValues(alpha: 0.45),
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: const Icon(Icons.share_outlined, size: 19, color: Colors.white),
+              onPressed: () {},
+            ),
+          ),
         ),
       ],
       flexibleSpace: FlexibleSpaceBar(

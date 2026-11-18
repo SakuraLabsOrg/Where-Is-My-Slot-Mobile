@@ -1,5 +1,5 @@
 class AppStrings {
-  static const String appName = 'Offer Social';
+  static const String appName = 'NearSpot';
   static const String splashSubtitle = 'Discover & Share Offers';
   static const String currentLocation = 'CURRENT LOCATION ▾';
   static const String liveNow = 'Live Now';

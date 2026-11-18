@@ -59,6 +59,21 @@ class BusinessOffersTab extends StatelessWidget {
                             width: 80,
                             height: 80,
                             fit: BoxFit.cover,
+                            placeholder: (context, url) => Container(
+                              width: 80,
+                              height: 80,
+                              color: isDark ? Colors.white10 : Colors.grey.shade200,
+                            ),
+                            errorWidget: (context, url, error) => Container(
+                              width: 80,
+                              height: 80,
+                              color: isDark ? AppColors.darkCardBackground : Colors.grey.shade100,
+                              alignment: Alignment.center,
+                              child: Icon(
+                                Icons.local_offer_outlined,
+                                color: isDark ? Colors.white30 : Colors.grey.shade400,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -158,6 +173,15 @@ class BusinessOffersTab extends StatelessWidget {
                             ? imageUrl
                             : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=400&q=80',
                         fit: BoxFit.cover,
+                        placeholder: (context, url) => Container(
+                          color: isDark ? Colors.white10 : Colors.grey.shade200,
+                          alignment: Alignment.center,
+                          child: const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
                         errorWidget: (context, url, error) => Container(
                           color: theme.colorScheme.surfaceContainerHighest,
                           alignment: Alignment.center,

@@ -1,5 +1,6 @@
-package com.offergram.mobile
+package com.nearspot.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 
 class MainActivity : FlutterActivity()
+

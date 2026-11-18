@@ -23,6 +23,7 @@ class ApiConstants {
   // Business Auth  (/business-auth)
   // ---------------------------------------------------------------------------
   static const String businessAuthCheckEmail = '/business-auth/check-email';
+  static const String businessAuthVerifyOtp = '/business-auth/verify-otp';
   static const String businessAuthRegister = '/business-auth/register';
   static const String businessAuthLogin = '/business-auth/login';
 

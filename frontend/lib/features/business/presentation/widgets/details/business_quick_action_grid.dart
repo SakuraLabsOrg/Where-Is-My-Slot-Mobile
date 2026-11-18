@@ -25,54 +25,64 @@ class BusinessQuickActionGrid extends StatelessWidget {
 
     final actions = [
       if (onNavigate != null)
-        {'label': 'Navigate', 'icon': Icons.near_me_rounded, 'onTap': onNavigate!, 'color': AppColors.primary},
-      {'label': 'Call', 'icon': Icons.phone_rounded, 'onTap': onCall, 'color': AppColors.accentGreen},
-      {'label': 'Share', 'icon': Icons.share_outlined, 'onTap': onShare, 'color': AppColors.blueAction},
-      {'label': 'Save', 'icon': Icons.bookmark_outline_rounded, 'onTap': onSave, 'color': AppColors.secondary},
+        {'label': 'Navigate', 'icon': Icons.near_me_rounded, 'onTap': onNavigate!, 'isPrimary': true},
+      {'label': 'Call', 'icon': Icons.phone_rounded, 'onTap': onCall, 'isPrimary': false},
+      {'label': 'Share', 'icon': Icons.share_outlined, 'onTap': onShare, 'isPrimary': false},
+      {'label': 'Save', 'icon': Icons.bookmark_outline_rounded, 'onTap': onSave, 'isPrimary': false},
     ];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: actions.map((item) {
-          final color = item['color'] as Color;
+          final isPrimary = item['isPrimary'] as bool;
           final icon = item['icon'] as IconData;
           final label = item['label'] as String;
           final onTap = item['onTap'] as VoidCallback;
 
-          return GestureDetector(
-            onTap: onTap,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
+          final bgColor = isPrimary
+              ? AppColors.primary
+              : (isDark ? AppColors.darkCardBackground : AppColors.cardBackground);
+          final borderColor = isPrimary
+              ? AppColors.primaryDark.withValues(alpha: 0.3)
+              : (isDark ? AppColors.darkBorder : AppColors.border);
+          final iconColor = isPrimary
+              ? AppColors.primaryText
+              : (isDark ? AppColors.darkPrimaryText : AppColors.primaryText);
+          final textColor = isPrimary
+              ? (isDark ? AppColors.darkPrimaryText : AppColors.primaryText)
+              : (isDark ? AppColors.darkSecondaryText : AppColors.secondaryText);
+
+          return Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.08)
-                        : color.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.12)
-                          : color.withValues(alpha: 0.25),
-                      width: 1,
-                    ),
+                    color: bgColor,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: borderColor, width: 1),
                   ),
-                  child: Icon(icon, color: isDark ? Colors.white : color, size: 22),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, color: iconColor, size: 20),
+                      const SizedBox(height: 5),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: isPrimary ? FontWeight.w700 : FontWeight.w600,
+                          color: textColor,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           );
         }).toList(),

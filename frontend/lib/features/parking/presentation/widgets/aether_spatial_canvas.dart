@@ -310,24 +310,35 @@ class _SpatialFloorPlanWidget extends StatelessWidget {
     return Column(
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildGateBadge(
-              entryLabel, entryDir, AppColors.accentGreen,
-              Icons.login_rounded,
-            ),
-            Text(
-              floor.name,
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.3,
-                color: isDark ? Colors.white38 : Colors.black38,
+            Flexible(
+              child: _buildGateBadge(
+                entryLabel, entryDir, AppColors.accentGreen,
+                Icons.login_rounded,
               ),
             ),
-            _buildGateBadge(
-              exitLabel, exitDir, AppColors.errorRed,
-              Icons.logout_rounded,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  floor.name,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.3,
+                    color: isDark ? Colors.white38 : Colors.black38,
+                  ),
+                ),
+              ),
+            ),
+            Flexible(
+              child: _buildGateBadge(
+                exitLabel, exitDir, AppColors.errorRed,
+                Icons.logout_rounded,
+              ),
             ),
           ],
         ),
@@ -355,12 +366,15 @@ class _SpatialFloorPlanWidget extends StatelessWidget {
         children: [
           Icon(icon, size: 10, color: color),
           const SizedBox(width: 3),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 110),
-            child: Text(
-              '$label$dirLabel',
-              style: TextStyle(fontSize: 7.5, fontWeight: FontWeight.bold, color: color),
-              overflow: TextOverflow.ellipsis,
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 110),
+              child: Text(
+                '$label$dirLabel',
+                style: TextStyle(fontSize: 7.5, fontWeight: FontWeight.bold, color: color),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
         ],

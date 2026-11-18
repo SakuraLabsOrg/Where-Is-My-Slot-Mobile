@@ -226,7 +226,7 @@ class _BusinessReviewStepState extends State<BusinessReviewStep> {
                       ),
                       _buildTermSection(
                         '2. Real-Time Booking & Slot Honor',
-                        'Partner agrees to honor all customer slot reservations and parking allocations submitted via Where Is My Slot in real-time according to listed timings and rates.',
+                        'Partner agrees to honor all customer slot reservations and parking allocations submitted via NearSpot in real-time according to listed timings and rates.',
                         isDark,
                       ),
                       _buildTermSection(

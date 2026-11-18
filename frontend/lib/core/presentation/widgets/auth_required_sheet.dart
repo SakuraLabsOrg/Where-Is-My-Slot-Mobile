@@ -13,7 +13,7 @@ class AuthRequiredSheet extends StatelessWidget {
   const AuthRequiredSheet({
     super.key,
     this.title = 'Sign In Required',
-    this.message = 'Create an account or sign in to like, comment, subscribe, and unlock full Offer Social features.',
+    this.message = 'Create an account or sign in to like, comment, subscribe, and unlock full NearSpot features.',
   });
 
   static Future<void> show(
@@ -27,7 +27,7 @@ class AuthRequiredSheet extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (ctx) => AuthRequiredSheet(
         title: title ?? 'Sign In Required',
-        message: message ?? 'Create an account or sign in to like, comment, subscribe, and unlock full Offer Social features.',
+        message: message ?? 'Create an account or sign in to like, comment, subscribe, and unlock full NearSpot features.',
       ),
     );
   }

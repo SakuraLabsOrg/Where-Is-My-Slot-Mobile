@@ -1,12 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Internet access (required for API calls) -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Storage permissions (for image picker / file access) -->
+    <!-- Storage permissions (Android 12 and below) -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
-    <!-- Android 13+ media permissions -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <!-- Camera permission (for profile photo capture) -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- GPS Location permissions (required for geolocator/geocoding) -->
@@ -14,7 +11,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
-        android:label="mobile"
+        android:label="NearSpot"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

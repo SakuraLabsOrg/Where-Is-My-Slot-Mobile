@@ -64,7 +64,7 @@ class _LocationSelectScreenState extends State<LocationSelectScreen> {
         },
         options: Options(
           headers: {
-            'User-Agent': 'WhereIsMySlotMobileApp/1.0',
+            'User-Agent': 'NearSpotMobileApp/1.0',
           },
         ),
       );
@@ -368,7 +368,7 @@ class _LocationSelectScreenState extends State<LocationSelectScreen> {
       children: [
         TileLayer(
           urlTemplate: ApiConstants.openStreetMapTileUrl,
-          userAgentPackageName: 'com.whereismyslot.mobile',
+          userAgentPackageName: 'com.nearspot.mobile',
         ),
         MarkerLayer(
           markers: [

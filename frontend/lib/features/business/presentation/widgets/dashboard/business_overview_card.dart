@@ -51,7 +51,7 @@ class BusinessOverviewCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Your business is under review by Offer Social team. Draft tools are active; live publishing unlocks upon approval.',
+                        'Your business is under review by NearSpot team. Draft tools are active; live publishing unlocks upon approval.',
                         style: TextStyle(
                           fontSize: 12,
                           color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
