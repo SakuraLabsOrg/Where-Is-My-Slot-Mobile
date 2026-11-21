@@ -4,7 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import '../../../../../core/di/dependency_injection.dart';
+import '../../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../auth/domain/repositories/auth_repository.dart';
 import '../../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../auth/presentation/bloc/auth_state.dart';
 import '../../../../onboarding/data/repositories/business_repository.dart';
@@ -157,14 +159,155 @@ class _BusinessReviewStepState extends State<BusinessReviewStep> {
           ),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result.error?.message ?? 'Submission failed. Please verify information.'),
-            backgroundColor: Colors.redAccent,
-          ),
+        final err = result.error;
+        final isTokenExpired = err?.statusCode == 401 ||
+            (err?.message.toLowerCase().contains('token') ?? false) ||
+            (err?.message.toLowerCase().contains('expired') ?? false);
+        if (isTokenExpired) {
+          final refreshed = await _showSessionExpiredReauthDialog(
+            context,
+            prefillEmail: authState.user.account.email.isNotEmpty
+                ? authState.user.account.email
+                : wizardState.email,
+            isDark: isDark,
+          );
+          if (refreshed && mounted) {
+            await _submitBusiness();
+          }
+          return;
+        }
+        AppSnackBar.show(
+          context,
+          message: err?.message ?? 'Submission failed. Please verify information.',
+          type: SnackBarType.error,
         );
       }
     }
+  }
+
+  Future<bool> _showSessionExpiredReauthDialog(
+    BuildContext context, {
+    required String prefillEmail,
+    required bool isDark,
+  }) async {
+    final emailCtrl = TextEditingController(text: prefillEmail);
+    final passwordCtrl = TextEditingController();
+    String? errorMsg;
+    bool isLoggingIn = false;
+
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: isDark ? const Color(0xFF1E1E26) : Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text(
+            'Session Expired',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: isDark ? Colors.white : AppColors.primaryText,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Your login session expired while completing the form. Sign in again to submit without losing your details.',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: isDark ? Colors.white70 : Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: passwordCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Password',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+              if (errorMsg != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  errorMsg!,
+                  style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: isLoggingIn ? null : () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: isLoggingIn
+                  ? null
+                  : () async {
+                      final email = emailCtrl.text.trim();
+                      final password = passwordCtrl.text;
+                      if (email.isEmpty || password.isEmpty) {
+                        setDialogState(() => errorMsg = 'Enter email and password.');
+                        return;
+                      }
+                      setDialogState(() {
+                        isLoggingIn = true;
+                        errorMsg = null;
+                      });
+                      final authRepo = getIt<AuthRepository>();
+                      var loginRes = await authRepo.businessLogin(
+                        email: email,
+                        password: password,
+                      );
+                      if (!loginRes.isSuccess) {
+                        loginRes = await authRepo.login(
+                          email: email,
+                          password: password,
+                        );
+                      }
+                      if (!ctx.mounted) return;
+                      if (loginRes.isSuccess) {
+                        Navigator.of(ctx).pop(true);
+                      } else {
+                        setDialogState(() {
+                          isLoggingIn = false;
+                          errorMsg = loginRes.error?.message ?? 'Invalid credentials.';
+                        });
+                      }
+                    },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.accentYellow,
+                foregroundColor: AppColors.primaryText,
+              ),
+              child: isLoggingIn
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Sign In & Submit'),
+            ),
+          ],
+        ),
+      ),
+    );
+    emailCtrl.dispose();
+    passwordCtrl.dispose();
+    return result ?? false;
   }
 
   void _showTermsModal(BuildContext context, bool isDark) {

@@ -194,7 +194,9 @@ class ExploreContinueDiscoveryFeed extends StatelessWidget {
                             ],
                           ),
                           Text(
-                            '${biz.city} • Open till 10:30 PM • 4.8 ★',
+                            biz.timings?['close'] != null
+                                ? '${biz.city} • Closes ${biz.timings!['close']}'
+                                : biz.city,
                             style: const TextStyle(fontSize: 11.5, color: Colors.white70),
                           ),
                         ],

@@ -6,6 +6,7 @@ import '../../../../core/di/dependency_injection.dart';
 import '../bloc/business_bloc.dart';
 import '../bloc/business_event.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 
 class BusinessSettingsScreen extends StatelessWidget {
   const BusinessSettingsScreen({super.key});
@@ -140,8 +141,10 @@ class BusinessSettingsScreen extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: () {
                     getIt<BusinessBloc>().add(BusinessClearRequested());
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Switched back to Personal Account Mode')),
+                    AppSnackBar.show(
+                      context,
+                      message: 'Switched back to Personal Account Mode',
+                      type: SnackBarType.info,
                     );
                     context.go('/profile');
                   },

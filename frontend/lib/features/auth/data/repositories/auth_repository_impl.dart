@@ -1,3 +1,4 @@
+import 'dart:convert';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/network_result.dart';
@@ -277,9 +278,32 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<bool> isLoggedIn() async {
-    final hasToken = (await _secureStorage.getAccessToken()) != null;
+    final token = await _secureStorage.getAccessToken();
     final flagged = await _secureStorage.isLoggedIn();
-    return hasToken && flagged;
+    if (token == null || token.isEmpty || !flagged) return false;
+
+    if (_isJwtExpired(token)) {
+      await _secureStorage.clearAll();
+      return false;
+    }
+    return true;
+  }
+
+  /// Decodes the JWT payload and checks whether `exp` is in the past.
+  bool _isJwtExpired(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return false;
+      final normalized = base64Url.normalize(parts[1]);
+      final payload = jsonDecode(utf8.decode(base64Url.decode(normalized)))
+          as Map<String, dynamic>;
+      final exp = payload['exp'];
+      if (exp is! num) return false;
+      final expiry = DateTime.fromMillisecondsSinceEpoch(exp.toInt() * 1000);
+      return DateTime.now().isAfter(expiry);
+    } catch (_) {
+      return false;
+    }
   }
 
   // ---------------------------------------------------------------------------

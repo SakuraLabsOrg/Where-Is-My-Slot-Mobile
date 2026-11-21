@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../data/models/offer_model.dart';
 import '../../data/repositories/offer_repository.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 
 class CreateOfferScreen extends StatefulWidget {
   final String? offerId;
@@ -81,8 +82,10 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
 
   void _simulateUpload() async {
     if (_uploadedImages.length >= 4) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Maximum 4 images allowed')),
+      AppSnackBar.show(
+        context,
+        message: 'Maximum 4 images allowed',
+        type: SnackBarType.warning,
       );
       return;
     }
@@ -135,8 +138,10 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
       } else {
         OfferRepository.instance.addOffer(draftOffer);
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Offer saved as draft')),
+      AppSnackBar.show(
+        context,
+        message: 'Offer saved as draft',
+        type: SnackBarType.info,
       );
       context.pop();
     }
@@ -150,8 +155,10 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
       } else {
         OfferRepository.instance.addOffer(activeOffer);
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Offer published successfully!')),
+      AppSnackBar.show(
+        context,
+        message: 'Offer published successfully!',
+        type: SnackBarType.success,
       );
       context.pop();
     }

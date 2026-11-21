@@ -167,7 +167,9 @@ class _ExploreTrendingSectionState extends State<ExploreTrendingSection> {
                                       ],
                                     ),
                                     Text(
-                                      '${biz.city} • Open till 10:30 PM',
+                                      biz.timings?['close'] != null
+                                          ? '${biz.city} • Closes ${biz.timings!['close']}'
+                                          : biz.city,
                                       style: const TextStyle(fontSize: 11, color: Colors.white70),
                                     ),
                                   ],

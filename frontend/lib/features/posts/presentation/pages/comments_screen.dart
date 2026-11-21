@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/constants/app_images.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../core/presentation/widgets/skeleton_loader.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -118,15 +119,12 @@ class _CommentsScreenState extends State<CommentsScreen> {
 
     final authState = context.read<AuthBloc>().state;
     if (authState is! AuthAuthenticated) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Log in to comment'),
-          action: SnackBarAction(
-            label: 'Log In',
-            onPressed: () => context.push('/auth'),
-          ),
-        ),
+      AppSnackBar.show(
+        context,
+        message: 'Log in to comment',
+        type: SnackBarType.info,
       );
+      context.push('/auth');
       return;
     }
 
@@ -135,13 +133,16 @@ class _CommentsScreenState extends State<CommentsScreen> {
     });
 
     final result = await getIt<PostsRemoteDataSource>().addComment(widget.postId, text);
+    if (!mounted) return;
     if (result.isSuccess) {
       _commentController.clear();
       FocusScope.of(context).unfocus();
       await _loadComments();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error?.message ?? 'Failed to post comment')),
+      AppSnackBar.show(
+        context,
+        message: result.error?.message ?? 'Failed to post comment',
+        type: SnackBarType.error,
       );
     }
     setState(() {
@@ -169,14 +170,19 @@ class _CommentsScreenState extends State<CommentsScreen> {
     if (confirm != true) return;
 
     final result = await getIt<PostsRemoteDataSource>().deleteComment(commentId);
+    if (!mounted) return;
     if (result.isSuccess) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Comment deleted')),
+      AppSnackBar.show(
+        context,
+        message: 'Comment deleted',
+        type: SnackBarType.success,
       );
       _loadComments();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error?.message ?? 'Failed to delete comment')),
+      AppSnackBar.show(
+        context,
+        message: result.error?.message ?? 'Failed to delete comment',
+        type: SnackBarType.error,
       );
     }
   }

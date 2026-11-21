@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../domain/entities/post_entity.dart';
 
 class CreatePostScreen extends StatefulWidget {
@@ -39,7 +40,11 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     
     if (mounted) {
       setState(() => _isPublishing = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Post published successfully!')));
+      AppSnackBar.show(
+        context,
+        message: 'Post published successfully!',
+        type: SnackBarType.success,
+      );
       context.pop();
     }
   }

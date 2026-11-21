@@ -284,6 +284,26 @@ class BusinessHub extends StatelessWidget {
                 ),
               ),
             ),
+          SizedBox(height: 1.2.h),
+          SizedBox(
+            width: double.infinity,
+            height: 5.h,
+            child: OutlinedButton.icon(
+              onPressed: () => context.push('/business/profile'),
+              icon: Icon(Icons.visibility_outlined, size: 17.sp),
+              label: Text(
+                'Preview Public Profile',
+                style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w600),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: theme.colorScheme.onSurface,
+                side: BorderSide(color: borderColor, width: 1.2),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14.sp),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

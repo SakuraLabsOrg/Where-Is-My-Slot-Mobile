@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../parking/presentation/bloc/parking_bloc.dart';
 import '../../../parking/presentation/bloc/parking_event.dart';
@@ -78,8 +79,11 @@ class _ParkingLayoutBuilderScreenState extends State<ParkingLayoutBuilderScreen>
             setState(() => _loadFromArea(state.area));
           }
           if (state is ParkingActionSuccess) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(state.message)));
+            AppSnackBar.show(
+              context,
+              message: state.message,
+              type: SnackBarType.success,
+            );
             ctx.pop();
           }
         },

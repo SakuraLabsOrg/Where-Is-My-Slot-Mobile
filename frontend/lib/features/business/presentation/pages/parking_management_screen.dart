@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../core/presentation/widgets/skeleton_loader.dart';
 import '../../../parking/presentation/bloc/parking_bloc.dart';
 import '../../../parking/presentation/bloc/parking_event.dart';
@@ -61,7 +62,11 @@ class _ParkingManagementScreenState extends State<ParkingManagementScreen> {
         body: BlocConsumer<ParkingBloc, ParkingState>(
           listener: (context, state) {
             if (state is ParkingActionSuccess) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
+              AppSnackBar.show(
+                context,
+                message: state.message,
+                type: SnackBarType.success,
+              );
               _parkingBloc.add(const ParkingAreasLoadRequested('Bengaluru'));
             }
           },

@@ -20,6 +20,7 @@ class EditBusinessProfileScreen extends StatefulWidget {
 class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late ListedBusiness _originalBiz;
+  bool _isSaving = false;
 
   // Controllers - Basic Info
   late final TextEditingController _nameController;
@@ -50,7 +51,9 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
   @override
   void initState() {
     super.initState();
-    final biz = getIt<BusinessBloc>().state.activeBusiness;
+    final bizBloc = getIt<BusinessBloc>();
+    final biz = bizBloc.state.activeBusiness ??
+        (bizBloc.state.ownedBusinesses.isNotEmpty ? bizBloc.state.ownedBusinesses.first : null);
     if (biz != null) {
       _originalBiz = biz;
     } else {
@@ -68,6 +71,7 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
         amenities: [],
         images: [],
       );
+      bizBloc.add(BusinessLoadRequested());
     }
 
     // Basic Info Controllers
@@ -97,6 +101,30 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
     _stateController = TextEditingController(text: _originalBiz.state);
     _pincodeController = TextEditingController(text: _originalBiz.pincode);
     _mapsUrlController = TextEditingController(text: _originalBiz.googleMapsUrl ?? '');
+  }
+
+  void _populateControllers(ListedBusiness biz) {
+    _originalBiz = biz;
+    _nameController.text = biz.name;
+    _taglineController.text = biz.tagline ?? '';
+    _descController.text = biz.description;
+    _estYearController.text = biz.establishedYear != null ? biz.establishedYear.toString() : '';
+    _gstController.text = biz.gstNumber ?? '';
+    _contactPersonController.text = biz.contactPerson ?? '';
+    _phoneController.text = biz.phone;
+    _emailController.text = biz.email;
+    _whatsappController.text = biz.whatsappNumber ?? '';
+    _websiteController.text = biz.websiteUrl ?? '';
+    _addressController.text = biz.address;
+    _plotController.text = biz.plotNo ?? '';
+    _buildingController.text = biz.buildingName ?? '';
+    _streetController.text = biz.streetName ?? '';
+    _landmarkController.text = biz.landmark ?? '';
+    _areaController.text = biz.area ?? '';
+    _cityController.text = biz.city;
+    _stateController.text = biz.state;
+    _pincodeController.text = biz.pincode;
+    _mapsUrlController.text = biz.googleMapsUrl ?? '';
   }
 
   @override
@@ -156,6 +184,7 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
       );
 
       // Dispatch event to Global BusinessBloc
+      _isSaving = true;
       getIt<BusinessBloc>().add(BusinessUpdateRequested(updatedBiz));
     }
   }
@@ -168,14 +197,22 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
     return BlocConsumer<BusinessBloc, BusinessState>(
       bloc: getIt<BusinessBloc>(),
       listener: (context, state) {
-        if (state.status == BusinessStatus.success) {
+        if (_isSaving && state.status == BusinessStatus.success) {
+          _isSaving = false;
           AppSnackBar.show(
             context,
             message: 'Business profile updated successfully!',
             type: SnackBarType.success,
           );
           context.pop();
+        } else if (!_isSaving && state.status == BusinessStatus.success) {
+          final loadedBiz = state.activeBusiness ??
+              (state.ownedBusinesses.isNotEmpty ? state.ownedBusinesses.first : null);
+          if (loadedBiz != null) {
+            _populateControllers(loadedBiz);
+          }
         } else if (state.status == BusinessStatus.failure) {
+          _isSaving = false;
           AppSnackBar.show(
             context,
             message: state.errorMessage ?? 'Failed to update business profile',

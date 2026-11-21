@@ -79,6 +79,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
       backgroundColor: theme.scaffoldBackgroundColor,
       bottomNavigationBar: BusinessStickyBottomBar(
         onNavigate: onNavigate,
+        timings: business.timings,
       ),
       body: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -89,7 +90,8 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
               coverPhoto: business.coverPhoto,
               logo: business.logo,
               isVerified: business.isVerified,
-              location: '${business.city}, ${business.state}',
+              location: [business.city, business.state].where((s) => s.isNotEmpty).join(', '),
+              timings: business.timings,
             ),
             SliverToBoxAdapter(
               child: Column(

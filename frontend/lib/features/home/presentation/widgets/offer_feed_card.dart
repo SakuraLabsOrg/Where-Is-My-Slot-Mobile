@@ -207,33 +207,6 @@ class OfferFeedCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // Status Overlay Bottom-Left
-                  Positioned(
-                    bottom: 8,
-                    left: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.65),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          CircleAvatar(radius: 3, backgroundColor: AppColors.accentGreen),
-                          SizedBox(width: 4),
-                          Text(
-                            'Open Now • Closes 10:30 PM',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),

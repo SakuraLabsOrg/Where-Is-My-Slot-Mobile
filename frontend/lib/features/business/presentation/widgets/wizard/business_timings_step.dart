@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import '../../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../bloc/business_wizard_bloc.dart';
 
@@ -149,23 +150,21 @@ class _BusinessTimingsStepState extends State<BusinessTimingsStep> {
       }
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Applied $sourceOpen - $sourceClose to all open days'),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
+    AppSnackBar.show(
+      context,
+      message: 'Applied $sourceOpen - $sourceClose to all open days',
+      type: SnackBarType.info,
+      duration: const Duration(seconds: 2),
     );
   }
 
   void _submit() {
     if (_selectedOpenDaysShort.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select at least one open day for your business.'),
-          duration: Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
-        ),
+      AppSnackBar.show(
+        context,
+        message: 'Please select at least one open day for your business.',
+        type: SnackBarType.warning,
+        duration: const Duration(seconds: 2),
       );
       return;
     }

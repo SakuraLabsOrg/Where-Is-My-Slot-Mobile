@@ -3,16 +3,22 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/presentation/widgets/app_glass_card.dart';
 import '../../../../../core/presentation/widgets/app_badge.dart';
 
-/// BusinessOverviewCard displays live metrics (Views, Subscribers, Followers, Offers Count)
+/// BusinessOverviewCard displays real metrics from BusinessBloc & HomeBloc
 /// and business approval status banners.
 class BusinessOverviewCard extends StatelessWidget {
-  final String status; // 'DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED'
-  final int activeOffersCount;
+  final String status; // 'DRAFT', 'PENDING', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED'
+  final int postViewsCount;
+  final int postLikesCount;
+  final int postsAndDealsCount;
+  final int parkingSlotsCount;
 
   const BusinessOverviewCard({
     super.key,
     required this.status,
-    required this.activeOffersCount,
+    required this.postViewsCount,
+    required this.postLikesCount,
+    required this.postsAndDealsCount,
+    required this.parkingSlotsCount,
   });
 
   @override
@@ -66,13 +72,13 @@ class BusinessOverviewCard extends StatelessWidget {
           const SizedBox(height: 16),
         ],
 
-        // Metrics Grid
+        // Metrics Grid (Real data only)
         Row(
           children: [
             Expanded(
               child: _buildMetricTile(
-                'Views Today',
-                '1,245',
+                'Post Views',
+                '$postViewsCount',
                 Icons.remove_red_eye_outlined,
                 AppColors.primary,
                 isDark,
@@ -81,9 +87,9 @@ class BusinessOverviewCard extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _buildMetricTile(
-                'Subscribers',
-                '840',
-                Icons.mark_email_read_outlined,
+                'Post Likes',
+                '$postLikesCount',
+                Icons.favorite_border_rounded,
                 AppColors.accentGreen,
                 isDark,
               ),
@@ -95,9 +101,9 @@ class BusinessOverviewCard extends StatelessWidget {
           children: [
             Expanded(
               child: _buildMetricTile(
-                'Followers',
-                '1,520',
-                Icons.people_outline_rounded,
+                'Posts & Deals',
+                '$postsAndDealsCount',
+                Icons.local_offer_outlined,
                 AppColors.blueAction,
                 isDark,
               ),
@@ -105,9 +111,9 @@ class BusinessOverviewCard extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _buildMetricTile(
-                'Active Offers',
-                '$activeOffersCount',
-                Icons.local_offer_outlined,
+                'Parking Slots',
+                '$parkingSlotsCount',
+                Icons.local_parking_rounded,
                 AppColors.accentYellowDark,
                 isDark,
               ),

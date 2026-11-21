@@ -6,6 +6,7 @@ import '../../data/repositories/offer_repository.dart';
 import '../../../home/presentation/widgets/offer_feed_card.dart';
 import '../../../posts/domain/entities/post_entity.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 
 class OfferPreviewScreen extends StatelessWidget {
   final Offer offer;
@@ -13,8 +14,10 @@ class OfferPreviewScreen extends StatelessWidget {
 
   void _publish(BuildContext context) {
     OfferRepository.instance.addOffer(offer.copyWith(status: 'Active'));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Offer published successfully!')),
+    AppSnackBar.show(
+      context,
+      message: 'Offer published successfully!',
+      type: SnackBarType.success,
     );
     // Pop back past create offer page to dashboard
     context.pop(); // pop preview

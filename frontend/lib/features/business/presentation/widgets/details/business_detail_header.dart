@@ -16,6 +16,7 @@ class BusinessDetailHeader extends StatefulWidget {
   final String? logo;
   final bool isVerified;
   final String location;
+  final Map<String, dynamic>? timings;
 
   const BusinessDetailHeader({
     super.key,
@@ -25,6 +26,7 @@ class BusinessDetailHeader extends StatefulWidget {
     this.logo,
     this.isVerified = true,
     required this.location,
+    this.timings,
   });
 
   @override
@@ -145,30 +147,20 @@ class _BusinessDetailHeaderState extends State<BusinessDetailHeader> {
                           ],
                         ),
                         const SizedBox(height: 2),
-                        // Category & Rating
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                widget.category,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.accentYellow,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const Text(' • ', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                            const Text('4.8', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
-                            const Icon(Icons.star_rounded, color: AppColors.accentYellow, size: 13),
-                            Text(' (256)', style: TextStyle(fontSize: 11, color: isDark ? Colors.white60 : Colors.white70)),
-                          ],
+                        // Category
+                        Text(
+                          widget.category,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.accentYellow,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${widget.location} • Open till 10:30 PM',
+                          _buildLocationAndHours(),
                           style: const TextStyle(
                             fontSize: 11.5,
                             color: Colors.white70,
@@ -188,5 +180,13 @@ class _BusinessDetailHeaderState extends State<BusinessDetailHeader> {
         ),
       ),
     );
+  }
+
+  String _buildLocationAndHours() {
+    final closeTime = widget.timings?['close']?.toString();
+    if (closeTime != null && closeTime.isNotEmpty) {
+      return '${widget.location} • Closes $closeTime';
+    }
+    return widget.location;
   }
 }

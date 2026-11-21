@@ -6,6 +6,7 @@ import '../../data/models/offer_model.dart';
 import '../../data/repositories/offer_repository.dart';
 import '../../../../core/presentation/widgets/empty_state_widget.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
+import '../../../../core/presentation/widgets/app_snackbar.dart';
 
 class OfferManagementScreen extends StatefulWidget {
   const OfferManagementScreen({super.key});
@@ -32,26 +33,30 @@ class _OfferManagementScreenState extends State<OfferManagementScreen> with Sing
 
   void _changeStatus(Offer offer, String newStatus) {
     OfferRepository.instance.updateOffer(offer.copyWith(status: newStatus));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Offer status changed to $newStatus')),
+    AppSnackBar.show(
+      context,
+      message: 'Offer status changed to $newStatus',
+      type: SnackBarType.info,
     );
   }
 
   void _deleteOffer(String id) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogCtx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.sp)),
         title: const Text('Delete Offer'),
         content: const Text('Are you sure you want to delete this offer permanently?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogCtx), child: const Text('Cancel')),
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
+              Navigator.pop(dialogCtx);
               OfferRepository.instance.deleteOffer(id);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Offer deleted successfully')),
+              AppSnackBar.show(
+                context,
+                message: 'Offer deleted successfully',
+                type: SnackBarType.success,
               );
             },
             child: const Text('Delete', style: TextStyle(color: Colors.redAccent)),
