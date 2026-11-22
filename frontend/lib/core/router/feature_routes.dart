@@ -112,7 +112,10 @@ final List<RouteBase> authRoutes = [
     path: '/auth/login',
     pageBuilder: (context, state) => buildSlidePageTransition(
       key: state.pageKey,
-      child: LoginScreen(email: state.extra as String? ?? '', redirect: state.uri.queryParameters['redirect']),
+      child: LoginScreen(
+        email: state.extra is String ? state.extra as String : '',
+        redirect: state.uri.queryParameters['redirect'],
+      ),
     ),
   ),
   GoRoute(
@@ -218,10 +221,18 @@ final List<RouteBase> parkingAndShopRoutes = [
   GoRoute(
     path: '/parking/pass',
     pageBuilder: (context, state) {
-      final extra = state.extra as Map<String, dynamic>;
-      final area = extra['area'] as ParkingAreaEntity;
-      final floor = extra['floor'] as ParkingFloorEntity;
-      final slot = extra['slot'] as ParkingSlotEntity;
+      final extra = state.extra is Map<String, dynamic> ? state.extra as Map<String, dynamic> : null;
+      final area = extra?['area'] as ParkingAreaEntity?;
+      final floor = extra?['floor'] as ParkingFloorEntity?;
+      final slot = extra?['slot'] as ParkingSlotEntity?;
+      if (area == null || floor == null || slot == null) {
+        return buildSlidePageTransition(
+          key: state.pageKey,
+          child: const Scaffold(
+            body: Center(child: Text('Parking pass details unavailable.')),
+          ),
+        );
+      }
       return buildSlidePageTransition(
         key: state.pageKey,
         child: ParkingPassScreen(area: area, floor: floor, slot: slot),

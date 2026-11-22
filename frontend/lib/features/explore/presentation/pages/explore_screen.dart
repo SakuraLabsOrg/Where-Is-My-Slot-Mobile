@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/app_empty_state.dart';
 import '../../../../core/presentation/widgets/app_shimmer.dart';
 import '../../../home/presentation/bloc/home_bloc.dart';
 import '../../../home/presentation/bloc/home_state.dart';
+import '../../../location/presentation/bloc/location_bloc.dart';
+import '../../../location/presentation/bloc/location_state.dart';
 import '../../../onboarding/data/repositories/business_repository.dart';
 import '../widgets/explore_header.dart';
 import '../widgets/explore_search_bar.dart';
@@ -52,6 +55,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final locationState = context.watch<LocationBloc>().state;
+    final activeCity = locationState is LocationLoadSuccess
+        ? locationState.location.cityName
+        : 'Bengaluru';
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -73,8 +80,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ExploreHeader(
-                        location: 'Kochi, Kerala',
-                        onLocationTap: () {},
+                        location: activeCity,
+                        onLocationTap: () => context.push('/location-select'),
                       ),
                       ExploreSearchBar(
                         controller: _searchController,

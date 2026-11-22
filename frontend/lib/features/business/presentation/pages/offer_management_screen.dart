@@ -79,7 +79,8 @@ class _OfferManagementScreenState extends State<OfferManagementScreen> with Sing
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        leading: const AppBackButton(),
+        automaticallyImplyLeading: false,
+        leading: context.canPop() ? const AppBackButton() : null,
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
@@ -160,6 +161,12 @@ class _OfferManagementScreenState extends State<OfferManagementScreen> with Sing
                   width: 20.w,
                   height: 20.w,
                   fit: BoxFit.cover,
+                  errorWidget: (_, _, _) => Container(
+                    width: 20.w,
+                    height: 20.w,
+                    color: isDark ? const Color(0xFF1E1E1E) : Colors.grey.shade200,
+                    child: const Icon(Icons.local_offer_outlined, color: Colors.grey),
+                  ),
                 ),
               ),
               SizedBox(width: 4.w),

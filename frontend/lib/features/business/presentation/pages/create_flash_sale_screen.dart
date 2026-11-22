@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import '../../../home/presentation/bloc/home_bloc.dart';
+import '../../../home/presentation/bloc/home_event.dart';
+import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/network/network_result.dart';
 import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
+import '../../../flash_sales/data/datasources/flash_deals_remote_datasource.dart';
 
 class CreateFlashSaleScreen extends StatefulWidget {
   const CreateFlashSaleScreen({super.key});
@@ -65,18 +71,39 @@ class _CreateFlashSaleScreenState extends State<CreateFlashSaleScreen>
     }
   }
 
-  void _launch() async {
+  Future<void> _launch() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isPublishing = true);
-    await Future.delayed(const Duration(milliseconds: 1100));
-    if (mounted) {
-      setState(() => _isPublishing = false);
+
+    final title = _productNameController.text.trim();
+    final discount = _discountController.text.trim();
+    final offerText = '$title — $discount% OFF';
+    final activeUntil = DateTime.now().add(Duration(hours: _durationHours));
+
+    final result = await getIt<FlashDealsRemoteDataSource>().createFlashDeal(
+      offer: offerText,
+      image: 'https://placehold.co/600x400/F59E0B/FFFFFF/png?text=${Uri.encodeComponent(title)}',
+      type: 'DISCOUNT',
+      activeUntil: activeUntil,
+    );
+
+    if (!mounted) return;
+    setState(() => _isPublishing = false);
+
+    if (result is Success<Map<String, dynamic>>) {
+      context.read<HomeBloc>().add(LoadHomeData());
       AppSnackBar.show(
         context,
-        message: '⚡ Flash Sale launched! Deal is live now.',
+        message: 'Flash Sale launched! Deal is live now.',
         type: SnackBarType.success,
       );
       context.pop();
+    } else if (result is Failure<Map<String, dynamic>>) {
+      AppSnackBar.show(
+        context,
+        message: result.exception.message,
+        type: SnackBarType.error,
+      );
     }
   }
 

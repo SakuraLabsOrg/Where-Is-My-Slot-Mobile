@@ -19,19 +19,21 @@ class BusinessBloc extends Bloc<BusinessEvent, BusinessState> {
     BusinessLoadRequested event,
     Emitter<BusinessState> emit,
   ) async {
-    emit(state.copyWith(status: BusinessStatus.loading));
+    emit(state.copyWith(status: BusinessStatus.loading, clearErrorMessage: true));
     final result = await _businessRepository.fetchMyBusinesses();
     if (result.isSuccess) {
       final list = result.dataOrThrow;
       emit(state.copyWith(
         ownedBusinesses: list,
         activeBusiness: list.isNotEmpty ? list.first : null,
+        clearActiveBusiness: list.isEmpty,
         status: BusinessStatus.success,
+        clearErrorMessage: true,
       ));
     } else {
       emit(state.copyWith(
         ownedBusinesses: const [],
-        activeBusiness: null,
+        clearActiveBusiness: true,
         status: BusinessStatus.failure,
         errorMessage: result.error?.message ?? 'Failed to load businesses',
       ));
@@ -42,7 +44,7 @@ class BusinessBloc extends Bloc<BusinessEvent, BusinessState> {
     BusinessOnboardRequested event,
     Emitter<BusinessState> emit,
   ) async {
-    emit(state.copyWith(isCreating: true));
+    emit(state.copyWith(isCreating: true, clearErrorMessage: true));
     final result = await _businessRepository.onboardBusiness(event.business, event.password);
     if (result.isSuccess) {
       final created = result.dataOrThrow;
@@ -52,6 +54,7 @@ class BusinessBloc extends Bloc<BusinessEvent, BusinessState> {
         activeBusiness: created,
         isCreating: false,
         status: BusinessStatus.success,
+        clearErrorMessage: true,
       ));
     } else {
       emit(state.copyWith(

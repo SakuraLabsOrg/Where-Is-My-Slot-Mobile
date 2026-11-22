@@ -94,6 +94,8 @@ class _LoginScreenState extends State<LoginScreen> {
               );
               if (widget.redirect != null && widget.redirect!.isNotEmpty) {
                 context.go(widget.redirect!);
+              } else if (state.user.account.roles.contains('BUSINESS')) {
+                context.go('/business/dashboard');
               } else {
                 context.go('/home');
               }

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -23,15 +24,25 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthCheckStatusRequested event,
     Emitter<AuthState> emit,
   ) async {
-    emit(AuthCheckingSession());
+    final previousState = state;
+    if (previousState is! AuthAuthenticated) {
+      emit(AuthCheckingSession());
+    }
     final loggedIn = await _authRepository.isLoggedIn();
     if (loggedIn) {
       final result = await _authRepository.getMe();
       if (result.isSuccess) {
         emit(AuthAuthenticated(user: result.dataOrThrow));
-      } else {
+      } else if (result.error is UnauthorizedException) {
         await _authRepository.logout();
         emit(AuthGuest());
+      } else {
+        // Transient network/server error — preserve existing session & tokens
+        if (previousState is AuthAuthenticated) {
+          emit(previousState);
+        } else {
+          emit(AuthGuest());
+        }
       }
     } else {
       emit(AuthGuest());

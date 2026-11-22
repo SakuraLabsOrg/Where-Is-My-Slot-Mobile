@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/bloc/auth_state.dart';
+import '../di/dependency_injection.dart';
 
 import '../../features/splash/presentation/pages/splash_screen.dart';
 import '../../features/home/presentation/pages/home_screen.dart';
-import '../../features/home/presentation/bloc/home_bloc.dart';
 import '../../features/explore/presentation/pages/explore_screen.dart';
 import '../../features/profile/presentation/pages/profile_screen.dart';
 import '../../features/profile/presentation/pages/account_settings_screen.dart';
@@ -19,8 +22,21 @@ import '../../features/parking/presentation/pages/parking_list_screen.dart';
 
 import '../presentation/pages/main_layout_screen.dart';
 import '../presentation/pages/business_layout_screen.dart';
-import '../di/dependency_injection.dart';
 import 'feature_routes.dart';
+
+class _AuthRefreshListenable extends ChangeNotifier {
+  late final StreamSubscription<AuthState> _subscription;
+
+  _AuthRefreshListenable(AuthBloc authBloc) {
+    _subscription = authBloc.stream.listen((_) => notifyListeners());
+  }
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+}
 
 class AppRouter {
   static final GlobalKey<NavigatorState> _rootNavigatorKey =
@@ -29,6 +45,30 @@ class AppRouter {
   static final GoRouter router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/',
+    refreshListenable: _AuthRefreshListenable(getIt<AuthBloc>()),
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+      final isMerchantRoute =
+          (location.startsWith('/business/') &&
+              location != '/business/profile-detail') ||
+          location == '/posts/create' ||
+          location == '/stories/create';
+
+      if (!isMerchantRoute) return null;
+
+      final authState = getIt<AuthBloc>().state;
+      if (authState is AuthInitial || authState is AuthCheckingSession) {
+        return null;
+      }
+      if (authState is! AuthAuthenticated) {
+        return '/auth?redirect=${Uri.encodeComponent(location)}';
+      }
+      final roles = authState.user.account.roles;
+      if (!roles.contains('BUSINESS') && !roles.contains('SUPER_ADMIN')) {
+        return '/home';
+      }
+      return null;
+    },
     routes: [
       GoRoute(
         path: '/',
@@ -46,10 +86,7 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: '/home',
-                builder: (context, state) => BlocProvider<HomeBloc>(
-                  create: (context) => getIt<HomeBloc>(),
-                  child: const HomeScreen(),
-                ),
+                builder: (context, state) => const HomeScreen(),
               ),
             ],
           ),
@@ -146,7 +183,15 @@ class AppRouter {
         path: '/business/profile-detail',
         parentNavigatorKey: _rootNavigatorKey,
         pageBuilder: (context, state) {
-          final business = state.extra as ListedBusiness;
+          final business = state.extra is ListedBusiness ? state.extra as ListedBusiness : null;
+          if (business == null) {
+            return buildSlidePageTransition(
+              key: state.pageKey,
+              child: const Scaffold(
+                body: Center(child: Text('Business details unavailable.')),
+              ),
+            );
+          }
           return buildSlidePageTransition(
             key: state.pageKey,
             child: BusinessDetailsScreen(business: business),

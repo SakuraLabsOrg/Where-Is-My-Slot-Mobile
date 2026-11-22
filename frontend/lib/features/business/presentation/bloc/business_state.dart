@@ -33,18 +33,20 @@ class BusinessState extends Equatable {
   BusinessState copyWith({
     List<ListedBusiness>? ownedBusinesses,
     ListedBusiness? activeBusiness,
+    bool clearActiveBusiness = false,
     BusinessStatus? status,
     bool? isCreating,
     bool? isSwitching,
     String? errorMessage,
+    bool clearErrorMessage = false,
   }) {
     return BusinessState(
       ownedBusinesses: ownedBusinesses ?? this.ownedBusinesses,
-      activeBusiness: activeBusiness ?? this.activeBusiness,
+      activeBusiness: clearActiveBusiness ? null : (activeBusiness ?? this.activeBusiness),
       status: status ?? this.status,
       isCreating: isCreating ?? this.isCreating,
       isSwitching: isSwitching ?? this.isSwitching,
-      errorMessage: errorMessage ?? this.errorMessage,
+      errorMessage: clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
     );
   }
 }

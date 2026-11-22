@@ -9,6 +9,7 @@ import '../../../parking/presentation/bloc/parking_bloc.dart';
 import '../../../parking/presentation/bloc/parking_event.dart';
 import '../../../parking/presentation/bloc/parking_state.dart';
 import '../../../parking/domain/entities/parking_entity.dart';
+import '../bloc/business_bloc.dart';
 
 class ParkingManagementScreen extends StatefulWidget {
   const ParkingManagementScreen({super.key});
@@ -20,23 +21,43 @@ class ParkingManagementScreen extends StatefulWidget {
 class _ParkingManagementScreenState extends State<ParkingManagementScreen> {
   late ParkingBloc _parkingBloc;
 
+  String get _businessCity {
+    final biz = getIt<BusinessBloc>().state.activeBusiness;
+    if (biz != null && biz.city.trim().isNotEmpty) return biz.city.trim();
+    return 'Bengaluru';
+  }
+
   @override
   void initState() {
     super.initState();
-    _parkingBloc = getIt<ParkingBloc>()..add(const ParkingAreasLoadRequested('Bengaluru'));
+    _parkingBloc = getIt<ParkingBloc>()..add(ParkingAreasLoadRequested(_businessCity));
+  }
+
+  @override
+  void dispose() {
+    _parkingBloc.close();
+    super.dispose();
   }
 
   void _addParking() {
-    // Add default template parking and save
+    final biz = getIt<BusinessBloc>().state.activeBusiness;
+    if (biz == null || biz.id.isEmpty) {
+      AppSnackBar.show(
+        context,
+        message: 'Business profile must be loaded before adding a parking area.',
+        type: SnackBarType.warning,
+      );
+      return;
+    }
     final newArea = ParkingAreaEntity(
       id: 'p-new-${DateTime.now().millisecondsSinceEpoch}',
-      businessId: 'mock-biz-coffee-id',
-      name: 'New Area Layout',
-      shopName: 'Slot Coffee House',
-      address: 'Central Mall Floor 3',
-      city: 'Bengaluru',
-      latitude: 12.9716,
-      longitude: 77.5946,
+      businessId: biz.id,
+      name: '${biz.name} Parking',
+      shopName: biz.name,
+      address: biz.address,
+      city: _businessCity,
+      latitude: biz.latitude,
+      longitude: biz.longitude,
       isIndoor: true,
       isCovered: true,
       entryFee: 30.0,
@@ -48,8 +69,6 @@ class _ParkingManagementScreenState extends State<ParkingManagementScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return BlocProvider.value(
       value: _parkingBloc,
       child: Scaffold(
@@ -67,7 +86,13 @@ class _ParkingManagementScreenState extends State<ParkingManagementScreen> {
                 message: state.message,
                 type: SnackBarType.success,
               );
-              _parkingBloc.add(const ParkingAreasLoadRequested('Bengaluru'));
+              _parkingBloc.add(ParkingAreasLoadRequested(_businessCity));
+            } else if (state is ParkingLoadFailure) {
+              AppSnackBar.show(
+                context,
+                message: state.errorMessage,
+                type: SnackBarType.error,
+              );
             }
           },
           builder: (context, state) {
@@ -76,6 +101,21 @@ class _ParkingManagementScreenState extends State<ParkingManagementScreen> {
                 padding: EdgeInsets.all(4.w),
                 itemCount: 3,
                 itemBuilder: (context, idx) => SkeletonLoader.buildFeedCardSkeleton(context),
+              );
+            }
+            if (state is ParkingLoadFailure) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(state.errorMessage, textAlign: TextAlign.center),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: () => _parkingBloc.add(ParkingAreasLoadRequested(_businessCity)),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
               );
             }
             if (state is ParkingAreasLoadSuccess) {

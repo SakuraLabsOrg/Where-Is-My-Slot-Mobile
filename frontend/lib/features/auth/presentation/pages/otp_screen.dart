@@ -115,6 +115,8 @@ class _OtpScreenState extends State<OtpScreen> {
               // Sign up / login complete!
               if (widget.redirect != null && widget.redirect!.isNotEmpty) {
                 context.go(widget.redirect!);
+              } else if (state.user.account.roles.contains('BUSINESS')) {
+                context.go('/business/dashboard');
               } else {
                 context.go('/home');
               }

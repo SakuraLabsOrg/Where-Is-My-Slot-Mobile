@@ -42,6 +42,12 @@ class _ParkingDetailsScreenState extends State<ParkingDetailsScreen> {
     _parkingBloc = getIt<ParkingBloc>()..add(ParkingDetailsLoadRequested(widget.areaId));
   }
 
+  @override
+  void dispose() {
+    _parkingBloc.close();
+    super.dispose();
+  }
+
   void _onSlotTap(ParkingAreaEntity area, ParkingFloorEntity floor, ParkingSlotEntity slot) {
     ParkingSlotDetailBottomSheet.show(
       context: context,

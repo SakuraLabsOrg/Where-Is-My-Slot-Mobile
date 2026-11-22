@@ -26,10 +26,12 @@ class BusinessOverviewCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    final normalizedStatus = status.toUpperCase();
+
     return Column(
       children: [
         // Approval Status Banner if not APPROVED
-        if (status == 'PENDING' || status == 'PENDING_APPROVAL') ...[
+        if (normalizedStatus == 'PENDING' || normalizedStatus == 'PENDING_APPROVAL') ...[
           AppGlassCard(
             borderColor: AppColors.warningOrange,
             backgroundColor: AppColors.warningOrange.withValues(alpha: 0.12),
@@ -41,8 +43,8 @@ class BusinessOverviewCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: const [
+                      const Row(
+                        children: [
                           Text(
                             'Application Pending Review',
                             style: TextStyle(
@@ -58,6 +60,87 @@ class BusinessOverviewCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         'Your business is under review by NearSpot team. Draft tools are active; live publishing unlocks upon approval.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ] else if (normalizedStatus == 'DRAFT') ...[
+          AppGlassCard(
+            borderColor: Colors.grey,
+            backgroundColor: Colors.grey.withValues(alpha: 0.12),
+            child: Row(
+              children: [
+                const Icon(Icons.edit_note_rounded, color: Colors.grey, size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Text(
+                            'Listing in Draft',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(width: 6),
+                          AppBadge(type: AppBadgeType.statusDraft),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Complete your business onboarding details and submit for review to go live.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ] else if (normalizedStatus == 'REJECTED') ...[
+          AppGlassCard(
+            borderColor: AppColors.errorRed,
+            backgroundColor: AppColors.errorRed.withValues(alpha: 0.12),
+            child: Row(
+              children: [
+                const Icon(Icons.cancel_rounded, color: AppColors.errorRed, size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Text(
+                            'Application Needs Updates',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.errorRed,
+                            ),
+                          ),
+                          SizedBox(width: 6),
+                          AppBadge(type: AppBadgeType.statusRejected),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Your business listing was not approved. Please update your business profile details and resubmit.',
                         style: TextStyle(
                           fontSize: 12,
                           color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,

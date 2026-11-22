@@ -122,6 +122,7 @@ class SettingsTabView extends StatelessWidget {
                   title: 'Account Settings',
                   icon: Icons.person_outline_rounded,
                   showDivider: true,
+                  onTap: () => context.push('/account-settings'),
                 ),
                 _buildSettingItem(
                   context: context,
@@ -131,7 +132,7 @@ class SettingsTabView extends StatelessWidget {
                 ),
                 _buildSettingItem(
                   context: context,
-                  title: 'Help & Merchant Support',
+                  title: 'Help & Support',
                   icon: Icons.help_outline_rounded,
                   showDivider: true,
                 ),

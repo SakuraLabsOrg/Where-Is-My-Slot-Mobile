@@ -237,9 +237,24 @@ class AuthRepositoryImpl implements AuthRepository {
     return result.whenAsync(
       success: (data) async {
         try {
+          // Backend /auth/me returns { "success": true, "data": null } for business
+          // accounts not in the users table — fall back to GET /businesses/me.
+          if (data['data'] == null &&
+              !data.containsKey('user') &&
+              !data.containsKey('business') &&
+              !data.containsKey('id')) {
+            final bizResult = await _fetchBusinessAsUser();
+            if (bizResult != null) return bizResult;
+            return Failure(UnknownException(message: 'User not found'));
+          }
           final extracted = _extractData(data);
           final userJson =
               (extracted['user'] ?? extracted['business']) as Map<String, dynamic>? ?? extracted;
+          if (userJson['id'] == null && userJson['email'] == null) {
+            final bizResult = await _fetchBusinessAsUser();
+            if (bizResult != null) return bizResult;
+            return Failure(UnknownException(message: 'Invalid user payload'));
+          }
           final user = UserModel.fromJson(userJson);
           return Success(user.toEntity());
         } catch (e) {
@@ -249,22 +264,32 @@ class AuthRepositoryImpl implements AuthRepository {
       failure: (e) async {
         // Fallback: If /auth/me returns 404 or 403, try fetching business profile via GET /businesses/me
         if (e.statusCode == 404 || e.statusCode == 403) {
-          final bizResult = await getIt<BusinessRemoteDataSource>().getMyBusiness();
-          if (bizResult is Success<Map<String, dynamic>>) {
-            try {
-              final bizExtracted = _extractData(bizResult.data);
-              final bizJson = (bizExtracted['business'] ?? bizExtracted) as Map<String, dynamic>;
-              if (!bizJson.containsKey('role')) {
-                bizJson['role'] = 'BUSINESS';
-              }
-              final user = UserModel.fromJson(bizJson);
-              return Success(user.toEntity());
-            } catch (_) {}
-          }
+          final bizResult = await _fetchBusinessAsUser();
+          if (bizResult != null) return bizResult;
         }
         return Failure(e);
       },
     );
+  }
+
+  /// Fetches the authenticated business profile via `GET /businesses/me` and
+  /// maps it to a [UserEntity] with the `BUSINESS` role.
+  Future<NetworkResult<UserEntity>?> _fetchBusinessAsUser() async {
+    final bizResult = await getIt<BusinessRemoteDataSource>().getMyBusiness();
+    if (bizResult is Success<Map<String, dynamic>>) {
+      try {
+        final bizExtracted = _extractData(bizResult.data);
+        final bizJson = Map<String, dynamic>.from(
+          (bizExtracted['business'] ?? bizExtracted) as Map<String, dynamic>,
+        );
+        if (!bizJson.containsKey('role') && !bizJson.containsKey('roles')) {
+          bizJson['role'] = 'BUSINESS';
+        }
+        final user = UserModel.fromJson(bizJson);
+        return Success(user.toEntity());
+      } catch (_) {}
+    }
+    return null;
   }
 
   // ---------------------------------------------------------------------------

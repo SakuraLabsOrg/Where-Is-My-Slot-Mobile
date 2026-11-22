@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
@@ -37,9 +38,13 @@ class AppInitBloc extends Bloc<AppInitEvent, AppInitState> {
       final result = await _authRepository.getMe();
       if (result.isSuccess) {
         getIt<AuthBloc>().add(AuthCheckStatusRequested());
-        emit(const AppInitSuccess(isAuthenticated: true));
-      } else {
+        emit(AppInitSuccess(isAuthenticated: true, user: result.dataOrThrow));
+      } else if (result.error is UnauthorizedException) {
         await _authRepository.logout();
+        getIt<AuthBloc>().add(AuthCheckStatusRequested());
+        emit(const AppInitSuccess(isAuthenticated: false));
+      } else {
+        // Transient network/server error — keep stored tokens intact
         getIt<AuthBloc>().add(AuthCheckStatusRequested());
         emit(const AppInitSuccess(isAuthenticated: false));
       }

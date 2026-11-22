@@ -1,8 +1,16 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/di/dependency_injection.dart';
+import '../../../../core/network/network_result.dart';
 import '../../../../core/presentation/widgets/app_snackbar.dart';
+import '../../../business/data/datasources/business_remote_datasource.dart';
+import '../../../home/presentation/bloc/home_bloc.dart';
+import '../../../home/presentation/bloc/home_event.dart';
+import '../../data/datasources/posts_remote_datasource.dart';
 import '../../domain/entities/post_entity.dart';
 
 class CreatePostScreen extends StatefulWidget {
@@ -23,6 +31,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   
   bool _isPublishing = false;
 
+  @override
+  void dispose() {
+    _captionController.dispose();
+    _locationController.dispose();
+    super.dispose();
+  }
+
   void _pickImages() async {
     final files = await _picker.pickMultiImage();
     if (files.isNotEmpty) {
@@ -30,22 +45,61 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     }
   }
 
-  void _publish() async {
+  Future<void> _publish() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     setState(() => _isPublishing = true);
-    
-    // Simulate API delay
-    await Future.delayed(const Duration(milliseconds: 1000));
-    
-    if (mounted) {
-      setState(() => _isPublishing = false);
+
+    String? uploadedImageUrl;
+    if (_selectedFiles.isNotEmpty) {
+      final uploadRes = await getIt<BusinessRemoteDataSource>().uploadImage(
+        File(_selectedFiles.first.path),
+      );
+      if (uploadRes is Success<Map<String, dynamic>>) {
+        final data = uploadRes.data['data'];
+        if (data is Map<String, dynamic>) {
+          uploadedImageUrl = (data['url'] ?? data['imageUrl'])?.toString();
+        } else {
+          uploadedImageUrl = (uploadRes.data['url'] ?? uploadRes.data['imageUrl'])?.toString();
+        }
+      } else if (uploadRes is Failure<Map<String, dynamic>>) {
+        if (mounted) {
+          setState(() => _isPublishing = false);
+          AppSnackBar.show(
+            context,
+            message: uploadRes.exception.message,
+            type: SnackBarType.error,
+          );
+        }
+        return;
+      }
+    }
+
+    final location = _locationController.text.trim();
+    final result = await getIt<PostsRemoteDataSource>().createPost(
+      text: _captionController.text.trim(),
+      image: uploadedImageUrl,
+      tags: [_selectedType.name],
+      location: location.isNotEmpty ? location : null,
+    );
+
+    if (!mounted) return;
+    setState(() => _isPublishing = false);
+
+    if (result is Success<Map<String, dynamic>>) {
+      context.read<HomeBloc>().add(LoadHomeData());
       AppSnackBar.show(
         context,
         message: 'Post published successfully!',
         type: SnackBarType.success,
       );
       context.pop();
+    } else if (result is Failure<Map<String, dynamic>>) {
+      AppSnackBar.show(
+        context,
+        message: result.exception.message,
+        type: SnackBarType.error,
+      );
     }
   }
 

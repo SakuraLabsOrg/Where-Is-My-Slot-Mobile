@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../auth/domain/entities/user_entity.dart';
 
 abstract class AppInitState extends Equatable {
   const AppInitState();
@@ -19,10 +20,11 @@ class AppInitInProgress extends AppInitState {
 
 class AppInitSuccess extends AppInitState {
   final bool isAuthenticated;
-  const AppInitSuccess({required this.isAuthenticated});
+  final UserEntity? user;
+  const AppInitSuccess({required this.isAuthenticated, this.user});
 
   @override
-  List<Object?> get props => [isAuthenticated];
+  List<Object?> get props => [isAuthenticated, user];
 }
 
 class AppInitFailure extends AppInitState {

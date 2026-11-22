@@ -26,10 +26,11 @@ class BusinessRepositoryImpl implements BusinessRepository {
     return result.when(
       success: (data) async {
         final extracted = _extractData(data);
+        final bizJson = extracted['business'] as Map<String, dynamic>? ?? extracted;
         // Clear pending business cache since we have active business profile
         await getIt<SecureStorageService>().setPendingBusinessJson(null);
         try {
-          final biz = ListedBusiness.fromJson(extracted);
+          final biz = ListedBusiness.fromJson(bizJson);
           return Success([biz]);
         } catch (e) {
           return Failure(UnknownException(message: 'Parse error: $e'));
@@ -177,7 +178,8 @@ class BusinessRepositoryImpl implements BusinessRepository {
       success: (data) {
         try {
           final extracted = _extractData(data);
-          return Success(ListedBusiness.fromJson(extracted));
+          final bizJson = extracted['business'] as Map<String, dynamic>? ?? extracted;
+          return Success(ListedBusiness.fromJson(bizJson));
         } catch (e) {
           return Failure(UnknownException(message: 'Parse error: $e'));
         }

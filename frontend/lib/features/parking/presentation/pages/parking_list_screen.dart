@@ -38,6 +38,7 @@ class _ParkingListScreenState extends State<ParkingListScreen> {
 
   @override
   void dispose() {
+    _parkingBloc.close();
     _searchController.dispose();
     super.dispose();
   }
@@ -71,6 +72,11 @@ class _ParkingListScreenState extends State<ParkingListScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    final locationState = context.watch<LocationBloc>().state;
+    final activeCity = locationState is LocationLoadSuccess
+        ? locationState.location.cityName
+        : 'Bengaluru';
+
     return BlocProvider.value(
       value: _parkingBloc,
       child: Scaffold(
@@ -90,7 +96,7 @@ class _ParkingListScreenState extends State<ParkingListScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         ParkingHeader(
-                          locationName: 'Kochi, Kerala',
+                          locationName: activeCity,
                           totalLocations: areas.length,
                           isMapView: _isMapView,
                           onToggleView: () => setState(() => _isMapView = !_isMapView),

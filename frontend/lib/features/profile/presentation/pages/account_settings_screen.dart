@@ -6,10 +6,13 @@ import 'package:mobile/main.dart';
 import '../../../business/presentation/bloc/business_bloc.dart';
 import '../../../business/presentation/bloc/business_state.dart';
 import '../../../onboarding/presentation/bloc/onboarding_state_controller.dart';
+import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
 import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../core/presentation/widgets/skeleton_loader.dart';
+import '../../../../core/utils/debouncer.dart';
+import '../../../auth/domain/repositories/validation_repository.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -24,7 +27,10 @@ class AccountSettingsScreen extends StatefulWidget {
 
 class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   UserEntity? _currentUser;
-  bool _savingProfile = false;
+
+  final Debouncer _usernameDebouncer = Debouncer(delay: const Duration(milliseconds: 400));
+  bool _isCheckingUsername = false;
+  bool? _isUsernameAvailable;
 
   late final TextEditingController _nameController;
   late final TextEditingController _usernameController;
@@ -48,21 +54,58 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
 
   @override
   void dispose() {
+    _usernameDebouncer.dispose();
     _nameController.dispose();
     _usernameController.dispose();
     _bioController.dispose();
     super.dispose();
   }
 
+  void _onUsernameChanged(String val) {
+    final username = val.trim();
+    final currentUsername = _currentUser?.profile.username.trim() ?? '';
+    final validationRepo = getIt<ValidationRepository>();
+
+    if (username.isEmpty || username == currentUsername || username.length < 3) {
+      setState(() {
+        _isCheckingUsername = false;
+        _isUsernameAvailable = null;
+      });
+      return;
+    }
+
+    if (validationRepo.isReservedUsername(username) ||
+        !validationRepo.isValidUsernameFormat(username)) {
+      setState(() {
+        _isCheckingUsername = false;
+        _isUsernameAvailable = false;
+      });
+      return;
+    }
+
+    setState(() {
+      _isCheckingUsername = true;
+    });
+
+    _usernameDebouncer.run(() async {
+      final res = await validationRepo.checkUsernameAvailability(username);
+      if (!mounted) return;
+      setState(() {
+        _isCheckingUsername = false;
+        _isUsernameAvailable = res.isSuccess ? res.dataOrThrow : null;
+      });
+    });
+  }
+
   Future<void> _saveProfile() async {
-    setState(() => _savingProfile = true);
-    await Future.delayed(const Duration(milliseconds: 900));
+    // Backend (auth.routes.ts) does not yet expose a user profile update endpoint,
+    // and ProfileRepositoryImpl.updateProfile() currently only calls getMe().
+    // Avoid misleading the user with a fake success message.
     if (mounted) {
-      setState(() => _savingProfile = false);
       AppSnackBar.show(
         context,
-        message: 'Profile updated successfully!',
-        type: SnackBarType.success,
+        message: 'Profile editing is not yet supported by the server.',
+        type: SnackBarType.info,
       );
     }
   }
@@ -120,8 +163,8 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // Read live user from global AuthBloc state
-    final authState = context.read<AuthBloc>().state;
+    // Watch live user from global AuthBloc state so UI updates on login/logout
+    final authState = context.watch<AuthBloc>().state;
     final isLoggedIn = authState is AuthAuthenticated;
     final isLoading = authState is AuthLoading || authState is AuthInitial;
 
@@ -279,7 +322,11 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                               ),
                               SizedBox(height: 0.3.h),
                               GestureDetector(
-                                onTap: () {},
+                                onTap: () => AppSnackBar.show(
+                                  context,
+                                  message: 'Profile photo upload is coming soon.',
+                                  type: SnackBarType.info,
+                                ),
                                 child: Text(
                                   'Change photo',
                                   style: TextStyle(
@@ -309,7 +356,45 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                         theme: theme,
                         isDark: isDark,
                         prefix: '@',
+                        onChanged: _onUsernameChanged,
+                        suffixIcon: _isCheckingUsername
+                            ? const UnconstrainedBox(
+                                child: SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              )
+                            : (_isUsernameAvailable != null
+                                ? Icon(
+                                    _isUsernameAvailable!
+                                        ? Icons.check_circle_rounded
+                                        : Icons.cancel_rounded,
+                                    color: _isUsernameAvailable!
+                                        ? const Color(0xFF22C55E)
+                                        : const Color(0xFFEF4444),
+                                  )
+                                : null),
                       ),
+                      if (_isUsernameAvailable == false) ...[
+                        SizedBox(height: 0.6.h),
+                        Text(
+                          'This username is already taken or invalid.',
+                          style: TextStyle(
+                            fontSize: 11.5.sp,
+                            color: const Color(0xFFEF4444),
+                          ),
+                        ),
+                      ] else if (_isUsernameAvailable == true) ...[
+                        SizedBox(height: 0.6.h),
+                        Text(
+                          'Username is available!',
+                          style: TextStyle(
+                            fontSize: 11.5.sp,
+                            color: const Color(0xFF22C55E),
+                          ),
+                        ),
+                      ],
                       SizedBox(height: 2.h),
                       _buildInputField(
                         label: 'Bio',
@@ -336,7 +421,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                             borderRadius: BorderRadius.circular(14.sp),
                           ),
                           child: ElevatedButton(
-                            onPressed: _savingProfile ? null : _saveProfile,
+                            onPressed: _saveProfile,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.transparent,
                               shadowColor: Colors.transparent,
@@ -347,7 +432,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                               ),
                             ),
                             child: Text(
-                              _savingProfile ? 'Saving...' : 'Save Profile',
+                              'Save Profile',
                               style: TextStyle(
                                 fontSize: 14.sp,
                                       fontWeight: FontWeight.bold,
@@ -461,7 +546,7 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                                 subtitle: 'Manage offers and analytics',
                                 showDivider: false,
                                 isDark: isDark,
-                                onTap: () => context.push('/business/dashboard'),
+                                onTap: () => context.go('/business/dashboard'),
                               ),
                           ],
                         ],
@@ -581,6 +666,8 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
     required bool isDark,
     String? prefix,
     int maxLines = 1,
+    ValueChanged<String>? onChanged,
+    Widget? suffixIcon,
   }) {
     final borderColor = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE2E8F0);
     return Column(
@@ -598,10 +685,12 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
         TextField(
           controller: controller,
           maxLines: maxLines,
+          onChanged: onChanged,
           style: TextStyle(fontSize: 14.sp, color: theme.colorScheme.onSurface),
           decoration: InputDecoration(
             hintText: hint,
             prefixText: prefix,
+            suffixIcon: suffixIcon,
             hintStyle: TextStyle(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
               fontSize: 13.5.sp,

@@ -7,6 +7,8 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/presentation/widgets/app_snackbar.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/debouncer.dart';
+import '../../domain/repositories/validation_repository.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_state.dart';
 
@@ -36,6 +38,10 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
   XFile? _profileImage;
   late final AuthBloc _authBloc;
 
+  final Debouncer _usernameDebouncer = Debouncer(delay: const Duration(milliseconds: 400));
+  bool _isCheckingUsername = false;
+  bool? _isUsernameAvailable;
+
   @override
   void initState() {
     super.initState();
@@ -58,10 +64,46 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
 
   @override
   void dispose() {
+    _usernameDebouncer.dispose();
     _firstNameController.dispose();
     _lastNameController.dispose();
     _usernameController.dispose();
     super.dispose();
+  }
+
+  void _onUsernameChanged(String val) {
+    final username = val.trim();
+    final validationRepo = getIt<ValidationRepository>();
+
+    if (username.length < 3) {
+      setState(() {
+        _isCheckingUsername = false;
+        _isUsernameAvailable = null;
+      });
+      return;
+    }
+
+    if (validationRepo.isReservedUsername(username) ||
+        !validationRepo.isValidUsernameFormat(username)) {
+      setState(() {
+        _isCheckingUsername = false;
+        _isUsernameAvailable = false;
+      });
+      return;
+    }
+
+    setState(() {
+      _isCheckingUsername = true;
+    });
+
+    _usernameDebouncer.run(() async {
+      final res = await validationRepo.checkUsernameAvailability(username);
+      if (!mounted) return;
+      setState(() {
+        _isCheckingUsername = false;
+        _isUsernameAvailable = res.isSuccess ? res.dataOrThrow : null;
+      });
+    });
   }
 
   Future<void> _pickImage() async {
@@ -287,18 +329,70 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
                       TextFormField(
                         controller: _usernameController,
                         enabled: !isLoading,
+                        onChanged: _onUsernameChanged,
                         style: TextStyle(fontSize: 15.sp, color: theme.colorScheme.onSurface),
-                        decoration: _buildInputDecoration('e.g. janedoe123', theme, isDark),
+                        decoration: _buildInputDecoration(
+                          'e.g. janedoe123',
+                          theme,
+                          isDark,
+                          suffixIcon: _isCheckingUsername
+                              ? const UnconstrainedBox(
+                                  child: SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  ),
+                                )
+                              : (_isUsernameAvailable != null
+                                  ? Icon(
+                                      _isUsernameAvailable!
+                                          ? Icons.check_circle_rounded
+                                          : Icons.cancel_rounded,
+                                      color: _isUsernameAvailable!
+                                          ? const Color(0xFF22C55E)
+                                          : const Color(0xFFEF4444),
+                                    )
+                                  : null),
+                        ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Username is required';
                           }
-                          if (value.trim().length < 3) {
+                          final trimmed = value.trim();
+                          if (trimmed.length < 3) {
                             return 'Username must be at least 3 characters';
+                          }
+                          if (!getIt<ValidationRepository>().isValidUsernameFormat(trimmed)) {
+                            return 'Use 3-20 letters, numbers, or underscores';
+                          }
+                          if (getIt<ValidationRepository>().isReservedUsername(trimmed)) {
+                            return 'This username is reserved';
+                          }
+                          if (_isUsernameAvailable == false) {
+                            return 'This username is already taken';
                           }
                           return null;
                         },
                       ),
+                      if (_isUsernameAvailable == false) ...[
+                        SizedBox(height: 0.8.h),
+                        Text(
+                          'This username is already taken or invalid.',
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: const Color(0xFFEF4444),
+                          ),
+                        ),
+                      ] else if (_isUsernameAvailable == true) ...[
+                        SizedBox(height: 0.8.h),
+                        Text(
+                          'Username is available!',
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: const Color(0xFF22C55E),
+                          ),
+                        ),
+                      ],
                       SizedBox(height: 5.h),
 
                       SizedBox(
@@ -345,11 +439,17 @@ class _BasicProfileScreenState extends State<BasicProfileScreen> {
     );
   }
 
-  InputDecoration _buildInputDecoration(String hint, ThemeData theme, bool isDark) {
+  InputDecoration _buildInputDecoration(
+    String hint,
+    ThemeData theme,
+    bool isDark, {
+    Widget? suffixIcon,
+  }) {
     final defaultBorderColor = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE2E8F0);
     return InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(fontSize: 13.5.sp, color: isDark ? Colors.grey[600] : Colors.grey[400]),
+      suffixIcon: suffixIcon,
       filled: true,
       fillColor: isDark ? const Color(0xFF1F1F1F) : const Color(0xFFF8FAFC),
       contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),

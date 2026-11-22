@@ -93,7 +93,9 @@ class OfferSocialApp extends StatelessWidget {
                 listener: (context, authState) {
                   if (authState is AuthAuthenticated) {
                     context.read<BusinessBloc>().add(BusinessLoadRequested());
-                  } else if (authState is AuthUnauthenticated) {
+                  } else if (authState is AuthUnauthenticated ||
+                      authState is AuthLogoutSuccess ||
+                      authState is AuthGuest) {
                     context.read<BusinessBloc>().add(BusinessClearRequested());
                   }
                 },

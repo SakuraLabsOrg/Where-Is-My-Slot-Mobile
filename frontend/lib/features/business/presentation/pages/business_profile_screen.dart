@@ -6,6 +6,8 @@ import '../../../../core/di/dependency_injection.dart';
 import '../../../../core/presentation/widgets/app_badge.dart';
 import '../../../../core/presentation/widgets/app_button.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../home/presentation/bloc/home_bloc.dart';
 import '../../../home/presentation/bloc/home_state.dart';
 import '../../../parking/presentation/widgets/business_parking_tab.dart';
@@ -49,11 +51,83 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
           final biz = state.activeBusiness ??
               (state.ownedBusinesses.isNotEmpty ? state.ownedBusinesses.first : null);
           if (biz == null) {
-            return const Center(child: CircularProgressIndicator());
+            if (state.status == BusinessStatus.loading || state.status == BusinessStatus.initial) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.storefront_outlined,
+                        size: 56,
+                        color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        state.status == BusinessStatus.failure
+                            ? 'Could Not Load Business Profile'
+                            : 'No Business Profile Found',
+                        style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        state.errorMessage ??
+                            'Complete your business onboarding or retry loading your profile.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: isDark ? AppColors.darkSecondaryText : AppColors.secondaryText,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 24),
+                      AppButton(
+                        text: 'Retry',
+                        variant: AppButtonVariant.primary,
+                        icon: Icons.refresh_rounded,
+                        onPressed: () => getIt<BusinessBloc>().add(BusinessLoadRequested()),
+                      ),
+                      const SizedBox(height: 10),
+                      AppButton(
+                        text: 'Complete Business Setup',
+                        variant: AppButtonVariant.outline,
+                        icon: Icons.add_business_outlined,
+                        onPressed: () => context.push('/onboarding/wizard'),
+                      ),
+                      const SizedBox(height: 10),
+                      TextButton.icon(
+                        onPressed: () {
+                          getIt<AuthBloc>().add(AuthLogoutRequested());
+                          getIt<BusinessBloc>().add(BusinessClearRequested());
+                          context.go('/auth');
+                        },
+                        icon: const Icon(Icons.logout_rounded, color: Colors.redAccent),
+                        label: const Text(
+                          'Log Out',
+                          style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
           }
 
           final status = biz.status.toUpperCase();
-          final isPending = status == 'PENDING' || status == 'PENDING_APPROVAL';
+          final AppBadgeType statusBadgeType;
+          if (status == 'PENDING' || status == 'PENDING_APPROVAL') {
+            statusBadgeType = AppBadgeType.statusPending;
+          } else if (status == 'DRAFT') {
+            statusBadgeType = AppBadgeType.statusDraft;
+          } else if (status == 'REJECTED') {
+            statusBadgeType = AppBadgeType.statusRejected;
+          } else {
+            statusBadgeType = AppBadgeType.statusApproved;
+          }
 
           final homeState = context.watch<HomeBloc>().state;
           final List<PostEntity> businessPosts = homeState is HomeLoaded
@@ -98,7 +172,7 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
                         icon: Icons.dashboard_outlined,
                         height: 44,
                         borderRadius: 12,
-                        onPressed: () => context.push('/business/dashboard'),
+                        onPressed: () => context.go('/business/dashboard'),
                       ),
                     ),
                   ],
@@ -157,11 +231,7 @@ class _BusinessProfileScreenState extends State<BusinessProfileScreen> {
                                     ),
                                   ),
                                 ),
-                                AppBadge(
-                                  type: isPending
-                                      ? AppBadgeType.statusPending
-                                      : AppBadgeType.statusApproved,
-                                ),
+                                AppBadge(type: statusBadgeType),
                                 const SizedBox(width: 6),
                                 InkWell(
                                   onTap: () => context.push('/business/settings'),

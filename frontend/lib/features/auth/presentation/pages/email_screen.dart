@@ -228,7 +228,7 @@ class _EmailScreenState extends State<EmailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Business Email *',
+                              isBusinessFlow ? 'Business Email *' : 'Email Address *',
                               style: TextStyle(
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.bold,
@@ -243,7 +243,7 @@ class _EmailScreenState extends State<EmailScreen> {
                               onChanged: _onEmailChanged,
                               style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                               decoration: InputDecoration(
-                                hintText: 'contact@business.com',
+                                hintText: isBusinessFlow ? 'contact@business.com' : 'name@email.com',
                                 hintStyle: TextStyle(
                                   color: isDark ? Colors.white38 : Colors.black38,
                                   fontSize: 13.5.sp,

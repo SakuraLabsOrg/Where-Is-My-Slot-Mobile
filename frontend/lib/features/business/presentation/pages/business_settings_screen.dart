@@ -3,6 +3,8 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/main.dart';
 import '../../../../core/di/dependency_injection.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
 import '../bloc/business_bloc.dart';
 import '../bloc/business_event.dart';
 import '../../../../core/presentation/widgets/app_back_button.dart';
@@ -118,39 +120,81 @@ class BusinessSettingsScreen extends StatelessWidget {
                     ),
                     _buildSettingItem(
                       context: context,
-                      title: 'Notification Settings',
+                      title: 'Notification Center',
                       icon: Icons.notifications_active_outlined,
-                      onTap: () {},
+                      onTap: () => context.push('/notifications'),
                       showDivider: true,
                     ),
                     _buildSettingItem(
                       context: context,
                       title: 'Privacy & Security',
                       icon: Icons.lock_outline_rounded,
-                      onTap: () {},
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Privacy & Security'),
+                            content: const Text(
+                              'Your business session is secured with encrypted token storage. '
+                              'Use Log Out below to revoke this device session.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.of(ctx).pop(),
+                                child: const Text('OK'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                       showDivider: false,
                     ),
                   ],
                 ),
               ),
-              SizedBox(height: 4.h),
+              SizedBox(height: 3.h),
+
+              SizedBox(
+                width: double.infinity,
+                height: 6.h,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    AppSnackBar.show(
+                      context,
+                      message: 'Switched to Personal View',
+                      type: SnackBarType.info,
+                    );
+                    context.go('/home');
+                  },
+                  icon: const Icon(Icons.swap_horiz_rounded),
+                  label: const Text(
+                    'Switch to Personal View',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.sp)),
+                  ),
+                ),
+              ),
+              SizedBox(height: 1.5.h),
 
               SizedBox(
                 width: double.infinity,
                 height: 6.h,
                 child: ElevatedButton.icon(
                   onPressed: () {
+                    getIt<AuthBloc>().add(AuthLogoutRequested());
                     getIt<BusinessBloc>().add(BusinessClearRequested());
                     AppSnackBar.show(
                       context,
-                      message: 'Switched back to Personal Account Mode',
+                      message: 'Logged out of business account',
                       type: SnackBarType.info,
                     );
-                    context.go('/profile');
+                    context.go('/auth');
                   },
                   icon: const Icon(Icons.logout_rounded, color: Colors.white),
                   label: const Text(
-                    'Logout / Switch to Personal',
+                    'Log Out',
                     style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                   style: ElevatedButton.styleFrom(

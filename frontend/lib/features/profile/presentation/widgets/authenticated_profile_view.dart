@@ -60,15 +60,17 @@ class AuthenticatedProfileView extends StatelessWidget {
                           color: isDark ? AppColors.darkPrimaryText : AppColors.primaryText,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '@${user.profile.username}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+                      if (user.profile.username.trim().isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          '@${user.profile.username}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
+                          ),
                         ),
-                      ),
+                      ],
                       const SizedBox(height: 2),
                       Text(
                         user.account.email,

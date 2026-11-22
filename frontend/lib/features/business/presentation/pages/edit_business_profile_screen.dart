@@ -212,10 +212,12 @@ class _EditBusinessProfileScreenState extends State<EditBusinessProfileScreen> {
             _populateControllers(loadedBiz);
           }
         } else if (state.status == BusinessStatus.failure) {
+          final wasSaving = _isSaving;
           _isSaving = false;
           AppSnackBar.show(
             context,
-            message: state.errorMessage ?? 'Failed to update business profile',
+            message: state.errorMessage ??
+                (wasSaving ? 'Failed to update business profile' : 'Failed to load business profile'),
             type: SnackBarType.error,
           );
         }

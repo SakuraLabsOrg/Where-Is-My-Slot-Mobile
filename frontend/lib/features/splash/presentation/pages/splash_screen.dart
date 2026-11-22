@@ -120,7 +120,13 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
             final onboardingCompleted = await secureStorage.isOnboardingCompleted();
             if (!context.mounted) return;
             if (onboardingCompleted) {
-              context.go('/home');
+              final isBusiness =
+                  state.user?.account.roles.contains('BUSINESS') ?? false;
+              if (isBusiness) {
+                context.go('/business/dashboard');
+              } else {
+                context.go('/home');
+              }
             } else {
               context.go('/onboarding');
             }

@@ -33,6 +33,7 @@ class _ShopPageScreenState extends State<ShopPageScreen> with SingleTickerProvid
 
   @override
   void dispose() {
+    _parkingBloc.close();
     _tabController.dispose();
     super.dispose();
   }
